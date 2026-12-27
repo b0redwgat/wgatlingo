@@ -265,14 +265,13 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
  .mascot .shipWheel{transform-origin:91px 151px;animation:steer 5s ease-in-out infinite}
  .mascot .snowToss{transform-origin:86px 137px;animation:flipperLift 4.6s ease-in-out infinite}
  .mascot :is(.teaHug,.woodsHoney,.spellBook){animation:drawClose 5s ease-in-out infinite}
- .mascot :is(.jetFlight,.moonFloat){transform-origin:100px 100px;animation:glide 4.5s ease-in-out infinite}
- .mascot .roadRide{transform-origin:100px 188px;animation:roadBounce 2.7s ease-in-out infinite}
+ .mascot .moonFloat{transform-origin:100px 100px;animation:glide 4.5s ease-in-out infinite}
+ .mascot .roadRide{transform-origin:100px 171px;animation:raceLean 6.5s ease-in-out infinite}
  .mascot .duckBobs{transform-origin:154px 153px;animation:rippleRide 3.5s ease-in-out infinite}
  .mascot .swingLight{transform-origin:26px 98px;animation:swingLight 3.2s ease-in-out infinite}
  .mascot .skiTurn{transform-origin:100px 175px;animation:slalom 4.5s ease-in-out infinite}
  .mascot .spinBall{transform-origin:173px 160px;animation:planeSpin 3.1s linear infinite}
  .mascot .hoopLeap{transform-origin:92px 159px;animation:hoopLeap 4.2s ease-in-out infinite}
- .mascot .frontProp{transform-origin:100px 150px;animation:planeSpin 1.7s linear infinite}
  .mascot .boatRoll{transform-origin:98px 148px;animation:boatRoll 4.1s ease-in-out infinite}
  .mascot .seaFoam{animation:cloudDrift 4.1s ease-in-out infinite}
  .mascot .spellStar{transform-origin:149px 116px;animation:gleam 2.7s ease-in-out infinite}
@@ -294,7 +293,7 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
 @keyframes flipperLift{0%,32%,66%,100%{transform:none}43%,54%{transform:translateY(-2px) rotate(6deg)}}
 @keyframes drawClose{0%,25%,70%,100%{transform:none}45%,52%{transform:translateY(-3px)}}
 @keyframes glide{0%,100%{transform:translateY(2px) rotate(1deg)}50%{transform:translateY(-5px) rotate(-2deg)}}
-@keyframes roadBounce{0%,16%,27%,38%,70%,81%,100%{transform:none}21%,75%{transform:translateY(-3px) rotate(-1deg)}32%{transform:translateY(-1px)}}
+@keyframes raceLean{0%,25%,69%,100%{transform:none}37%,53%{transform:translateX(1px) rotate(2deg)}}
 @keyframes rippleRide{0%,100%{transform:rotate(4deg)}50%{transform:translate(-5px,-3px) rotate(-5deg)}}
 @keyframes swingLight{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-7deg)}}
 @keyframes slalom{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-2deg)}}
@@ -343,11 +342,9 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
  .mascot .surfDroplets{transform-origin:91px 184px;animation:surfSplash 4.2s ease-in-out infinite}
  .mascot .surfFin{transform-origin:102px 125px;animation:finStroke 4.2s ease-in-out infinite}
  .mascot .diveTail{transform-origin:147px 148px;animation:splashTail 4.2s ease-in-out infinite}
- .mascot .peekOver{animation:peekOver 5.4s ease-in-out infinite}
- .mascot .brushCurl{transform-origin:125px 162px;animation:brushCurl 5.4s ease-in-out infinite}
- .mascot .takeOff{animation:liftBot 3.9s ease-in-out infinite}
- .mascot .botSalute{transform-origin:147px 119px;animation:beckon 3.9s ease-in-out infinite}
- .mascot .botSprint{transform-origin:94px 155px;animation:splashTail 3.9s ease-in-out infinite}
+ .mascot .pilotScarf{transform-origin:139px 125px;animation:scarfFlutter 2.6s ease-in-out infinite}
+ .mascot .botPupil{animation:quickLook 7s ease-in-out infinite}
+ .mascot .teaSteam{animation:teaMist 3.75s ease-out infinite}
  .mascot .loafRest{transform-origin:104px 175px;animation:loafRest 4.25s ease-in-out infinite}
  .mascot .citrus{transform-origin:60px 19px;animation:citrus 8.5s ease-in-out infinite}
  .mascot .skyRide{animation:liftBot 4.6s ease-in-out infinite}
@@ -360,15 +357,20 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
  .mascot .booPeek{animation:drawClose 3s ease-in-out infinite}
  .mascot .suitKitty{transform-origin:43px 152px;animation:beckon 4s ease-in-out infinite}
  .mascot .suitFlap{transform-origin:45px 145px;animation:paddle 3.6s ease-in-out infinite}
- .mascot.happy :is(.surfRise,.peekOver,.loafRest,.skyRide,.takeOff,.wiggleSwim,.toboggan){animation:littleJump .54s ease-in-out}
+ .mascot.happy :is(.surfRise,.loafRest,.skyRide,.wiggleSwim,.toboggan){animation:littleJump .54s ease-in-out}
 }
 @keyframes surfRise{0%,100%{transform:translateY(4px) rotate(-2deg)}46%{transform:translateY(-4px) rotate(2deg)}}
 @keyframes surfSplash{0%,97%,100%{opacity:.55;transform:scale(.79,.32)}46%{opacity:1;transform:scale(1.04,1.1)}}
 @keyframes finStroke{0%,100%{transform:rotate(-9deg)}35%,55%{transform:rotate(6deg)}}
 @keyframes splashTail{0%,100%{transform:rotate(-4deg)}27%,75%{transform:rotate(2deg)}45%{transform:rotate(-2deg)}}
-@keyframes peekOver{0%,40%,89%,100%{transform:none}50%,62%{transform:translateY(10px)}72%{transform:translateY(-3px)}}
-@keyframes brushCurl{0%,42%,95%,100%{transform:none}55%,67%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
-@keyframes liftBot{0%,100%{transform:translateY(4px)}50%{transform:translateY(-6px)}}
+@keyframes scarfFlutter{0%,100%{transform:rotate(2deg)}24%,76%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes quickLook{0%,28%,63%,100%{transform:none}31%,56%{transform:translateX(-3px)}76%,90%{transform:translateX(2px)}}
+@keyframes teaMist{0%,23%,82%,100%{opacity:0;transform:translateY(3px)}32%{opacity:.8}74%{opacity:0;transform:translateY(-9px)}}
+.botGrin,.teaSteam,.mascot.happy .robotMouth,.won .robotMouth{display:none}
+.mascot.happy .botGrin,.won .botGrin{display:inline}
+@media(prefers-reduced-motion:no-preference){
+ .mascot .teaSteam{display:inline;opacity:0}
+}
 @keyframes loafRest{0%,100%{transform:scale(1,.98)}50%{transform:scale(.99,1.025)}}
 @keyframes citrus{0%,30%,73%,100%{transform:none}40%{transform:rotate(14deg)}55%{transform:rotate(-12deg)}62%{transform:rotate(4deg)}}
 @keyframes cloudDrift{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}

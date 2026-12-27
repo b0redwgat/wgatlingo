@@ -58,19 +58,22 @@ function selectCoachStyle(n){
 
 function togifBadge(n){
  if(n===1){
-  const leather='#844530',band='#5d3842',trim='#ffd496'
-  const ear=rect(-3,43,13,34,6,leather)+rect(-4,43,9,31,4,trim)
-  const lens=rect(22,15,39,31,13,trim)+rect(26,19,31,23,9,'#293d67')+
-    p('M26 31Q26 19 35 19H46L26 38Z','#51cfff')+p('M36 42L56 23V28L42 42Z','#608bba')
-  return p('M1 46Q3 -2 59 -2T119 46Q55 38 1 46',leather)+paired(ear)+
-   rect(2,24,116,14,7,band)+paired(lens,66)+rect(59,26,14,9,4,trim)+propeller()
+  const dome=p('M0 53V42C0 6 23 -1 60 -1C96 -1 119 8 119 43V55Q108 46 93 46H40Q10 46 0 53','#854335')+
+   p('M24 38Q25 -1 61 -1C105 -1 116 14 118 38Z','#ae6037')
+  const flap=rect(-2,33,19,52,8,'#693338')+oval(4,67,11,15,'#4c3036')+oval(2,66,8,12,'#f5aa4d')
+  const lens=rect(29,11,38,34,13,'#633335')+rect(29,8,38,34,13,'#ffd273')+
+   rect(33,12,30,26,9,'#224867')+
+   p('M33 23Q33 12 43 12H54L33 32ZM39 38L61 16Q63 18 63 22L46 38Z','#55bfdc')
+  return dome+rect(-1,20,120,12,5,'#4d2b36')+flap+rect(62,24,18,8,4,'#ffc350')+paired(lens,70)+propeller()
  }
- const dome='M-1 50Q-1 1 59 1Q116 1 119 42V57Q119 62 113 62Q112 47 96 46H41Q15 46 15 69Q15 79 7 79T-1 71Z'
- return p(dome,'#ff5541')+trimmed(dome,p('M47 -2Q33 17 35 46H55Q51 19 64 -2Z','#fff8d9')+
-  p('M71 -1Q62 12 62 45H68Q68 13 77 -1Z','#ffce29')+
-  stroke('M4 47L-3 53M6 57L-2 63','#e03330',6))+
-  p('M12 55Q24 35 82 35Q113 35 119 42Q122 46 114 48Q64 40 12 55','#b3283c')+
-  circle(8,64,12,'#173456')+circle(8,64,6,'#ffe071')
+ const dome='M-3 57V47Q-3 -2 58 -2Q122 -2 122 51L121 99Q121 117 101 119H25Q-3 116 -3 92Z'
+ const helmet=p(dome,'#fc4039')+trimmed(dome,p('M44 -5Q25 12 27 53H44Q44 9 57 -4ZM63 -3Q52 12 52 46H57Q58 11 69 -3Z','#fff6dd')+
+  p('M-8 78Q11 88 30 83V91H-8Z','#b51e39'))+
+  rect(17,38,104,76,17,'#912539')
+ // Paint the rim around the face, leaving the eyes and poker face untouched.
+ const visor=trimmed('M-9 -23H135V124H-9ZM26 61V93Q26 109 41 109H100Q115 109 115 93V61Q115 44 100 44H41Q26 44 26 61Z',helmet)
+ const hinge=circle(8,72,14,'#26374c')+circle(7,72,8,'#c8e3f2')+stroke('M4 75L10 69','#64849f',3)
+ return visor+hinge+propeller()
 }
 // Bao • Sea Captain / Snow Day. Maple • Teahouse / Trail Scout.
 function bayBadge(i,n){
@@ -93,13 +96,11 @@ function bayBadge(i,n){
   return band+paired(muff)
  }
  if(i===1&&n===1){
-  const wrap=p('M9 34Q12 25 20 21Q58 10 102 20L111 33Q63 24 9 34','#157f69')+
-   p('M10 31Q15 21 24 19Q62 10 101 18L108 28Q63 20 10 31','#4dd6a2')
   const leaves=p('M100 25C105 8 116 8 122 8Q123 27 100 25M99 30C112 25 124 32 123 43Q105 47 99 30','#148b76')+
    p('M104 24Q116 16 127 23Q124 36 104 28','#66dd91')
   const sakura=[0,72,144,216,288].map(a=>g('rotate('+a+' 97 23)',oval(97,14,8,10,'#ff93af'))).join('')+
    circle(97,23,8,'#ff6489')+circle(97,23,5,'#ffe577')
-  return wrap+leaves+sakura
+  return g('translate(19 0) scale(.85)',leaves+sakura)
  }
  if(i===1&&n===2){
   const hat=p('M19 22L28 -2Q30 -10 41 -9L60 -5L79 -9Q90 -10 92 -2L101 22Z','#d89e4f')+
@@ -170,14 +171,17 @@ function guestBadge(i,n){
  }
  if(i===6){
   if(n===1){
-   const flower=(x,y,s,color)=>g('translate('+x+' '+y+') scale('+s+')',
-    Array.from({length:5},(_,k)=>g('rotate('+k*72+')',oval(0,-8,6,8,color))).join('')+circle(0,0,5,'#ffc332'))
-   return p('M22 31Q24 6 52 14Q41 28 22 31M40 30Q52 9 63 16Q54 33 40 30M23 31Q28 54 12 59Q10 39 23 31','#45b770')+
-    flower(44,21,.72,'#fc4983')+flower(26,31,.98,'#fff9ed')
+   const blossom=(x,y,k,c)=>g('translate('+x+' '+y+') scale('+k+')',
+    [0,72,144,216,288].map(a=>g('rotate('+a+')',p('M0 0C-12 -5 -7 -17 -3 -14L0 -12L3 -14C7 -17 12 -5 0 0',c))).join('')+
+    circle(0,0,4.8,'#ffc237'))
+   const ribbon=p('M39 24Q37 5 48 5Q66 4 61 14L44 28Q19 32 18 13Q18 6 39 24Z','#c8265c')+
+    p('M42 27Q58 15 76 20Q65 32 42 27M31 24Q14 20 15 48Q32 42 31 24','#f34777')
+   return ribbon+blossom(49,21,.87,'#ff6682')+blossom(30,27,1.1,'#fff5ed')
   }
-  const gems=paired(circle(29,30,4,white)+circle(37,33,3.5,white)+circle(45,35,3.5,white))
-  return gems+p('M45 32L39 13Q39 9 43 11L53 18L58 6Q60 2 62 6L67 18L77 11Q81 9 81 13L75 32Z','#ffc13a')+
-   rect(43,28,34,9,4,'#ffe282')+circle(60,28,7,'#b567f4')+circle(58,26,2,'#f6deff')
+  const pearls=paired(circle(32,29,4,white)+circle(40,32,4,'#faf0ff')+circle(48,34,4,white))
+  return pearls+p('M42 30L38 11Q38 8 42 10L52 17L58 5Q60 1 62 5L68 17L78 10Q82 8 82 11L78 30Z','#ffb631')+
+   rect(41,25,38,8,4,'#ffe469')+p('M60 11C58 16 44 30 60 34C76 30 62 16 60 11','#2584a5')+
+   p('M60 11C59 16 49 30 59 30Q66 30 65 23Z','#4ce4d4')+circle(58,24,2,white)
  }
  if(i===7){
   if(n===1){
@@ -239,63 +243,84 @@ function baoScene(n,head){
   scope('snowToss',snowball+hug)))
 }
 
-function mapleScene(n,head){
- const legs=paired(g('rotate(13 72 173)',rect(55,161,36,33,14,'#532e35')),100)
- const ears=scope('tailMotion',playerTail(1))
- const paws=paired(g('rotate(23 65 142)',oval(62,145,14,15,'#573035')+oval(59,143,11,13,'#734139')),100)
+function mapleScene(n,head,fit={}){
+ const ink='#4c2634',warm='#713632'
+ const torso='M34 143Q34 90 85 90T136 143Q136 181 96 181H74Q34 181 34 143Z'
+ const tail=scope('tailMotion',playerTail(1))
+ const feet=paired(rect(44,161,34,33,15,ink),85)
  if(n===1){
-  const apron=rect(54,101,92,80,25,'#117961')+rect(63,103,74,73,20,'#12b68f')+
-   paired(stroke('M57 117L72 135','#ffdf77',7),100)
-  const mug=oval(124,149,16,13,'none','#f8dec2',7)+
-   p('M65 134H134Q137 175 101 175Q65 175 65 134','#ffce99')+
-   p('M65 134H134Q131 166 100 166T65 134','#fffbda')+
-   oval(99.5,134,34.5,11,'#fff')+oval(99.5,135,29,8,'#91c63b')+
-   p('M99 141Q82 135 89 132Q93 130 99 134Q107 128 111 132Q116 136 99 141','#f5ffcf')+
-   p('M97 160Q86 163 85 152Q93 151 97 160M98 160Q99 149 111 150Q109 160 98 160','#25bd87')
-  const counter=rect(8,167,184,17,8,'#ad5939')+rect(4,157,192,14,7,'#ffb66a')
-  const pot=oval(41,145,25,20,'#1e947f')+oval(41,126,17,5,'#64dab2')+circle(41,118,6,'#f9d242')+
-   stroke('M28 151Q10 147 8 128','#1d927d',10)+stroke('M35 143Q39 151 49 141','#a6f5b6',5)
-  return scope('breathing',apron+head('translate(52 13) rotate(9 60 60) scale(1.07)'))+counter+
-   pot+g('translate(39 11) scale(.91)',scope('teaHug',mug+paws))
+  const silk=p(torso,'#098871')+trimmed(torso,p('M47 94H115L77 139H36Z','#43cca1')+
+   stroke('M42 102L94 143M130 104L54 160','#d8ffdb',8)+
+   rect(27,143,113,18,1,'#ffb641')+rect(27,150,113,5,0,'#ffdc7b'))
+  const sleeve=p('M52 113Q28 108 24 132L20 154Q17 171 30 173Q48 176 57 159L65 142Z','#1ebb96')+
+   p('M40 146Q39 161 51 168L60 157L58 141Z','#70e1ae')
+  const bowl=p('M59 135H111Q111 161 85 161Q59 161 59 135Z','#ffdea3')+
+   p('M59 135H111Q111 154 85 154Q59 154 59 135Z','#fffbdf')+oval(85,135,26,7,'#fff')+
+   oval(85,136,21,4.5,'#a2cf42')+stroke('M80 146Q85 151 90 146','#40ac7c',3)
+  const paws=paired(g('rotate(-23 58 147)',oval(58,147,12,13,ink)),85)
+  const steam=scope('teaSteam',stroke('M78 128q5 -3 0 -8M92 127q-5 -4 0 -8','#fff',3))
+  const tea=scope('teaHug',paired(sleeve,85)+bowl+paws+steam)
+  return tail+feet+scope('breathing',silk+head('translate(17 8) rotate(5 67 68) scale(1.13)')+tea)
  }
- const vest=rect(49,98,99,84,30,'#34825e')+p('M58 108L94 147L137 105','#ffbc35')+
-  rect(84,121,22,16,7,'#ff863e')+g('rotate(-19 38 116)',rect(21,104,37,57,12,'#326c5d')+rect(17,96,46,22,11,'#66d7a6'))
- const map=p('M51 129L81 121L117 131L149 121V172L117 183L81 174L51 182Z','#fff0b4')+
-  p('M81 121L117 131V183L81 174Z','#fbd687')+
-  p('M54 143L72 134L83 141L94 159L80 153L54 164M121 137L145 127V161L130 159Z','#8fd67e')+
-  stroke('M68 160Q73 167 80 165M89 159L94 153M103 153Q109 162 117 158','#ad7141',3.8)+
-  stroke('M120 149L135 137M122 136L134 149','#f35443',5)
- const step=g('rotate(-8 100 167)',legs)
- const point=stroke('M143 136Q184 127 179 100','#613534',21)+circle(177,99,14,'#613534')+circle(167,99,7,'#613534')
- return ears+step+scope('breathing',vest+point+head('translate(28 16) rotate(11 60 60) scale(1.08)')+
-  g('translate(-9 30) scale(.84) rotate(9 100 155)',map+oval(51,151,15,17,'#613534')))
-}
-
-function togifScene(n,head){
- if(n===1){
-  const wings=paired(p('M106 138L13 121Q-3 119 9 137L22 154L103 162Z','#f39c21')+
-   p('M104 135L14 118Q-3 117 10 130L26 142L103 154Z','#ffdb47')+
-   p('M21 119L31 145L50 148L40 122Z','#fff4b8'),100)
-  const fuselage=rect(48,110,104,62,27,'#e54941')+
-   oval(100,150,44,35,'#ff6346')+circle(100,150,28,'#a12f38')+circle(100,150,21,'#442e4a')
-  const prop=scope('frontProp',paired(rect(39,143,60,14,7,'#c3eaff')+rect(47,143,8,14,1,white),100))+
-   circle(100,150,13,'#ffac18')+circle(98,148,8,'#ffdc43')
-  const scarf=p('M114 108C148 108 156 73 185 71L177 85L192 85Q159 112 120 122','#f83e49')
-  return scope('jetFlight',g('rotate(-6 100 120)',wings+fuselage+scarf+head('translate(41 26) rotate(3 60 66) scale(.98 .85)')+prop))
+ if(n===2){
+  const shirt=p(torso,'#edaf54')+trimmed(torso,p('M35 151Q85 167 135 151V190H35Z','#2b6256')+
+   paired(rect(50,130,27,21,6,'#ffdd8c')+p('M50 130H77L64 140Z','#bf7834')+circle(64,137,2,'#fff3c4'),85))
+  const pack=rect(25,99,120,62,18,'#24584c')+rect(12,98,37,56,13,'#317860')+rect(13,97,36,19,8,'#62b077')
+  const straps=paired(stroke('M47 110L44 148','#235f50',9),85)
+  const sleeves=paired(g('rotate(23 34 132)',rect(22,125,25,38,12,ink)+rect(18,110,33,31,11,'#ffd277')),85)
+  const tie=p('M44 106L85 136L126 106Z','#c23936')+
+   p('M44 106Q85 121 126 106L85 130Z','#ff5745')+
+   p('M84 130L78 140L86 149L94 139L88 129Z','#ea3b35')+rect(77,125,16,10,4,'#ffd352')
+  return tail+feet+scope('breathing',pack+sleeves+shirt+straps+tie+head('translate(17 9) rotate(-4 68 70) scale(1.14)'))
  }
- const wheels=paired(rect(16,141,36,49,11,'#172c48')+rect(17,137,34,46,10,'#34496a')+
-  stroke('M25 143V167','#506281',6),100)
- const kart=rect(36,136,128,49,21,'#a71c37')+rect(32,131,136,45,20,'#ff393b')+
-  p('M51 136L89 167L44 158Q36 152 37 145Z','#ff7751')+p('M150 136L115 166L157 157Q162 153 162 145Z','#ff7751')+
-  oval(103,158,25,19,'#fff4cf')+g('translate(86 140) scale(.72)',bolt)+
-  paired(rect(41,145,20,9,4.5,white),100)
- const wheel=stroke('M67 140Q100 104 133 140','#243956',10)+paired(rect(49,123,30,24,10,'#298ee0')+rect(49,121,30,21,9,'#62ccff'),100)
- const flag=g('translate(12 20) scale(.89) rotate(5 167 130)',stroke('M162 45V152','#889bb5',5)+
-  rect(161,43,38,36,5,white)+Array.from({length:9},(_,j)=>j%2?'':rect(161+(j%3)*12.6,43+Math.floor(j/3)*12,12.6,12,1,'#26344e')).join(''))
- return scope('roadRide',g('rotate(4 100 149)',flag+wheels+rect(49,99,102,54,22,'#aa233a')+
-  head('translate(18 5) rotate(-11 66 89) scale(1.12 1.01)')+kart+wheel))
+ const body=p(torso,warm)+trimmed(torso,oval(86,126,36,44,'#ff8234')+oval(86,129,27,27,'#fff0d1'))+
+  tailored(fit,torso,'translate(85 117) scale(1.05 .83)')
+ const paw=oval(51,172,21,23,ink)+oval(51,177,10,8,'#bc6454')+
+  circle(42,165,3.5,'#f49a7e')+circle(51,162,3.5,'#f49a7e')+circle(60,165,3.5,'#f49a7e')
+ const sleeve=sleeveColor(fit.outfit)||warm
+ const arm=stroke('M38 119Q34 136 53 136',sleeve,23)+oval(56,135,13,12,ink)
+ const seat=g('rotate(-20 51 172)',paw)+g('translate(71 1) rotate(24 51 172)',paw)
+ const pose=fit.look?'translate(13 7) scale(1.19)':'translate(5 2) rotate(-5 72 68) scale(1.27)'
+ return tail+scope('breathing',body+paired(arm,85)+head(pose))+seat
 }
-
+// Give all three versions the same boxy build, offset face and rounded mitts.
+function togifScene(n,head,fit={}){
+ const flying=n===1,racing=n===2
+ const blue='#61c7ff',ink='#24354e'
+ const coat=flying?'#985536':racing?'#f33c3b':blue
+ const hem=flying?'#5b3032':racing?'#b91f37':'#249eea'
+ const sleeve=sleeveColor(fit.outfit)||(racing?hem:coat)
+ const shoe=n?ink:'#278fdc'
+ const foot=(x)=>rect(x-15,156,30,32,8,hem)+rect(x-19,173,40,21,9,shoe)+
+  (n?rect(x-19,186,40,8,4,flying?'#5e3840':'#d1e7f5'):rect(x-10,173,31,20,9,'#43b2fa'))
+ const shell='M49 130Q49 107 67 107H132Q151 107 151 130V157Q151 174 134 174H66Q49 174 49 157Z'
+ const jacket=p(shell,hem)+rect(63,110,88,60,15,coat)
+ const hand=(x,y,color)=>rect(x-13,y-13,26,28,11,color)+rect(x+5,y-12,12,17,6,color)
+ const sleeveArt=stroke('M64 125Q46 126 40 154',sleeve,27)+
+  (n?stroke('M29 145L52 150',racing?white:hem,racing?6:8):'')+hand(39,163,n?ink:blue)
+ const rolled=stroke('M140 127Q176 135 165 155',sleeve,27)+stroke('M156 141L178 151',white,6)+
+  g('rotate(-55 156 157)',hand(156,157,ink))
+ const left=n?g('rotate(10 64 125)',sleeveArt):sleeveArt
+ const arms=left+(racing?rolled:g('translate(200 0) scale(-1 1)',sleeveArt))
+ let detail=tailored(fit,shell,'translate(102 118) scale(1 .75)')
+ let scarf=''
+ if(flying){
+  scarf=scope('pilotScarf',p('M130 130C153 101 175 124 202 91Q202 119 181 128Q166 136 130 130','#ec2e42')+
+   p('M132 129Q158 107 193 133Q168 149 132 129','#c31e43'))
+  const collar=paired(p('M56 122Q50 112 69 110H102V128L83 144Q78 147 72 141Z','#ffebbe'),102)
+  const pin=stroke('M118 143H137M122 149H133','#ffcf6d',4)+circle(127,144,5,'#ffcf6d')
+  detail=rect(99,129,5,41,2,'#623637')+rect(98,142,7,11,3,'#ffbe59')+
+   rect(56,164,89,10,5,hem)+collar+rect(64,111,77,17,8,'#ee3446')+pin
+ }else if(racing){
+  const sash=p('M44 147L154 113V134L44 168Z',white)+p('M44 156L154 122V134L44 168Z',ink)
+  const buckle=rect(52,162,96,12,6,ink)+rect(92,162,20,12,3,'#9fc5dd')
+  detail=trimmed(shell,sash)+buckle+g('translate(110 132) scale(.44)',bolt)
+ }
+ const pose=flying?'translate(27 19) rotate(-5 70 75) scale(1.12 .87)':racing?'translate(32 20) rotate(4 64 88) scale(1.14 .86)':'translate(26 21) scale(1.19 .9)'
+ const neck=(!n&&!fit.outfit)?rect(59,115,81,17,8,'#39acee'):''
+ const body=scarf+arms+jacket+neck+detail+head(pose)
+ return foot(racing?70:74)+foot(racing?130:126)+scope('breathing',racing?scope('roadRide',body):body)
+}
 function beanScene(n,head){
  if(n===1){
   const pool=oval(100,164,99,26,'#1ca4c2')+oval(100,159,98,23,'#64deee')+
@@ -380,25 +405,33 @@ function pipScene(n,head){
 }
 
 function mochiScene(n,head){
- const top=head(n===1?'translate(18 3) rotate(-14 90 90) scale(1.31)':'translate(4 0) rotate(-6 90 90) scale(1.38)')
  if(n===1){
-  const dress=p('M69 100Q78 142 37 159Q55 188 123 176L154 161Q133 147 131 101','#db306c')+
-   p('M72 120Q59 147 31 154Q51 179 79 165Q96 187 125 165Q151 176 163 151Q137 144 126 117','#fb5888')+
-   paired(p('M99 135Q65 111 72 143Q82 153 99 136','#ffd74a'),100)+circle(100,136,8,'#ffe99b')
-  const toes=oval(92,182,14,11,'#ff98ac')+oval(133,173,14,11,'#ff98ac')
-  const flower=[0,72,144,216,288].map(a=>g('rotate('+a+' 151 139)',oval(151,126,10,13,'#fff2e5'))).join('')+circle(151,139,11,'#ffb519')
-  return toes+scope('breathing',stroke('M68 119Q32 143 22 116','#ff9bb5',22)+g('rotate(13 100 126)',dress)+top+
-   g('rotate(20 149 150)',stroke('M150 142V174','#338979',6)+flower+oval(136,153,13,9,'#ff9bb5')))
+  const ribbon=p('M61 49C12 48 37 82 8 107Q18 100 27 102Q41 87 40 70Q42 56 61 65Z','#ec326c')
+  const tutu=p('M68 102H129Q124 141 178 134C168 163 133 172 95 170Q56 168 39 144Q69 138 68 102Z','#d73363')+
+   p('M67 112Q52 125 18 131Q21 151 53 151Q56 169 95 163Q124 173 144 153Q170 160 184 131Q141 137 129 111Z','#fb5980')+
+   p('M72 116Q50 132 34 133Q49 148 73 143Q83 155 106 149Q135 155 153 135Q124 133 119 107Z','#ff9db2')+
+   p('M65 95H123L122 130Q101 142 71 131Z','#ec326c')+stroke('M71 129Q93 137 122 129','#fff2e7',7)+
+   g('translate(122 130)',[0,72,144,216,288].map(a=>g('rotate('+a+')',oval(0,-7,5,8,'#fff5ed'))).join('')+circle(0,0,5,'#ffaf30'))
+  const slippers=stroke('M87 142L101 183M116 150Q133 177 158 160','#ffadbf',17)+
+   p('M91 177Q100 183 109 176C124 201 91 202 91 177M149 154Q159 167 150 171C177 170 172 143 149 154','#d9366c')+
+   stroke('M90 163L106 169M103 163L93 172','#ff5c87',4)
+  const arms=mochiArm(56,111,63,1.04,'#ff9eb6')+
+   p('M119 86Q175 103 176 73Q176 59 184 64Q188 52 192 63Q202 57 196 73Q191 116 128 104Z','#ff9eb6')
+  const petals=p('M16 165Q13 151 32 161Q24 178 16 165M167 31Q165 20 180 16Q178 29 167 31M141 179Q128 177 132 190Q147 190 141 179','#ff7e9d')
+  return scope('breathing',petals+ribbon+slippers+g('translate(1 -5) rotate(-11 99 133)',tutu)+arms+
+   head('translate(10 -4) rotate(-9 74 77) scale(1.24)'))
  }
- const dress=p('M62 118Q54 151 41 169Q95 193 151 169Q133 132 130 113Z','#8057df')+
-  p('M66 115Q53 140 40 155Q74 190 102 158Q133 181 153 154L129 113Z','#29bfa8')
- const shell=paired(p('M97 175L59 144C48 133 65 115 79 128Q88 110 100 122L105 170','#7955ca')+
-  p('M99 174L59 141C49 131 66 118 79 131Q87 113 100 125V174','#ae81ff')+
-  stroke('M78 130L94 160','#d5b3ff',5),100)+circle(100,149,21,'#fcf5ff')+circle(104,143,13,'#d7efff')+
-  g('translate(109 138)',p(sparkle,white))+paired(oval(62,150,12,15,'#ff8daf'),100)
- const fluke=p('M113 165Q146 173 159 140Q141 113 159 93Q180 104 176 129Q183 115 203 119Q204 154 171 155Q151 200 104 188Z','#21c1ba')+
-  p('M162 146Q165 116 160 110Q171 126 162 146M174 144Q187 133 196 131Q192 143 174 144','#8ef4ef')
- return scope('wiggleSwim',fluke+dress+top+g('translate(2 18) scale(.94)',shell))
+ // The scalloped overskirt is cut to follow the fluke and the body in one curve.
+ const fluke=p('M88 144Q146 172 166 128Q139 118 161 95Q177 103 175 126Q184 105 199 105Q199 140 178 140Q157 174 88 150Z','#0eb2b4')+
+  p('M166 127Q156 116 161 103Q172 114 166 127M174 134Q184 114 196 111Q190 129 174 134','#81f1dc')
+ const dress=p('M44 99Q79 88 122 106L146 157Q168 171 170 185Q135 182 110 188Q38 198 39 149Z','#8152d1')+
+  p('M48 107L115 106Q126 139 155 152Q151 169 124 169Q91 192 70 177Q38 183 30 157Q44 147 48 107Z','#bf97ff')+
+  p('M49 111Q77 78 117 104Q120 149 141 157Q115 164 89 154Q52 174 36 157Z','#28c9bc')+
+  p('M47 109Q57 146 87 145Q119 147 122 111Z','#6a48bb')+
+  stroke('M55 121Q85 150 118 121','#ffcf58',7)+circle(87,137,11,'#ffcd59')+circle(87,137,7,'#f5fcff')
+ const glints=g('translate(20 138)',p(sparkle,'#bff8ff'))+g('translate(164 34) scale(1.12)',p(sparkle,'#f4e1ff'))+circle(182,49,4,'#ffdc75')
+ return scope('wiggleSwim',glints+g('translate(0 8)',fluke)+dress+mochiArm(49,123,-28,.9)+mochiArm(120,117,-56,.88)+
+  head('translate(9 5) rotate(-9 76 74) scale(1.28)'))
 }
 
 function booScene(n,head){

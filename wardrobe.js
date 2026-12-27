@@ -215,11 +215,14 @@ function portrait(i,f,style=0){
  if(i>=8)return coachPortrait(i,style,f)
  const id='portrait'+(++clipCount)
  const lift=f.look===3?26:f.look?13:0
- const z=(style?.64:[.61,.65,.65,.626,.61,.73,.62,.69][i])-lift*.002
- const y=(style?6:[7,7,5,3,5,0,8,9][i])+lift
+ // Frame the raised ears, spinning propeller and gills within the circular portrait.
+ const frames=[[84,.61,7],[87,.58,14],[99,.60,12],[87,.626,3],[89,.61,5],[75,.73,0],[90,.58,13],[86,.69,9]]
+ const [center,scale,top]=style&&![1,2,6].includes(i)?[100,.64,6]:frames[i]
+ const z=scale-lift*.002
+ const y=top+lift
  const pose=style?signaturePose(i,style):i<5?mainPose(i,f):guestPose(i,f)
  return svg(`<defs><clipPath id="${id}">${circle(60,60,60,white)}</clipPath></defs><g clip-path="url(#${id})">`+
-  circle(60,60,60,backdrops[f.bg]||'#9fdae5')+g(`translate(${60-(style?100:[84,94,95,87,89,75,86,86][i])*z} ${y}) scale(${z})`,pose)+'</g>','0 0 120 120','avatar')
+  circle(60,60,60,backdrops[f.bg]||'#9fdae5')+g(`translate(${60-center*z} ${y}) scale(${z})`,pose)+'</g>','0 0 120 120','avatar')
 }
 function avatarFor(i,raw){return portrait(buddies[i]?i:0,cleanFit(raw))}
 function avatar(){return avatarFor(state.buddy,state.fit)}

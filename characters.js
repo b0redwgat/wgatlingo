@@ -52,17 +52,19 @@ function face(dark=false,smile=false,style=0){
 }
 
 function pandaFace(hats=0,style=0){
- const fur='#ff7834',rust='#ce482b',cream='#fff1cf',cocoa='#532d36'
- const ear=p('M5 43Q-3 7 7 1Q14 -4 44 17L32 42Z',cream)+p('M12 34Q7 12 12 10Q18 8 34 23Z',cocoa)
- const head=p('M3 53C4 25 28 10 59 11Q114 10 117 53Q120 78 100 85Q80 96 60 96Q30 96 13 82Q0 71 3 53Z',fur)
- const mask=paired(p('M17 52Q19 23 39 35Q51 42 51 60L39 75L16 70Z',rust)+
-  p('M3 65Q14 71 26 65L19 60Q37 68 47 62Q53 59 60 61V96Q14 97 3 65Z',cream))
- const brows=paired(g('rotate(-12 35 32)',rect(22,29,22,9,5,cream)))
- const eye=style===1?paired(stroke('M23 56Q32 43 42 56',cocoa,5)):
-  glance(33,54,cocoa,27,29,style===2?3:-2,style===2?3:1)
- const smile=p('M45 72Q61 76 77 71C74 87 50 92 45 72',cocoa)+p('M52 82Q61 75 70 82Q61 89 52 82','#ff7b79')
- return ([2,6,7,8,10,11].includes(hats)?'':paired(ear))+head+mask+brows+eyes(eye)+
-  lips(smile)+p('M52 64Q52 60 60 60T68 64Q67 68 60 69Q54 68 52 64',cocoa)
+ const fur='#ff7431',rust='#c94329',cream='#fff3d9',cocoa='#492339'
+ const ear=p('M2 45Q-5 4 10 1Q21 -2 46 19L28 43Z',cream)+
+  p('M10 36Q6 9 14 10Q22 10 34 23Z',cocoa)+p('M9 32L14 23L16 28L24 21L25 33Z','#ffae73')
+ const head=p('M2 56C2 27 26 11 60 11C94 11 118 27 118 56Q119 90 60 96Q1 90 2 56Z',fur)
+ const mask=paired(p('M14 59Q16 35 31 33C45 31 53 49 50 62L35 75L15 68Z',rust)+
+  p('M0 64Q14 69 24 63Q35 70 47 63Q55 58 60.2 59V96Q14 94 3 74L10 73Q2 70 0 64Z',cream))
+ const brows=paired(g('rotate(-9 34 30)',oval(34,30,10.6,5,cream)))
+ const gaze=style===1?paired(stroke('M23 54Q32 64 42 54',cocoa,4.9)):
+  glance(33,53,cocoa,26.5,31,style===2?2:-1,0)
+ const smile=style===1?stroke('M51 74Q60 81 69 74',cocoa,3.8):
+  p('M46 72Q60 75 74 72C71 88 49 88 46 72',cocoa)+p('M52 81Q60 75 68 81Q60 87 52 81','#ff7b79')
+ const nose=p('M52 64C52 59 68 59 68 64Q68 68 60 70Q52 68 52 64',cocoa)
+ return ([2,6,7,8,10,11].includes(hats)?'':paired(ear))+head+mask+brows+eyes(gaze)+lips(smile)+nose
 }
 
 function capyFace(hide,style=0){
@@ -107,31 +109,32 @@ function eyeReactions(x,y,ink,center){
 }
 const toePair=(color)=>paired(rect(62,166,33,29,14,color),100)
 const ground=rect(33,192,134,8,4,'#162e492c')
+// The front of Togif is offset from the side panel. Use the same eye line in every outfit.
 function propeller(){
- const hot=p('M60 -10Q23 -1 18 -9Q14 -22 35 -18Q52 -15 60 -10','#ff583c')+
-  p('M60 -10Q47 -6 35 -6Q29 -13 37 -17Q53 -14 60 -10','#ffb100')
- const cool=p('M60 -10Q93 -25 102 -17Q109 -9 98 -6Q82 -3 60 -10','#a966ff')+
-  p('M60 -10Q72 -16 86 -18Q93 -14 86 -6Q73 -7 60 -10','#20c7ee')
- return rect(56,-11,8,17,4,'#24528e')+scope('botRotor',hot+cool)+rect(53,-17,14,13,5,'#20507b')
+ const blade=p('M57 -10C46 -16 22 -25 15 -17C9 -6 20 -3 32 -5L57 -10','#ff5b43')+
+  p('M57 -10Q47 -15 35 -17Q28 -12 35 -5Z','#ffb500')
+ const other=p('M62 -10C74 -16 98 -25 105 -17C111 -6 100 -3 88 -5L62 -10','#a756ec')+
+  p('M62 -10Q73 -15 85 -17Q92 -12 85 -5Z','#12cbe7')
+ return rect(56,-10,8,18,3,'#195191')+scope('botRotor',blade+other)+rect(52,-18,16,14,5,'#184679')
 }
 function togifCap(){
- const panels=p('M2 47C5 18 25 1 58 1S107 17 114 42Z','#ff5640')+
-  p('M29 43Q30 1 60 1Q103 1 114 42Z','#85de27')+
-  p('M65 1Q105 2 114 39L90 38Q87 12 65 1','#ffcf18')
- const brim=p('M3 47Q23 31 80 31Q121 31 127 42Q129 50 114 50Q49 42 3 47','#1869bb')+
-  p('M2 47Q19 27 76 27C103 27 130 33 127 42Q126 45 112 44Q52 36 2 47','#168af4')
- return panels+brim+propeller()
+ const crown=p('M2 49Q3 0 58 0Q116 0 117 43Z','#fa4444')+
+  p('M29 42C29 17 43 0 58 0Q116 0 117 43Z','#77dc20')+
+  p('M62 0Q116 0 117 43H90Q88 10 62 0','#ffcf10')
+ const brim=p('M2 51Q27 20 96 32C131 36 144 58 114 57Q67 48 2 51','#1754a1')+
+  p('M2 49C23 27 67 24 103 31C121 34 134 43 131 49C128 55 115 49 93 48Q25 43 2 51','#067fed')
+ return g('translate(0 -4)',crown+brim+propeller())
 }
 function togifHead(hat=0,style=0){
- const blue='#61c7ff',ink='#183655'
- const side=rect(2,35,109,82,21,'#2e96e3')
- const panel=rect(22,35,95,82,19,blue)
- const cap=!hat?togifCap():''
- const gaze=eyes(g('translate(10 0)',glance(37,68,ink,30,34,style===2?3:style===1?-3:2,style===1?-2:0,style===2?'focused':'',9)))
- const cheeks=rect(29,85,12,5,3,'#27aaf2')+rect(97,85,12,5,3,'#27aaf2')
- const smile=scope('mouth robotMouth',p('M56 91Q70 93 84 91Q86 91 85 95Q82 106 70 106Q58 106 55 95Q54 91 56 91',ink)+
-  p('M61 103Q70 95 79 103Q70 110 61 103','#ff7379'))
- return side+panel+cap+gaze+cheeks+smile
+ const ink='#162c45'
+ const side=p('M2 48Q2 34 17 34H103V117H39Q2 117 2 104Z','#318fe2')
+ const front=rect(25,35,92,82,13,'#61c7ff')
+ const pupil=style===1?1:style===2?-1.5:0
+ const eye=(x)=>rect(x-12,54,24,33,5.5,white)+
+  scope('botPupil',rect(x-5+pupil,61,10,19,5,ink))
+ const gaze=eyes(eye(47)+eye(93))
+ const mouth=scope('mouth robotMouth',rect(51,98,38,3.4,1.7,ink))+scope('botGrin',stroke('M60 95Q70 104 80 95',ink,3.8))
+ return side+front+(!hat?togifCap():'')+gaze+mouth
 }
 function characterFace(i,wear={},style=0){
  const hats=wear.look||0,specs=wear.specs||0
@@ -144,8 +147,10 @@ function playerTail(i){
   return p('M114 163Q158 178 169 144C158 123 173 108 187 111Q197 116 184 141C207 129 207 150 195 157Q184 165 172 157Q153 187 117 187Z','#bfddec')+p('M170 145Q160 117 180 111Q200 107 186 132Q179 140 170 145M175 150Q193 133 200 141Q207 151 188 152Q180 152 175 150','#f4fbff')
  }
  if(i===1){
-  const edge='M104 159C137 158 151 153 154 122C156 99 187 97 193 119Q203 186 110 185Z'
-  return p(edge,'#f6863f')+trimmed(edge,p('M148 109Q162 131 201 127L201 92H150Z','#ffedcc')+p('M145 124Q172 151 197 145L193 159Q164 161 141 139ZM130 149Q151 158 154 182L138 187Q139 168 119 153Z','#c75c30'))
+  const brush='M99 152C160 152 126 98 162 85C209 67 223 190 116 185L99 182Z'
+  const rings=p('M128 105Q171 134 206 105L202 130Q176 156 127 126ZM113 131Q146 158 187 162L158 187Q135 168 110 150Z','#cf4829')+
+   p('M133 86Q148 112 203 96L195 63H127Z','#ffcc83')
+  return g('translate(14 14) scale(.96 .93)',p(brush,'#ff873b')+trimmed(brush,rings))
  }
  if(i===4)return p('M103 161Q164 179 176 134L187 141Q181 190 103 183Z','#1da987')+p('M175 146Q148 128 163 108L171 118Q174 97 185 94Q184 111 192 116L198 110Q203 131 182 146Z','#ffa82f')+p('M176 139Q166 132 170 123L177 128L182 116L188 133L181 141Z','#ffdc52')
  return ''
@@ -176,32 +181,8 @@ function mainPose(i,fit){
   return scope('surfDroplets',water)+scope('surfRise',scope('diveTail',tail)+left+back+
    head(fit.look?'translate(16 11) rotate(-6 70 82) scale(1.13)':'translate(7 5) rotate(-13 80 82) scale(1.23)')+scope('surfFin',fin))
  }
- if(i===1){
-  // Maple peeks over her curled brush.
-  const brush='M168 76C198 87 207 130 186 162C161 202 86 193 47 186C25 181 8 163 15 147C25 120 82 137 119 128C146 121 124 80 168 76Z'
-  const stripes=p('M9 119L52 119Q26 156 63 198H9ZM87 121Q64 166 99 198H121Q91 156 114 122ZM140 115Q132 152 180 184L197 166Q151 143 156 99Z','#ffb451')+
-   p('M117 71Q116 118 203 111V62Z','#fff1ce')
-  const body=rect(43,85,112,87,42,'#5a3036')+tailored(fit,'M42 92H153V165Q100 189 42 163Z','translate(97 110) scale(1 .69)')
-  const feet=paired(oval(67,174,20,17,'#5c3038'),100)
-  const paw=oval(57,135,17,16,'#46232d')+oval(57,131,17,15,'#6b3532')+
-   stroke('M52 137L52 144M62 136L62 144','#5b2b33',3)
-  return feet+body+scope('peekOver',head(fit.outfit?'translate(23 6) rotate(-6 70 62) scale(1.17)':'translate(17 9) rotate(-8 70 62) scale(1.26)'))+
-   scope('brushCurl',g(fit.outfit?'translate(0 89) scale(1 .54)':'translate(0 5) scale(1 .975)',p(brush,'#ff6d26')+trimmed(brush,stripes)))+
-   g(fit.outfit?'translate(-17 20)':'translate(0 0)',paw+g(fit.outfit?'translate(109 -3) rotate(-14 57 132)':'translate(75 -4) rotate(-14 57 132)',paw))
- }
- if(i===2){
-  const shell='M55 107Q55 95 66 95H128Q141 95 141 108V149Q141 164 125 164H69Q55 164 55 149Z'
-  const chest=p(shell,'#168bd3')+rect(70,108,71,52,13,'#58c7ff')+
-   (fit.outfit?'':rect(89,128,36,17,7,'#2080bb')+rect(93,132,19,9,3,'#aaff73')+rect(116,132,5,9,2,'#aaff73'))+
-   tailored(fit,shell,'translate(101 111) scale(.91 .74)')
-  const boots=stroke('M73 146L45 159M118 148L133 172','#1784c6',20)+
-   g('rotate(26 46 161)',rect(25,147,38,28,12,'#289de4')+rect(25,147,10,28,5,'#88deff'))+
-   g('rotate(-18 145 169)',rect(122,156,45,27,12,'#269ce8')+rect(122,175,45,9,5,'#85e5ff'))
-  const right=stroke('M133 123Q174 126 181 86',tee||'#209dec',22)+rect(167,66,32,35,13,'#67d2ff')+rect(161,73,14,18,7,'#67d2ff')
-  const left=stroke('M73 117Q46 147 28 146',tee||'#209dec',23)+rect(7,129,34,35,14,'#58c7ff')+circle(30,132,8,'#58c7ff')
-  return scope('takeOff',g('rotate(-8 100 108)',scope('botSprint',boots)+scope('botSalute',right)+chest+left+
-   head(fit.outfit?'translate(20 21) rotate(3 60 65) scale(1.04 .82)':'translate(16 25) rotate(3 60 65) scale(1.09 .87)')))
- }
+ if(i===1)return mapleScene(0,head,fit)
+ if(i===2)return togifScene(0,head,fit)
  if(i===3){
   const loaf='M21 113Q24 74 77 72H122Q188 72 191 138Q193 182 143 182H62Q1 182 21 113Z'
   const toes=rect(28,164,34,26,13,'#713935')+rect(84,167,33,23,12,'#824138')+rect(149,161,28,28,14,'#824138')
@@ -238,16 +219,28 @@ function penguinHead(style=0){
   p(mask,'#e0f2ff')+eyes(eye)+paired(oval(28,76,7,4,'#ffb391'))+lips(bill)
 }
 function axolotlHead(style=0){
- const pink='#ffbacd',coral='#ff5378',ink='#542742'
- const gills=paired(
-  p('M31 41C14 38 4 19 12 11Q23 3 30 19L37 37Z',coral)+
-  p('M23 61C3 61 -5 48 2 41Q9 34 25 46Z',coral)+
-  p('M25 79C12 92 -2 83 4 73Q8 66 25 65Z',coral))
- const eye=glance(37,56,ink,24,28,style===1?2:-2,0,style===1?'laugh':'')
- const smile=p('M49 68Q60 71 71 68Q73 68 72 72C69 85 51 85 48 72Q47 68 49 68',ink)+
-  p('M53 79Q60 73 67 79Q60 86 53 79','#ff618e')
- return scope('gills',gills)+p('M15 61Q15 21 60 21T105 61Q105 94 60 94T15 61Z',pink)+
-  eyes(eye)+paired(oval(29,72,7,4,'#ff839a'))+lips(smile)
+ const pink='#ffbacd',coral='#fc4675',gum='#ff7595',ink='#552846'
+ // Three soft, branching fronds fan away from each cheek.
+ const frond=(x,y,r,k)=>g('translate('+x+' '+y+') rotate('+r+') scale('+k+')',
+  p('M-4 1Q-12 -5 -10 -13Q-9 -16 -6 -14C-12 -26 -6 -33 -3 -28Q0 -42 6 -34Q10 -28 7 -22Q13 -27 11 -18Q10 -13 8 -12Q14 -14 11 -7L5 2Z',coral)+
+  p('M-2 1Q-4 -11 2 -25L3 -24L3 1Z',gum))
+ const gills=paired(frond(30,41,-20,.99)+frond(21,56,-66,.79)+frond(23,70,-108,.76))
+ const face=p('M16 58C17 33 35 20 60 20S103 33 104 58C107 80 88 93 60 93S13 80 16 58Z',pink)
+ const eye=(x,d)=>{
+  if(style===1)return stroke('M'+(x-9)+' 56q9 11 18 0',ink,4.8)
+  return g('translate('+x+' 55)',oval(0,0,12.9,14.4,white)+g('translate('+((style===2?2:-2)-d)+' '+(style===2?-2:0)+')',
+   oval(0,0,9.4,11.5,ink)+circle(-4.8,-5.6,4,white)))
+ }
+ const cheeks=paired(oval(28,71,7.8,4,'#ff7d96')+circle(54.5,62,1.55,'#cb6481')+
+  circle(43,34,2.2,'#ff93a9')+circle(36,37,1.6,'#ff93a9'))
+ const smile=p('M44 68Q60 72 76 68C76 86 44 86 44 68Z',ink)+
+  p('M51 79Q60 71 69 79Q60 84 51 79Z','#ff6792')+stroke('M44 68Q60 72 76 68',ink,3.1)
+ return scope('gills',gills)+face+eyes(eye(37,-1)+eye(83,1))+cheeks+lips(smile)
+}
+// Hand drawn facing down, from the shoulder to three little fingers.
+function mochiArm(x,y,a,k=1,c='#fc8fac'){
+ return g('translate('+x+' '+y+') rotate('+a+') scale('+k+')',
+  p('M-10 1C-9 -11 7 -10 9 0Q13 12 7 24C11 33 6 37 3 31C2 40 -5 39 -4 31C-10 37 -14 31 -9 24Q-13 9 -10 1Z',c))
 }
 function ghostHead(style=0){
  const face='#d9ceff',ink='#50388f'
@@ -272,14 +265,18 @@ function guestPose(i,f){
    g(f.outfit?'translate(-24 8) scale(.93 .98)':'translate(0 0)',scope('pipWing',wing)))
  }
  if(i===6){
-  const fin=p('M87 117C175 170 168 78 192 79Q211 139 156 172Q96 205 53 146Z','#ff739c')+
-   p('M50 130C83 144 171 184 193 102C196 183 116 204 58 168Z','#ffb3cb')
-  const body=p('M48 93H130Q140 171 83 171Q32 171 48 93','#ffbaca')+
-   oval(88,139,36,27,'#ffedf5')+tailored(f,'M46 99H129Q151 175 82 175Q30 175 46 99Z','translate(87 111) scale(1 .85)')
-  const hands=paired(p('M60 115Q45 122 27 110C7 98 12 136 43 140Q56 138 60 115Z','#fc7596'),84)
-  const bubbles=oval(173,44,8,8,'none','#47c8f3',4)+circle(187,22,4,'#a7edff')+oval(23,170,7,7,'none','#73dafa',3)
-  return scope('waterBubbles',bubbles)+scope('wiggleSwim',fin+body+hands+gear('translate(1 3) rotate(10 94 94) scale(.89)','translate(10 -4) scale(1.5)')+
-   g('rotate(28 115 156)',rect(101,149,21,32,11,'#fd92ac'))+oval(54,159,12,17,'#fd92ac'))
+  const pink='#ffbacd'
+  const tail=p('M97 159C170 160 164 125 198 105Q191 117 193 136Q190 184 109 188Z','#ff6b92')+
+   p('M100 164Q131 156 148 151C181 139 188 121 198 105Q188 120 190 134C190 159 169 188 111 188Z',pink)+
+   p('M119 183C156 176 177 155 185 136Q179 179 119 183','#ffd2df')
+  const torso='M42 93Q108 74 126 105Q126 148 155 149Q165 188 111 188Q29 184 42 93Z'
+  const body=p(torso,pink)+p('M52 104Q103 102 118 136C145 195 37 180 52 104','#ffeef4')+
+   tailored(f,'M40 98H127Q150 167 111 178Q34 188 40 98Z','translate(88 110) scale(1.08 .92)')
+  const hands=mochiArm(50,119,21,.83)+mochiArm(122,124,31,.96)
+  const feet=mochiArm(67,158,-12,.8,'#ff97b0')+mochiArm(130,160,-42,.82,'#ff93ac')
+  const bubbles=oval(167,23,6,6,'none','#60d5fa',3.3)+circle(185,12,4,'#aaefff')+circle(27,171,5,'#66cef4')
+  return scope('waterBubbles',bubbles)+scope('wiggleSwim',tail+body+feet+hands+
+   gear('translate(0 0) rotate(7 84 81) scale(.89)','translate(10 -4) scale(1.5)'))
  }
  const stream=p('M30 93C30 150 121 211 187 157Q203 141 190 123Q156 162 142 78Z','#b4a0fa')
  const torso=tailored(f,'M28 132Q55 164 100 179Q152 196 160 130Q109 151 28 132Z','translate(97 136) scale(1 .645)')

@@ -46,7 +46,9 @@ function costumed(i,f){
 }
 function suitedPortrait(i,f){
  const id='suited'+(++clipCount)
- const head=g('translate(-8 -6) scale(.68)',suitArt(i,f))
+ // Pull back just enough to keep the antenna and straw inside the circular crop.
+ const frame=f.suit===3?'translate(4 14) scale(.56)':f.suit===5?'translate(1 9) scale(.59)':'translate(-8 -6) scale(.68)'
+ const head=g(frame,suitArt(i,f))
  return svg(`<defs><clipPath id="${id}">${circle(60,60,60,white)}</clipPath></defs><g clip-path="url(#${id})">${circle(60,60,60,backdrops[f.bg])+head}</g>`,'0 0 120 120','avatar')
 }
 
@@ -114,31 +116,28 @@ function rexSuit(face){
 }
 
 function lunarBot(face){
- const storm='#263764',steel='#6278ad',cobalt='#3364e6',pearl='#e2f0ff',cyan='#21efef',sun='#ffd641',red='#ff454d'
+ const shell='#d7e8f2',steel='#9db7cc',slate='#65849e',joint='#30475e',lime='#c4fe55'
  const lit=art=>scope('suitLight',art)
- const legs=suitPair(suitTurn(9,64,203,
-  rect(45,173,41,45,12,storm)+rect(42,188,46,32,9,pearl)+
-  rect(32,208,56,18,6,storm)+rect(32,203,56,17,6,red)+rect(43,190,26,7,3,white)))
- const chest=p('M41 141H159L137 190L113 205H87L63 190Z',cobalt)+
-  p('M56 153H144L107 194H93Z',sun)+p('M68 153H132L104 184H96Z',red)
- const right=p('M148 129H184L201 164L174 177L145 159Z',red)+
-  suitTurn(-19,173,180,rect(153,155,38,54,12,storm)+rect(150,164,44,27,7,cobalt)+rect(156,169,32,8,3,cyan))
- const hood=suitPair(rect(6,76,39,59,11,storm)+rect(5,74,23,48,7,cobalt)+
-  lit(rect(11,82,8,29,4,cyan)))+
-  p('M24 97V48L49 21H151L176 48V99L155 143L124 165H76L45 143Z',steel)+
-  p('M24 95V48L49 21H151L176 48V95L152 138L127 157H73L48 138Z',pearl)+
-  suitPair(p('M24 48L49 21H82L73 46L44 58L24 81Z',white)+
-   p('M17 151L20 114L34 91L42 135L65 155H29Z',cobalt)+
-   p('M14 151L21 112L33 124L30 151Z',steel)+p('M25 135H36L42 144H23Z',cyan))
- const crest=p('M79 19L87 6H113L121 19L116 60H84Z',cobalt)+
-  suitPair(p('M100 47L13 5Q6 2 10 12L32 46L89 61H100Z',sun)+p('M16 12L86 48L84 53L34 41Z','#ffed83'))+
-  p('M78 36L100 21L122 36L114 59L100 67L86 59Z',red)+
-  lit(p('M91 37L100 31L109 37L105 51L100 55L95 51Z',white))
- const cannon=g('translate(39 167) rotate(-16)',
-  rect(-32,-31,72,69,17,storm)+rect(-36,-36,72,66,15,cobalt)+
-  rect(-27,-30,54,53,12,pearl)+circle(0,-4,22,storm)+circle(0,-4,16,'#1298e5')+
-  lit(circle(0,-4,14,cyan)+circle(-3,-7,7,white))+paired(rect(-33,-13,8,18,3,sun),0))
- return legs+chest+right+suitTurn(3,100,98,hood+suitWindow(face,storm)+crest)+cannon
+ // Keep the little power lights bright and the joints recessed.
+ const aerial=stroke('M136 32L162 11',slate,8)+circle(136,30,10,joint)+
+  circle(162,12,12,'#8ac939')+lit(circle(162,11,11,lime))+circle(159,8,3,white)
+ const ears=suitPair(rect(3,72,35,54,17,slate)+rect(3,71,32,46,16,steel)+
+  rect(14,70,21,55,10,joint))
+ const hood=p('M19 91Q19 21 100 21Q181 21 181 91V108Q181 167 117 167H83Q19 167 19 108Z',steel)+
+  p('M19 91Q19 21 100 21Q181 21 181 91V104Q181 159 117 159H83Q19 159 19 104Z',shell)+
+  stroke('M35 67Q40 54 51 48',white,7)
+ const lights=suitPair(circle(72,43,13,steel)+circle(72,42,12,joint)+
+  circle(72,42,7.5,'#82c83e')+lit(circle(72,42,7.5,lime)))
+ const mask=rect(37,57,126,104,47,slate)+suitWindow(face,joint)
+ const chest=rect(50,141,100,59,18,slate)+rect(50,139,100,56,16,shell)+
+  rect(79,156,42,36,14,steel)+rect(81,156,38,34,12,joint)
+ const heart='M100 174C95 166 84 172 91 180L100 187L109 180C116 172 105 166 100 174'
+ const hands=suitPair(stroke('M56 151Q22 150 22 187',joint,23)+
+  suitTurn(-26,36,148,rect(12,133,48,31,14,slate)+rect(12,128,48,30,15,steel))+
+  circle(23,193,20,steel)+circle(23,190,19,shell)+circle(38,185,8.5,shell))
+ const boots=suitPair(rect(55,188,29,33,11,joint)+rect(39,210,51,17,8,slate)+
+  p('M39 217Q39 206 53 206H78Q90 206 90 217Q90 221 84 221H45Q39 221 39 217',shell))
+ return boots+hands+chest+aerial+ears+hood+lights+mask+p(heart,'#85bb40')+lit(p(heart,lime))
 }
 
 function boxKitten(face){
@@ -169,30 +168,27 @@ function boxKitten(face){
   carton+toe+scope('suitKitty',wave)
 }
 
-// Strawberry matcha with a whipped lid and chewy tapioca pearls.
+// A sealed cup of caramel milk tea, with dark pearls settled below the window.
 function bubbleTea(face){
- const berry='#ff5576',mint='#63dbb9',milk='#fffae8',jade='#22ad95',pearl='#4e2a4d'
- const feet=suitTurn(13,67,202,rect(51,184,25,36,11,pearl)+rect(29,204,50,21,10,jade)+rect(28,217,53,8,4,milk))+
-  suitTurn(-28,142,194,rect(124,177,25,34,11,pearl)+rect(119,199,49,21,10,jade)+rect(118,212,51,8,4,milk))
- const arms=stroke('M33 132Q11 133 17 166M162 135Q190 132 184 100','#9b5275',16)+
-  oval(16,165,15,16,mint)+oval(184,94,15,16,mint)
- const body='M19 45H181L162 189Q159 204 142 204H58Q41 204 38 189Z'
- const pearls=[[51,160,11],[75,170,11],[94,188,10],[123,181,16],[150,158,11],[149,186,9],[56,186,11]]
-  .map(([x,y,r],j)=>scope('teaPearl pearl'+(j%3),circle(x,y,r,pearl)+
-   (j===3?circle(118,179,2.7,white)+circle(130,179,2.7,white)+stroke('M120 185Q124 190 128 185',white,2.5):
-    circle(x-4,y-4,3.5,'#bb7793')))).join('')
- const cup=p(body,jade)+trimmed(body,p('M17 48H183V186Q184 200 142 200H56Q24 200 20 180Z',mint)+
-  p('M17 44H183V136Q165 123 132 143Q97 169 60 149Q33 138 13 148Z','#bcf5ce')+
-  p('M15 42H181V148Q160 140 126 157Q96 176 62 158Q39 146 19 158Z','#ffa8be')+
-  pearls+stroke('M31 71L38 130','#fffefa99',7))
- const straw=suitTurn(23,137,39,rect(123,0,28,50,5,berry)+p('M123 5L151 17V30L123 18Z',milk))
- const cream=p('M22 45Q16 26 47 26Q40 14 67 14Q76 5 94 5Q108 5 114 21Q129 21 134 31Q171 22 173 46Z',milk)+
-  p('M59 38Q73 26 103 28Q86 33 87 38Z','#f4ddc3')
- const fruit=suitTurn(-18,52,28,p('M26 25Q26 7 52 14Q79 7 78 24Q76 38 56 53Q52 56 47 53Q26 38 26 25',berry)+
-  p('M52 11Q61 -3 74 7L62 13L69 19L55 18L51 26L46 18L31 19L39 12L28 5Q39 0 52 11','#15b477')+
-  stroke('M39 26V29M61 26V29M50 36V39','#ffe795',4))
- const lid=rect(14,45,172,15,7.5,'#d32e63')+rect(9,37,182,18,9,berry)+stroke('M92 43H155','#ffafbd',5)
- return feet+arms+suitTurn(-5,100,135,cup+g('translate(0 5)',straw+cream+lid+fruit)+suitWindow(face,'#ee527f'))
+ const milk='#fff6df',tea='#f5b867',syrup='#cd7734',caramel='#a2512b',cocoa='#5c3029',pearl='#452631'
+ const cup='M17 45H183L164 184Q161 201 143 201H57Q39 201 36 184Z'
+ const pearls=[[51,166],[67,185],[83,171],[100,187],[117,171],[133,185],[149,166]]
+  .map(([x,y],j)=>scope('teaPearl pearl'+(j%3),circle(x,y,10,pearl)+circle(x-3.5,y-3.5,3,'#a15c54'))).join('')
+ const drink=p(cup,syrup)+trimmed(cup,
+  p('M14 50H186V171Q169 196 140 196H60Q31 196 14 171Z',tea)+
+  p('M11 49H189V118Q166 117 166 94Q165 76 152 72H56Q41 113 13 94Z','#ffe0aa')+
+  stroke('M30 65L36 108','#fff4d5',7)+pearls)
+ const straw=suitTurn(21,130,41,rect(117,0,26,52,5,'#e76549')+oval(130,3,13,4,'#a13f32')+
+  p('M117 9L143 18V29L117 20Z',milk))
+ const lid=rect(15,43,170,14,7,caramel)+rect(17,33,166,18,9,'#f5cd8c')+
+  rect(8,38,184,16,8,'#e6904e')+rect(8,38,184,12,6,milk)
+ const boots=suitPair(rect(55,184,29,37,13,cocoa)+
+  p('M38 219Q38 207 56 207H74Q87 207 87 220Q87 226 80 226H45Q38 226 38 219Z',caramel)+
+  rect(38,220,49,7,3.5,milk))
+ const arms=suitPair(stroke('M43 116Q6 111 20 146',caramel,19))
+ const mitts=suitPair(suitTurn(22,22,151,rect(4,136,36,35,17,'#d78238')+
+  rect(4,133,36,34,17,milk)+circle(35,140,9,milk)))
+ return boots+arms+drink+straw+lid+suitWindow(face,caramel)+mitts
 }
 
 function pandaCub(face){
