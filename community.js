@@ -332,7 +332,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     el('wg-name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();routes.act('wgSave',String(fromInvite))}}
   }
   function settings(){
-    const toggles=[['theme','Dark mode'],['py','Pinyin hints'],['mic','Speaking in lessons'],['slow','Slow audio playback'],['localVoice','On-device recognition']]
+    const toggles=[['theme','Dark mode'],['idleCoach','Idle coach animations'],['py','Pinyin hints'],['mic','Speaking in lessons'],['slow','Slow audio playback'],['localVoice','On-device recognition']]
     pop(`<h2 class="keep-title">Settings & progress</h2>${soundPanel()}${buddyPicker()}${button("Customize outfit","wardrobe","outline full")}
       ${coachSummary()}
       <h3 class="setting-section">Learning preferences</h3>
@@ -351,6 +351,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     modal.querySelectorAll('[data-wg]').forEach(box=>box.onchange=()=>{
       if(box.dataset.wg==='theme'){state.theme=box.checked?'dark':'light';applyTheme()}
       else state[box.dataset.wg]=box.checked
+      if(box.dataset.wg==='idleCoach')applyCoachMotion()
       save()
     })
     el('wg-file').onchange=loadFile
@@ -374,6 +375,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     dest.fit=cleanFit(src.fit||{})
     dest.theme=src.theme==='light'?'light':'dark'
     dest.localVoice=src.localVoice===true
+    dest.idleCoach=src.idleCoach===true
     for(const k of ['lessons','chests','legend','known','days']){
       require(object(src[k]))
       for(const [index,value] of Object.entries(src[k])){

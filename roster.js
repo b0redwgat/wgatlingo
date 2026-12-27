@@ -55,9 +55,9 @@ function coastExtras(i,f,part){
 function coastCoach(i,n=0,f={}){
  if(n)f={}
  const gear=coastExtras(i,f,'head'),shirt=coastExtras(i,f,'body')
- const place=(x,y,a,k,art)=>g('translate('+x+' '+y+') rotate('+a+') scale('+k+') translate(-100 -85)',art)
- const wake=(x,y,size)=>g('translate('+x+' '+y+') scale('+size+')',
-  p('M1 0Q-15 -20 -6 -24Q6 -27 1 0M8 2Q14 -17 22 -12Q28 -4 8 2','#48ccfb'))
+ const place=(x,y,k,art)=>g('translate('+x+' '+y+') scale('+k+') translate(-100 -85)',art)
+
+
  const wear=art=>trimmed(coastBodies[i-8],art)
  const coat=color=>p(coastBodies[i-8],color)
  const both=art=>paired(art,100)
@@ -67,7 +67,7 @@ function coastCoach(i,n=0,f={}){
  const star=(x,y,r,c=sun)=>g(`translate(${x} ${y}) scale(${r/24}) translate(-24 -24)`,p(gemstar,c))
  const petal=(x,y,r,c)=>g(`translate(${x} ${y}) scale(${r/16})`,
   [0,72,144,216,288].map(k=>turn(k,0,0,oval(0,-8,6.6,8,c))).join('')+circle(0,0,6.6,sun))
- const pose=(base,art,angle=0)=>base+scope('breathing',turn(angle,100,110,art))
+ const pose=(base,art)=>base+scope('breathing',art)
  const smile=(x,y,size=1,ink=navy)=>g(`translate(${x} ${y}) scale(${size})`,lips(
   p('M-17 -5Q-1 -1 17 -6C22 -7 20 15 1 15Q-15 15 -20 0Q-22 -6 -17 -5',ink)+
   p('M-11 11Q-3 1 12 10Q3 20 -11 11','#ff8091')))
@@ -107,8 +107,8 @@ function coastCoach(i,n=0,f={}){
    const hike=stroke('M95 159L54 174M121 149L157 177',brown,22)+
     turn(-31,55,176,oval(55,176,25,14,brown))+turn(25,151,176,oval(151,176,22,14,brown))
    const pack=turn(-13,143,129,rect(126,76,54,83,18,'#a7512e')+rect(124,74,59,23,9,'#df823f')+rect(152,90,14,18,4,sun))
-   return pose(hike,move(0,-25,tail)+pack+place(112,90,16,.92,coat('#276f51'))+
-    place(83,73,-13,.88,face+hat)+place(79,87,-18,1.04,map)+paw(-31,45,144)+paw(55,145,145))
+   return pose(hike,move(0,-25,tail)+pack+place(112,90,.92,coat('#276f51'))+
+    place(83,73,.88,face+hat)+place(79,87,1.04,map)+paw(-31,45,144)+paw(55,145,145))
   }
   if(n===2){
    const toque=turn(6,100,36,both(circle(72,28,20,white))+circle(100,23,22,white)+rect(59,24,82,26,8,white)+
@@ -118,19 +118,19 @@ function coastCoach(i,n=0,f={}){
     p('M128 121Q128 106 144 106Q142 97 158 88Q157 99 170 103Q181 106 179 121Z','#fff3da')+
     stroke('M158 97Q154 83 167 78','#408255',4)+circle(156,97,10,'#ef3153')+circle(153,94,3,white)
    const skip=turn(35,57,168,oval(57,168,23,14,brown))+turn(-11,121,181,oval(121,181,24,13,brown))
-   return pose(skip,stroke('M81 159Q21 199 14 123','#783d30',23)+place(88,80,-7,.96,coat('#eb4858')+
+   return pose(skip,stroke('M81 159Q21 199 14 123','#783d30',23)+place(88,80,.96,coat('#eb4858')+
     wear(rect(70,117,60,70,12,milk)+circle(89,147,4,dark)+circle(89,161,4,dark)))+
-    place(81,85,12,.9,face+toque)+paw(52,53,132)+turn(-12,130,160,oval(130,160,30,14,brown))+move(3,-8,cake))
+    place(81,85,.9,face+toque)+paw(52,53,132)+turn(-12,130,160,oval(130,160,30,14,brown))+move(3,-8,cake))
   }
-  // River floats on her back with her paws raised.
-  const drift=p('M19 149C13 200 132 204 163 162Q176 149 160 128Q85 187 19 149',brown)
-  const raft=place(126,86,32,1.08,coat(tan)+oval(100,148,38,35,cream)+shirt)
-  const toes=turn(-31,34,132,oval(34,132,20,29,brown)+oval(34,136,11,12,'#ffa381')+
-   circle(29,119,4,'#ffa381')+circle(41,119,4,'#ffa381'))
-  const head=place(125,79,18,.81,face+gear)
-  return pose('',drift+raft+head+toes+turn(16,57,165,oval(57,165,20,26,brown)+oval(57,165,11,14,'#ffa381'))+
-   stroke('M149 129Q149 150 124 152',brown,24)+turn(-14,74,116,oval(74,116,13,21,brown))+
-   wake(19,105,.76)+stroke('M89 188H144M157 181H178','#48ccfb',7))
+  // River sits with both feet planted and her paws at her chest.
+  const drift=p('M64 142Q11 165 10 129Q-2 190 81 186Z',brown)
+  const raft=place(100,83,1.03,coat(tan)+oval(100,148,38,35,cream)+shirt)
+  const toes=both(turn(-12,59,170,oval(59,170,21,25,brown)+oval(59,175,11,11,'#ffa381')+
+   circle(52,159,4,'#ffa381')+circle(65,159,4,'#ffa381')))
+  const head=place(100,77,.9,face+gear)
+  return pose('',drift+raft+head+toes+both(turn(-24,53,134,oval(53,134,13,20,brown))))
+
+
  }
  if(i===9){
   const blue='#233e6b',ice='#d8f6ff',dark='#112644'
@@ -155,27 +155,27 @@ function coastCoach(i,n=0,f={}){
     p('M93 135H107L100 158Z','#e44253')+both(circle(83,155,4,sun)+circle(86,169,4,sun)))
    const grip=p('M67 138Q24 137 25 94Q33 86 43 100Q49 111 65 113Q85 122 67 138Z',dark)
    const flukes=p('M86 139Q159 169 168 109Q142 81 150 60Q171 65 177 85Q183 65 197 64Q207 100 180 111Q178 188 87 172Z',blue)
-   return pose('',flukes+place(89,78,-9,.9,head+uniform+flap+stroke('M136 145L151 150M136 153L148 158',sun,4)+telescope+grip+hat)+
-    stroke('M50 186H115M126 181H156','#46bcf6',7)+wake(178,51,.65))
+   return pose('',flukes+place(89,78,.9,head+uniform+flap+stroke('M136 145L151 150M136 153L148 158',sun,4)+telescope+grip+hat)+
+    stroke('M50 186H115M126 181H156','#46bcf6',7))
   }
   if(n===2){
    const phones=stroke('M26 86C26 -11 173 -11 173 86','#8b69ef',15)+
     both(rect(15,62,29,49,13,'#ab8fff')+rect(19,66,16,41,8,'#5735c4')+rect(22,73,8,27,4,'#46ffe3'))
-   const deck=turn(5,100,159,rect(40,136,124,48,13,'#473599')+rect(40,134,124,37,11,'#9078ff')+
+   const deck=turn(0,100,159,rect(40,136,124,48,13,'#473599')+rect(40,134,124,37,11,'#9078ff')+
     oval(86,153,36,17,'#121d43')+oval(86,153,15,8,'#47fce0')+oval(86,153,5,3,dark)+
     stroke('M129 146V158M139 144V151M149 144V160',milk,5))
    const reach=p('M56 133Q10 144 11 89Q16 65 28 89Q32 107 57 111Q71 121 56 133Z',dark)
-   const booth=place(86,72,-13,1.19,deck)
-   return pose('',place(107,80,17,.91,head+phones+coat('#663bdd')+reach)+booth+
+   const booth=place(86,72,1.19,deck)
+   return pose('',place(99,80,.91,head+phones+coat('#663bdd')+reach)+booth+
     p('M133 114C147 92 165 119 146 137C132 150 99 162 94 149Q90 141 106 137T133 114',dark))
   }
-  // Echo breaches, twisting the tail in the opposite direction.
+  // Echo's flukes curl around the right fin.
   const flukes=p('M75 144Q142 181 169 114Q150 86 158 70Q178 76 181 100Q186 79 197 77Q208 111 182 123Q166 165 127 173Q77 181 75 144Z',blue)
-  const splash=p('M75 185L32 185Q17 183 13 166Q28 167 44 174Q36 163 44 158Q57 159 75 185M123 185Q156 157 177 158L161 174Q182 166 192 173Q184 184 176 185Z','#52d5ff')
-  const dive=place(74,79,-19,.88,(f.look?'':fin)+head+shirt+gear+
+
+  const dive=place(88,80,.87,(f.look?'':fin)+head+shirt+gear+
    p('M35 115C12 104 -5 133 8 138Q25 145 45 136Z',dark)+
    p('M136 121Q144 132 173 103Q190 130 151 150Q124 151 136 121',dark))
-  return pose('',flukes+dive+splash+wake(144,59,.87))
+  return pose('',flukes+dive)
  }
  if(i===10){
   const pop='#35c7ee',fin='#128ccd',ink='#122b51'
@@ -197,11 +197,11 @@ function coastCoach(i,n=0,f={}){
    const cup=g('translate(32 120) scale(.84)',stroke('M-20 -9H-32Q-31 12 -11 13M20 -9H32Q31 12 11 13','#f79e10',7)+
     rect(-5,15,10,32,5,'#f9a118')+rect(-20,38,40,12,4,'#e88218')+
     p('M-22 -16H22Q23 25 0 25T-22 -16','#ffc900')+rect(-25,-18,50,8,4,'#ffe36c')+star(0,1,12,milk))
-   const win=place(107,95,-16,.91,crest+head+goggles+both(stroke('M69 133L100 170','#fa4e5c',10))+
+   const win=place(107,95,.91,crest+head+goggles+both(stroke('M69 133L100 170','#fa4e5c',10))+
     circle(100,167,15,'#ffc000')+star(100,167,10,white))
    return pose('',p('M114 152Q51 201 41 164Q17 174 7 153Q19 148 29 149Q13 137 17 120Q39 125 51 147Q66 156 99 130Z',fin)+win+
     p('M151 125Q165 123 180 91Q198 80 195 113Q192 139 165 149Q143 145 151 125',fin)+
-    g('translate(36 58) scale(1.14) translate(-32 -120)',cup)+p('M75 150Q19 116 30 90Q39 81 46 95Q53 118 88 129Q96 143 75 150','#086fb4')+wake(166,49,.76))
+    g('translate(36 58) scale(1.14) translate(-32 -120)',cup)+p('M75 150Q19 116 30 90Q39 81 46 95Q53 118 88 129Q96 143 75 150','#086fb4'))
   }
   if(n===2){
    const punk=p('M35 64L45 19L69 37L81 6L103 26L135 7L133 34L159 24L165 62Q99 28 35 64Z','#fb3577')+
@@ -212,16 +212,16 @@ function coastCoach(i,n=0,f={}){
     rect(82,145,103,13,3,'#ffb841')+rect(166,141,29,20,7,'#ff5576')+
     p('M46 149L77 133L70 147H85L52 166L59 151Z',milk)+stroke('M97 151H171',milk,3))
    const bass=move(4,-10,guitar)
-   return pose('',move(-3,-9,tail)+place(81,80,-13,.89,head+punk+coat('#393260')+
+   return pose('',move(-3,-9,tail)+place(81,80,.89,head+punk+coat('#393260')+
     wear(stroke('M45 136H156','#7b73cd',12)))+bass+
     scope('coastStrum',turn(32,64,132,oval(64,132,27,13,fin)))+turn(-35,145,128,oval(145,128,20,10,fin)))
   }
-  // Finn cuts across the water in a tight turn.
+  // Finn's tail sits behind the fins.
   const caudal=p('M132 110Q93 161 44 119Q50 77 9 60Q0 84 19 113Q0 119 9 150Q30 148 41 138Q73 187 123 164Z',fin)+
    p('M41 118Q69 141 117 113L116 150Q57 157 41 118Z',pop)
-  const charge=place(126,95,16,.9,(f.look?'':crest)+head+shirt+gear)
+  const charge=place(118,94,.9,(f.look?'':crest)+head+shirt+gear)
   return pose('',caudal+charge+p('M87 136Q56 122 46 175Q51 179 81 160Q105 140 87 136','#0874b9')+
-   p('M144 145Q171 148 169 182Q156 187 131 162Z',fin)+stroke('M23 39H56M46 23H74','#77e2ff',6))
+   p('M144 145Q171 148 169 182Q156 187 131 162Z',fin))
  }
  if(i===11){
   const jade='#84d844',leaf='#359d57',light='#c1ed69',ink='#13483b'
@@ -244,10 +244,10 @@ function coastCoach(i,n=0,f={}){
     stroke('M18 101L49 124L80 101','#408bef',4)+g('translate(37 111) scale(.5)',iconHeart()))
    function iconHeart(){return p('M24 10Q10 -4 2 12Q-1 26 24 44Q50 24 46 12Q39 -4 24 10',coral)}
    const dash=stroke('M109 148L47 164M131 147L175 171',leaf,22)+hand(43,164,-27)+hand(169,173,-53)
-   const satchel=place(137,95,21,.85,bag)
-   return pose(dash,place(115,93,-11,.92,shell)+place(118,75,23,.95,coat('#7ecaff'))+satchel+
-    hand(163,127,-49)+place(87,77,-17,.88,head+cap)+move(-4,-13,letter)+hand(32,133,-64)+
-    stroke('M152 47H184M167 60H187','#4dd2f4',6))
+   const satchel=place(137,95,.85,bag)
+   return pose(dash,place(115,93,.92,shell)+place(104,75,.95,coat('#7ecaff'))+satchel+
+    hand(163,127,-49)+place(96,77,.88,head+cap)+move(-4,4,letter)+hand(32,133,-64))
+
   }
   if(n===2){
    const hat=turn(-4,100,42,p('M51 42Q55 9 75 9H119Q139 9 145 42Z','#ffb535')+rect(56,28,87,10,5,'#e95644')+
@@ -257,19 +257,19 @@ function coastCoach(i,n=0,f={}){
     petal(153,103,21,'#ff655d')+petal(174,126,21,milk)+petal(131,128,21,'#f984c6'))
    const sit=hand(42,166,-24)+hand(109,174,25)
    const denim=coat('#478ece')+wear(rect(54,113,98,34,5,'#ffdd79')+both(rect(69,112,15,42,6,'#478ece')+circle(76,141,4,sun)))
-   return pose('',place(86,89,16,.93,shell+denim)+place(80,75,9,.89,head+hat)+sit+
+   return pose('',place(86,89,.93,shell+denim)+place(83,75,.89,head+hat)+sit+
     hand(81,139,-54)+move(2,1,flowers)+hand(136,154,54))
   }
-  // Taro's neck stretches forward as the back leg pushes off.
+  // Taro sits beside the broad rim of the shell.
   const dome=p('M66 155Q52 68 131 58Q187 52 191 136L194 149Q152 183 66 155',leaf)+
    p('M78 145Q63 73 132 68Q176 66 181 134Q142 165 78 145','#216e55')+
    p('M105 81Q126 63 151 76L167 98L141 111L108 101ZM148 119L173 106L181 134L159 146Z','#55bd6c')+
    stroke('M134 164Q174 160 189 143','#b8e96c',11)
-  const stride=turn(-19,137,164,rect(127,146,37,46,15,jade))+
-   turn(25,47,163,rect(11,151,66,29,14,leaf))
-  const chest=place(109,109,23,.8,body+shirt)
-  const reach=place(71,93,-16,.88,head+gear)
-  return pose(stride,dome+chest+reach+turn(13,90,169,rect(73,144,33,52,16,jade))+
+  const stride=rect(123,147,35,46,16,jade)+rect(43,146,33,47,16,jade)
+
+  const chest=place(100,104,.83,body+shirt)
+  const reach=place(96,83,.95,head+gear)
+  return pose(stride,dome+chest+reach+turn(-22,48,140,oval(48,140,15,26,leaf))+turn(22,149,139,oval(149,139,15,26,jade))+
    p('M175 135Q198 136 198 161L164 150Z',jade))
  }
  if(i===12){
@@ -288,7 +288,7 @@ function coastCoach(i,n=0,f={}){
     p('M130 43Q130 11 148 6Q167 12 166 43Q148 33 130 43',milk))
    const hat=turn(-6,85,47,p('M34 62Q42 22 67 22H106Q126 22 141 62Z','#ffcc27')+
     stroke('M24 63Q76 51 143 60','#ffad13',15)+stroke('M56 42L63 34','#fff7ae',6))
-   const rain=place(87,86,-12,.9,whale+face+coat('#ffb617')+wear(stroke('M87 132V189','#ea8818',6))+
+   const rain=place(87,86,.9,whale+face+coat('#ffb617')+wear(stroke('M87 132V189','#ea8818',6))+
     p('M21 130L88 139L66 157M88 139L139 131L109 157','#ffe693')+circle(87,151,4,navy)+circle(87,169,4,navy)+hat)
    return pose('',turn(12,100,128,move(-7,1,tail))+rain+move(-5,6,umbrella)+
     turn(-37,129,134,oval(129,134,26,15,dark))+stroke('M26 190H97M117 190H140','#55d9f5',7)+
@@ -299,14 +299,14 @@ function coastCoach(i,n=0,f={}){
     stroke('M24 65Q86 40 150 65','#c1d7ff',14)+circle(172,43,13,sun)+star(67,36,13)+star(110,29,8,white)
    const moon=p('M144 108C116 158 172 171 193 141C193 187 131 200 111 159Q99 122 144 108','#ffca30')+star(166,123,14,'#fff6a4')
    const curl=p('M87 143C139 136 194 147 167 89Q142 81 141 61Q160 60 171 73Q174 45 194 47Q202 73 180 88Q227 182 102 174Z',dark)
-   const sleep=place(92,89,23,.92,whale+coat('#403999')+wear(star(58,159,11)+star(33,145,6,white))+face+cap)
+   const sleep=place(92,89,.92,whale+coat('#403999')+wear(star(58,159,11)+star(33,145,6,white))+face+cap)
    return pose('',curl+sleep+move(-6,-7,moon)+turn(16,101,149,oval(101,149,28,15,dark))+star(15,36,8,milk))
   }
   const flukes=p('M83 150Q154 164 153 87C120 75 115 48 121 33Q151 36 160 68Q163 38 196 29Q205 75 173 88Q183 171 105 182Z',dark)+
    p('M159 70Q130 52 128 44Q155 46 159 70M169 69Q178 47 190 43Q188 61 169 69','#a5b9ff')
   const splash=p('M56 63C42 33 8 60 9 35Q13 20 34 31L51 43Q39 11 53 8Q69 6 65 37Q82 10 94 25Q105 40 81 42Q69 40 68 61Z',aqua)+
    circle(24,11,6,aqua)+circle(105,49,6,aqua)
-  const float=place(83,100,-11,.89,whale+(sleeveColor(f.outfit)?'':chin)+face+shirt+gear)
+  const float=place(93,100,.89,whale+(sleeveColor(f.outfit)?'':chin)+face+shirt+gear)
   return pose('',flukes+(f.look?'':splash)+float+
    p('M106 132Q125 115 145 137Q170 163 130 157Q100 152 106 132',dark)+
    stroke('M36 186H70M107 188H160','#7eddff',7))
@@ -323,7 +323,7 @@ function coastCoach(i,n=0,f={}){
     p('M174 37Q173 46 182 65Q189 86 167 86T153 58Z',navy)+p('M174 37Q172 45 181 63Q166 69 151 62Q154 49 174 37','#1fd5ec'))
    const palette=turn(-20,69,157,oval(69,157,44,26,'#ffdb95')+circle(42,152,8,coral)+circle(65,144,8,'#4485ec')+
     circle(88,150,8,'#48b954')+circle(68,169,8,'#b6724d'))
-   const paint=place(79,83,17,.87,head+coat('#395dbc')+beret+circle(53,103,6,'#39dbec')+circle(65,114,4,'#ffcf46'))
+   const paint=place(79,83,.87,head+coat('#395dbc')+beret+circle(53,103,6,'#39dbec')+circle(65,114,4,'#ffcf46'))
    const wiggle=stroke('M91 128Q151 176 182 139M104 135Q117 188 148 177M84 132Q40 181 67 187',shade,18)+
     stroke('M42 89Q7 95 17 59M120 149Q118 192 99 179',violet,17)
    const swipe=turn(-22,165,135,brush)
@@ -340,7 +340,7 @@ function coastCoach(i,n=0,f={}){
    const train=p('M98 130Q153 152 190 126Q209 155 165 165L80 164Z','#ad1b59')
    const arch=stroke('M120 149Q195 110 173 48M99 131Q42 170 75 185M89 140Q52 148 45 182',shade,18)+
     stroke('M109 130Q50 165 67 183M97 143Q147 205 184 157',violet,20)
-   return pose('',train+arch+place(109,92,-14,.94,head+cape+crown)+move(1,-8,orb)+
+   return pose('',train+arch+place(109,92,.94,head+cape+crown)+move(1,-8,orb)+
     stroke('M68 131Q34 167 26 115M139 121Q188 154 185 94',violet,19)+
     circle(185,96,5,'#fab1f9')+circle(172,127,5,'#fab1f9'))
   }
@@ -349,8 +349,8 @@ function coastCoach(i,n=0,f={}){
   const swirl=stroke('M84 121C77 179 121 175 104 187M139 88C174 72 148 24 184 23M117 127Q99 152 152 179M59 90Q28 117 16 75',shade,19)+
    stroke('M60 130Q28 184 12 147M105 123C92 151 36 189 74 185M124 102C154 174 193 135 185 108M133 105C161 103 188 88 169 65',violet,20)+
    circle(20,154,4.8,lilac)+circle(40,148,5.5,lilac)+circle(168,137,5,lilac)+circle(184,122,5,lilac)+circle(180,89,5,lilac)
-  const bulb=place(89,80,17,.88,head+shirt+gear)
-  return pose('',swirl+bulb+oval(178,22,10,8,shade)+
+  const bulb=place(98,80,.88,head+shirt+gear)
+  return pose('',swirl+bulb+
    oval(101,188,13,8,shade))
  }
  if(i===14){
@@ -371,7 +371,7 @@ function coastCoach(i,n=0,f={}){
     stroke('M44 157L100 174L156 157',sun,7)+stroke('M43 143L100 159L157 143','#ff7956',5)
    const cha=stroke('M65 137L42 153L14 139M73 142L43 165L35 189M78 150L62 183M122 145L146 174L168 176M118 135L151 156L186 146M128 136L162 143L173 120',dark,13)
    const shake=stroke('M52 108Q30 141 27 98M144 112Q171 133 171 67',dark,14)
-   return pose(cha,shake+place(90,80,-12,.87,face+hat+poncho)+
+   return pose(cha,shake+place(90,80,.87,face+hat+poncho)+
     maraca(21,69,-9)+maraca(179,31,17)+claw(26,104,19)+claw(169,69,-15))
   }
   if(n===2){
@@ -382,13 +382,13 @@ function coastCoach(i,n=0,f={}){
    const lens=stroke('M151 108L181 143','#633a33',13)+oval(131,79,32,32,'#78dfff3d','#854b37',7)+
     stroke('M110 69Q114 61 123 58',white,5)
    const tiptoe=stroke('M82 150L37 133L11 147M86 158L32 164L19 182M87 163L67 188M123 153L167 150L189 133M131 161L174 163L187 180M129 161L149 187',dark,13)
-   const peek=place(113,83,14,.94,face+coatArt+cap+lens+stroke('M148 141Q162 150 179 134',dark,13)+claw(176,137,-18))
+   const peek=place(113,83,.94,face+coatArt+cap+lens+stroke('M148 141Q162 150 179 134',dark,13)+claw(176,137,-18))
    return pose(tiptoe,stroke('M64 132Q12 130 34 90',dark,14)+peek+claw(32,86,20))
   }
   const dancing=stroke('M61 141L35 137L11 149M78 157L49 159L34 182M92 162L83 188M127 147L164 138L186 154M112 153L152 160L152 183M112 157L123 187',dark,13)
   const pincer=(x,y,d,size)=>g('translate('+x+' '+y+') scale('+size+')',claw(0,0,d))
   return pose(dancing,stroke('M63 121Q23 115 32 68M139 114Q186 124 170 49',dark,16)+
-    place(99,86,12,.89,face+shirt+gear)+pincer(30,67,-29,1.4)+pincer(163,45,-24,1.63))
+    place(99,86,.89,face+shirt+gear)+pincer(30,67,-29,1.4)+pincer(163,45,-24,1.63))
  }
  if(i===15){
   const blue=n?'#393858':'#4c5286',ink='#19213c',orange='#ffa421'
@@ -412,8 +412,8 @@ function coastCoach(i,n=0,f={}){
     g('translate(184 157) scale(.38 1) translate(-184 -157)',scope('coastPropeller',turn(23,184,157,rect(170,117,28,80,14,'#67d7ff'))))+circle(184,157,10,sun)+
     p('M58 155H86L62 189H18Z','#da334c')+stroke('M42 174L70 174',milk,5)
    const fuselage=p('M84 116Q45 107 12 98L26 116L10 126L86 139',coral)+torso+
-    turn(5,100,75,head+flight)+plane+wing(70,139,78)
-   return pose('',place(92,80,-21,.85,fuselage)+stroke('M5 124L29 116M7 108L21 103','#58d8fa',6))
+    head+flight+plane+wing(70,139,78)
+   return pose('',place(92,80,.85,fuselage))
   }
   if(n===2){
    const uniform=coat(milk)+wear([65,86,107,128].map(x=>rect(x,120,8,67,4,'#ff8f82')).join(''))+
@@ -425,15 +425,15 @@ function coastCoach(i,n=0,f={}){
     circle(40,89,8,coral)+stroke('M20 124L28 146M39 124L47 146',milk,7)+oval(37,158,33,6,'#74c8e9')
    const slide=stroke('M137 145L154 176',orange,16)+turn(46,85,170,oval(85,170,28,14,orange))+turn(-14,159,180,oval(159,180,26,13,orange))
    const balance=p('M139 130Q162 146 182 89Q197 92 191 122Q190 159 143 157Z',blue)
-   return pose(slide,balance+place(100,86,-22,.9,torso+uniform)+place(117,81,-13,.86,head+hat)+
+   return pose(slide,balance+place(100,86,.9,torso+uniform)+place(117,81,.86,head+hat)+
     turn(23,64,148,oval(64,148,36,14,blue))+move(6,-24,shake))
   }
   const sail=p('M69 110Q25 84 22 35C3 37 -3 76 12 90Q6 116 53 132Z',blue)+
    p('M119 108Q160 134 192 101Q203 128 180 142Q174 162 138 150Z',blue)
-  const kick=stroke('M90 141L60 162M124 135L136 176',orange,16)+
-   turn(41,61,162,oval(61,162,27,14,orange))+turn(-17,136,176,oval(136,176,28,15,orange))
-  return pose(kick,sail+place(101,79,10,.89,torso+shirt)+place(103,83,17,.91,head+gear)+
-   stroke('M29 80L21 61M160 139L179 126','#777fb2',6))
+  const kick=both(stroke('M78 142L67 177',orange,16)+oval(65,179,27,14,orange))
+
+  return pose(kick,sail+place(101,79,.89,torso+shirt)+place(103,83,.91,head+gear))
+
  }
  return ''
 }
@@ -501,9 +501,9 @@ function woodsCoach(i,n=0,f={}){
  let back='',legs='',torso='',arms='',cape='',front='',head='',hat='',lean=0
  let headPose='',bodyPose=''
  // Face and eyewear move as one. The wardrobe uses the torso's separate local frame.
- const spring=(x,y,a,k,u,v,b,z)=>{
-  headPose='translate('+x+' '+y+') rotate('+a+') scale('+k+') translate(-100 -85)'
-  bodyPose='translate('+u+' '+v+') rotate('+b+') scale('+z+') translate(-100 -143)'
+ const spring=(x,y,k,u,v,z)=>{
+  headPose='translate('+x+' '+y+') scale('+k+') translate(-100 -85)'
+  bodyPose='translate('+u+' '+v+') scale('+z+') translate(-100 -143)'
  }
  if(i===16){
   const fur='#ff8037',russet='#e75123',cocoa='#66303b',ink='#402339',chest='#fff2d5'
@@ -525,7 +525,7 @@ function woodsCoach(i,n=0,f={}){
   const boots=tilt(71,177,4,rect(58,160,24,33,10,cocoa))+tilt(107,177,-3,rect(95,160,24,33,10,cocoa))
   legs=haunch+(n||f.outfit?boots:'')
   if(!n){
-   spring(89,85,-5,.91,90,139,-2,.98)
+   spring(89,85,.91,90,139,.98)
    torso=body(fur,'',p('M61 115Q69 150 88 163L89 157L100 171L111 157L112 163Q131 150 139 115Z',chest))
    if(!f.outfit){
     front=p('M55 128Q52 145 60 170H80L73 145Q66 142 55 128M125 128Q128 145 120 170H100L107 145Q114 142 125 128',fur)+
@@ -534,7 +534,7 @@ function woodsCoach(i,n=0,f={}){
     arms=arm('M59 131L47 162',cocoa,'M59 131L49 150',fur)+arm('M121 131L133 162',cocoa,'M121 131L131 150',fur)
    }
   }else if(n===1){
-   spring(86,84,-3,.89,88,139,0,1.04)
+   spring(86,84,.89,88,139,1.04)
    const navy='#213e72',blue='#248bed',tan='#e99440'
    hat=p('M41 39Q21 25 43 14Q99 -11 157 14Q179 25 159 39Z',blue)+
     p('M40 31Q100 21 160 31L150 44Q100 35 50 44Z',navy)+
@@ -550,7 +550,7 @@ function woodsCoach(i,n=0,f={}){
    cape=stroke('M51 124L124 161','#ad572a',12)+stroke('M51 122L124 159',tan,9)
    front=tilt(130,158,-5,bag)
   }else{
-   spring(91,105,-4,.8,93,144,-2,1)
+   spring(91,105,.8,93,144,1)
    const plum='#48338e',violet='#7756df',gold='#ffcd45'
    const train=p('M65 106Q52 145 4 161Q24 191 75 185L134 185Q173 180 181 157Q133 159 121 110Z',plum)
    back+=train
@@ -579,7 +579,7 @@ function woodsCoach(i,n=0,f={}){
    (n===1?lips(oval(100,117,7,8,ink)):n===2?grin(115,.83):lips(stroke('M90 114Q101 125 114 110',ink,5)))
   if(!n){
    // Bandit peers around the curled tail and asks for quiet.
-   spring(78,91,-16,.82,107,146,-18,.97)
+   spring(87,87,.84,93,146,.97)
    const curl='M105 148C159 156 177 103 142 62C122 31 157 12 176 41C218 105 188 191 116 184Z'
    back=scope('tailMotion',p(curl,mask)+trimmed(curl,stroke('M127 62L191 36M147 100L200 81M141 124L193 139M122 143L151 190',fur,18)))
    legs=tilt(138,178,-24,rect(113,164,53,27,13,mask))+rect(46,169,50,24,12,mask)
@@ -587,7 +587,7 @@ function woodsCoach(i,n=0,f={}){
    arms=arm('M133 135Q167 140 151 169',mask,'M137 135L150 144',fur)
    front=stroke('M85 158Q62 156 78 139',mask,23)+rect(72,111,14,47,7,mask)+rect(83,134,18,18,9,mask)
   }else if(n===1){
-   spring(91,85,-14,.96,95,137,-7,1.04)
+   spring(91,85,.96,95,137,1.04)
    legs=tilt(57,174,24,rect(29,159,49,28,14,mask))+rect(105,167,49,26,13,mask)
    hat=p('M44 39Q54 8 99 8T155 39Z','#d88a48')+
     stroke('M61 20Q100 13 139 20M85 14V30M115 14V30','#965339',4)+
@@ -602,15 +602,15 @@ function woodsCoach(i,n=0,f={}){
    front=oval(169,117,16,15,mask)+tilt(49,148,-19,rect(19,118,50,59,7,'#5c2a35')+
     rect(24,118,46,54,5,'#fff4ce')+stroke('M33 134H60M33 146H53','#d89566',5)+oval(27,159,14,12,mask))
   }else{
-   spring(103,83,13,.91,100,134,15,1.04)
-   legs=stroke('M66 153L26 138M114 155L128 176',mask,26)+
-    tilt(27,132,24,rect(9,110,31,48,15,'#18d8cd')+rect(9,110,12,48,6,white))+rect(105,167,54,24,12,'#18d8cd')+rect(105,184,55,10,5,white)
+   spring(103,83,.91,100,134,1.04)
+   legs=pair(stroke('M75 151L71 176',mask,26)+rect(42,166,50,26,12,'#18d8cd')+rect(41,182,52,11,5,white))
+
    hat=stroke('M24 79C12 -9 188 -9 176 79','#572ac1',14)+stroke('M25 70C20 -6 180 -6 175 70','#ac76ff',8)+
     pair(rect(12,54,28,49,12,'#5030b6')+rect(12,55,21,43,10,'#a984ff')+rect(19,65,7,22,4,'#62ffe4'))
    torso=body('#8d4df4')
    arms=arm('M62 132L29 149',mask,'M61 132L41 145','#9859fc')+
     stroke('M137 141Q188 159 164 103','#9859fc',24)
-   front=oval(164,108,15,17,mask)+action('Boom',50,157,g('translate(16 -9)',tilt(88,157,14,
+   front=oval(164,108,15,17,mask)+action('Boom',50,157,g('translate(10 -7)',tilt(88,157,3,
     rect(24,131,126,52,10,'#262455')+rect(24,128,126,50,10,'#5744b3')+
     [51,123].map(x=>circle(x,153,20,'#242352')+circle(x,153,13,'#48e8ef')+circle(x,153,7,'#333069')).join('')+
     rect(73,138,28,12,4,'#ff83c7')+stroke('M78 162H95','#bdaeff',5)+oval(28,147,13,14,mask))))
@@ -628,16 +628,16 @@ function woodsCoach(i,n=0,f={}){
    grin(120,.91,ink)+rect(94,114,12,10,2,white)+pair(oval(91,111,11,7,'#fce0ea'))+
    p('M92 105Q92 98 100 103Q108 98 108 105Q108 109 100 113Q92 109 92 105','#fb6184')
   if(!n){
-   // Clover is airborne, one foot kicked out and one tucked underneath.
-   spring(94,79,-16,.84,105,126,-19,.9)
-   legs=tilt(58,164,44,oval(58,164,21,33,edge)+oval(58,161,19,31,fur)+oval(58,165,11,15,rose))+
-    stroke('M132 145L157 134',edge,24)+tilt(168,129,48,oval(168,129,26,16,fur)+oval(173,126,14,8,rose))
+   // Clover waves with both feet tucked in front.
+   spring(100,78,.88,100,138,1.04)
+   legs=pair(tilt(57,169,-20,oval(57,169,20,27,edge)+oval(57,166,19,26,fur)+oval(57,168,11,14,rose)))
+
    torso=body(edge,white)
    arms=arm('M74 125Q28 163 16 111',fur,'M73 126L51 136')+
     arm('M132 117Q184 114 179 65',fur,'M130 117L155 111')
    front=pad(179,64,fur,rose)
   }else if(n===1){
-   spring(93,87,-13,.91,98,140,7,1.08)
+   spring(93,87,.91,98,140,1.08)
    legs=pair(tilt(46,166,-26,oval(46,166,20,30,edge)+oval(46,162,18,28,fur)+oval(46,166,11,16,rose)))
    hat=p('M48 53Q54 23 99 23T152 53Z','#f2b340')+stroke('M54 43Q100 36 146 43',leaf,10)+
     oval(100,54,73,11,'#ffcf62')+flower(63,43,'#fff8d2',1.28)
@@ -650,14 +650,14 @@ function woodsCoach(i,n=0,f={}){
     stroke('M135 151L161 134','#89dc44',12)+carrot)+
     tilt(67,158,28,oval(67,158,15,12,fur))+tilt(140,165,-25,oval(140,165,15,12,fur)))
   }else{
-   spring(89,85,14,.88,98,133,14,.98)
+   spring(89,85,.88,98,133,.98)
    hat=p('M47 56Q77 25 110 45Q142 20 159 47Q136 62 119 54Q87 50 47 56','#44ae6c')+
     flower(66,44,'#ff88a3')+flower(97,39,'#ff547c',1.3)+flower(127,44,'#ffa5b2')
    legs=rect(98,161,19,33,10,edge)+oval(107,188,14,8,candy)+
     tilt(65,162,-38,rect(30,153,50,19,10,edge)+oval(34,160,14,10,candy))
    arms=arm('M68 131Q20 157 16 101',fur)+arm('M126 133Q154 149 174 117',fur)
    torso=body('#ef528c')
-   cape=tilt(100,147,14,p('M68 134Q54 153 37 157Q42 184 76 172Q96 195 125 173Q159 181 164 160Q145 154 131 135Z','#fb608f')+
+   cape=(p('M68 134Q54 153 37 157Q42 184 76 172Q96 195 125 173Q159 181 164 160Q145 154 131 135Z','#fb608f')+
     pair(p('M97 139Q84 167 57 163Q70 144 77 136Z','#ff95bb'))+p('M81 140Q100 202 119 140Z','#ffb4ce'))
    front=flower(100,149,'#db295b',.86)+tilt(169,119,7,stroke('M171 147L169 75',leaf,5)+
     p('M172 125Q189 111 191 123Q184 135 172 132Z',leaf)+flower(169,78,'#f94a84',1.9)+circle(171,130,11,fur))
@@ -671,7 +671,7 @@ function woodsCoach(i,n=0,f={}){
    (n===1?lips(stroke('M90 115Q100 123 111 114',coffee,5)+oval(109,118,7,6,pink)):n===2?grin(115,.86,coffee):f.hood?lips(stroke('M88 114Q100 124 112 114',coffee,5)):lips(oval(100,118,12,10,coffee)+oval(100,123,8,4,pink)))+nose(99,coffee)
   if(!n){
    // Honey is mid-yawn, seated low with one paw at the cheek.
-   spring(94,79,17,.9,109,143,11,1.22)
+   spring(94,79,.9,109,143,1.22)
    torso=body(fur,tan)
    arms=arm('M146 134Q187 167 150 169',honey,'M151 137L161 151')
    const toe=tilt(53,165,-20,oval(53,165,28,33,fur)+oval(53,166,24,28,coffee)+
@@ -679,7 +679,7 @@ function woodsCoach(i,n=0,f={}){
    front=arm('M68 150Q38 150 53 110',honey,'M63 148L48 139',fur)+tilt(55,110,21,oval(55,110,15,19,honey))+
     toe+tilt(161,171,20,oval(161,171,27,25,coffee)+oval(161,174,16,12,'#eea566'))
   }else if(n===1){
-   spring(109,77,13,.82,94,127,13,.98)
+   spring(109,77,.82,94,127,.98)
    back=g('translate(0 -37)',pair(tilt(39,151,-18,oval(34,132,22,43,'#7fdafa')+oval(34,133,16,34,'#b3f0ff')+
     oval(41,162,16,23,'#89dfff'))))
    hat=pair(stroke('M91 35Q81 11 65 13',coffee,6)+circle(65,13,10,'#ffbd23'))+
@@ -691,7 +691,7 @@ function woodsCoach(i,n=0,f={}){
     rect(68,134,64,11,5,'#ffb317')+rect(78,137,10,18,5,'#ffb317')+
     rect(92,140,14,23,7,'#ffb317')+stroke('M98 146V152','#ffeb7d',4)+oval(102,172,15,7,'#f98d35')+pair(oval(63,159,15,12,honey)))))
   }else{
-   spring(85,80,-11,.87,91,136,-13,1.05)
+   spring(85,80,.87,91,136,1.05)
    legs=rect(39,167,44,26,13,coffee)+tilt(133,164,-32,rect(108,148,55,27,12,coffee))
    hat=tilt(93,35,-6,circle(62,21,19,'#e6f3ff')+circle(93,22,22,white)+circle(123,23,18,white)+
     rect(54,22,78,18,4,white)+rect(51,33,84,12,5,'#cfe6ef')+rect(51,30,84,11,5,white)+stroke('M74 27V32M100 24V32','#deedf4',5))
@@ -714,16 +714,16 @@ function woodsCoach(i,n=0,f={}){
    (n===1?lips(stroke('M82 100Q104 118 126 95',ink,6)):grin(102,1.46,ink))
   const foot=oval(60,182,25,10,green)+circle(37,183,8,green)+circle(48,186,8,green)+circle(60,186,8,green)
   if(!n){
-   // Puddle stretches out into a long jump.
-   spring(78,75,-17,.85,107,119,-40,.84)
+   // Puddle sits on folded legs with webbed toes splayed.
+   spring(100,84,.95,100,139,1)
    torso=body(moss,lime)
    const web=(x,y,a)=>tilt(x,y,a,oval(x,y,15,13,green)+[0,1,2].map(k=>circle(x-12+k*12,y+9,7,green)).join(''))
-   legs=stroke('M115 132L152 111L175 136',moss,24)+web(175,135,-22)+
-    stroke('M110 138L144 176L169 173',moss,23)+web(170,175,-49)
-   arms=arm('M83 105Q62 132 23 125',green,'M68 99L44 114',moss)+web(22,125,61)
-   front=arm('M81 132L45 156',green,'M80 132L61 146',moss)+web(38,158,19)
+   legs=pair(tilt(51,159,-32,oval(51,159,24,31,moss))+web(54,178,2))
+
+   arms=pair(arm('M69 124Q42 128 39 148',green,'M71 126L52 134',moss))
+   front=pair(web(42,146,17))
   }else if(n===1){
-   spring(118,81,10,.87,110,137,16,1.03)
+   spring(118,81,.87,110,137,1.03)
    back=p('M83 94Q32 151 1 112Q15 174 87 185Q112 178 157 172L134 109Z','#733db4')+
     stroke('M12 137Q37 171 87 178',golden,6)
    legs=stroke('M85 156L36 176M124 155L135 177',moss,26)+g('translate(-9 0)',foot)+g('translate(208 0) scale(-1 1)',foot)
@@ -736,15 +736,15 @@ function woodsCoach(i,n=0,f={}){
    front=oval(136,160,13,11,green)+tilt(34,136,-5,stroke('M34 170V49',golden,10)+circle(34,51,29,golden)+
     circle(34,51,21,'#cf45a1')+circle(29,45,7,'#ffb4db')+rect(19,79,30,10,5,'#ef8b25')+oval(34,143,15,12,green))
   }else{
-   spring(116,80,12,.84,119,133,15,1)
-   back=g(headPose,rect(12,18,176,123,60,'#ffb42b'))+stroke('M25 188Q44 173 63 188M149 181L158 172M160 188L177 183','#42c7fb',8)
+   spring(116,80,.84,119,133,1)
+   back=g(headPose,rect(12,18,176,123,60,'#ffb42b'))
    hat=p('M15 56Q17 7 100 7T185 56Q154 29 100 42Q46 29 15 56Z','#ffd036')+
     p('M15 35Q100 8 185 35Q199 44 187 50Q100 23 13 50Q1 44 15 35Z','#ffe46e')+
     stroke('M58 32Q72 27 91 27','#fff7b9',5)
    torso=body('#ffcf29','',stroke('M100 121V184','#f18724',4)+pair(rect(64,149,22,18,5,'#ff9b29')+rect(64,148,22,7,3,'#ffec7c')))
    arms=stroke('M84 129L38 130M146 138L177 113','#ffc92d',24)
-   legs=tilt(65,172,36,rect(53,147,22,40,6,'#378adc')+rect(27,172,48,20,10,'#47b3f6'))+
-    tilt(132,164,-33,rect(117,147,22,37,6,'#378adc')+rect(117,168,48,20,10,'#47b3f6'))
+   legs=g('translate(16 0)',pair(rect(61,147,25,40,6,'#378adc')+rect(40,172,47,21,10,'#47b3f6')))
+
    const canopy=p('M3 107Q3 50 58 50T113 107Q89 88 77 107Q60 86 39 107Q22 88 3 107','#186cdc')+
     p('M39 107Q39 61 58 50Q77 67 77 107Q60 86 39 107','#53cffa')+
     stroke('M22 77Q26 70 32 68','#82dcff',5)
@@ -761,17 +761,17 @@ function woodsCoach(i,n=0,f={}){
    (n||f.look&&f.look!==5?'':p('M94 30Q66 5 81 5Q98 6 103 20Q111 2 123 8Q128 13 111 32Z',yellow))+
    gaze(66,73,ink,n===1?-3:n===2?3:-5,n?1:3,n===2?-1:0)+cheeks(43,94,'#ff9870')+beak
   if(!n){
-   // Sunny waddles left, chest forward and one webbed foot in the air.
-   spring(74,78,-10,.86,114,135,-23,1.06)
+   // Sunny's wing feathers fan out above the webbed feet.
+   spring(97,84,.9,101,135,1.06)
    torso=body(sun,'#fff8c3')
-   legs=stroke('M126 155L148 184M91 155L48 165',orange,16)+rect(115,176,43,20,10,orange)+
-    tilt(39,164,48,p('M15 173C-2 161 8 146 19 151Q24 141 36 151Q50 143 58 153C80 183 32 186 15 173',orange))
+   legs=pair(stroke('M79 154L70 183',orange,16)+rect(42,176,47,20,10,orange))
+
    arms=p('M140 117Q184 128 195 99Q200 143 147 159Z',sun)+p('M83 96Q32 97 15 71Q4 91 22 112Q17 126 46 133L83 122Z',sun)
    const flap='M124 116Q150 123 183 76Q197 94 180 111Q192 114 172 134Q158 153 133 148Q117 140 124 116'
    front=p(flap,yellow)+(sleeve?trimmed(flap,rect(116,100,37,59,14,sleeve)):'')+
     stroke('M165 114L179 104','#ffb51b',4)
   }else if(n===1){
-   spring(95,75,-15,.92,102,129,-12,.95)
+   spring(95,75,.92,102,129,.95)
    back=p('M100 120Q136 135 194 109L185 125L199 136Q163 151 105 136Z','#df213f')
    const lens=rect(47,15,47,34,15,'#ffc168')+rect(51,19,39,26,11,'#226195')+stroke('M60 34L69 25','#71e1f9',5)
    hat=p('M22 78Q22 6 100 6T178 78Q163 45 100 45Q37 45 22 78','#9b5637')+
@@ -784,9 +784,9 @@ function woodsCoach(i,n=0,f={}){
     rect(63,136,74,52,23,'#e53341')+rect(62,134,76,46,22,'#ff614e')+
     circle(100,159,23,'#fbd25b')+circle(100,159,17,'#733456')+
     action('PlaneProp',100,159,[0,120,240].map(a=>tilt(100,159,a,rect(94,125,12,36,6,'#d3f7ff'))).join(''))+circle(100,159,10,'#ed8a35')
-   front=tilt(100,146,-17,plane+pair(oval(57,139,14,10,yellow)))
+   front=(plane+pair(oval(57,139,14,10,yellow)))
   }else{
-   spring(107,79,10,.93,94,130,12,1)
+   spring(107,79,.93,94,130,1)
    hat=p('M37 46Q45 9 100 9T163 46Z',red)+oval(100,10,8,4,'#ce2549')+
     p('M27 47Q100 25 173 47Q174 56 165 55Q100 42 35 55Q26 56 27 47','#d42440')+
     rect(90,23,20,7,2,white)+rect(96.5,17,7,19,2,white)
@@ -795,7 +795,7 @@ function woodsCoach(i,n=0,f={}){
     stroke('M22 181Q44 196 79 193M155 187L175 178','#97f3ff',7)
    torso=body('#3bb4df')
    arms=stroke('M71 137Q31 175 21 116',sun,24)+stroke('M135 139Q168 158 172 127',sun,24)
-   front=tilt(100,156,-5,stroke('M38 149C28 183 172 183 162 149','#d6314a',29)+
+   front=(stroke('M38 149C28 183 172 183 162 149','#d6314a',29)+
     stroke('M38 145C28 178 172 178 162 145','#ff514b',27)+
     pair(p('M53 142Q62 151 78 153L72 178Q57 177 43 166Z',white)+
      stroke('M32 144Q34 139 40 140','#ff9b95',5))+oval(151,149,18,12,yellow))+
@@ -812,17 +812,17 @@ function woodsCoach(i,n=0,f={}){
    gaze(68,86,'#4e2b2d',n===1?-2:n===2?3:4,n?1:-4,n===1?-1:0,.96)+cheeks(49,107,'#ff8b7a')+
    oval(100,114,26,22,silk)+grin(119,.78,cocoa)+nose(104,cocoa)
   if(!n){
-   // Hazel rears up on two slender legs with front hooves lifted.
-   spring(122,79,11,.79,88,137,25,.98)
+   // Hazel stands with the little brush lifted.
+   spring(103,79,.83,96,136,1)
    torso=body(fur,silk)
    back=p('M59 136Q14 144 11 91Q55 96 59 136Z',fur)+p('M14 94Q28 122 48 129Q18 127 14 94Z',silk)
-   legs=stroke('M70 155L35 180M100 154L85 181',fur,20)+
-    tilt(34,179,42,rect(23,167,22,27,9,cocoa))+rect(75,174,26,21,8,cocoa)
-   arms=arm('M114 126L171 137',cocoa,'M112 126L150 132',tan)+rect(160,126,22,28,10,cocoa)
-   front=arm('M106 144L141 158',cocoa,'M105 144L127 152',tan)+rect(135,149,22,28,10,cocoa)
-   if(!f.outfit)front+=circle(60,133,4,silk)+circle(67,149,4,silk)
+   legs=pair(stroke('M73 151L72 183',tan,20)+rect(58,172,27,23,9,cocoa))
+
+   arms=pair(arm('M66 121Q46 136 48 158',cocoa,'M65 122L50 142',tan))
+
+
   }else if(n===1){
-   spring(116,81,12,.86,99,135,13,1.05)
+   spring(116,81,.86,99,135,1.05)
    back=p('M93 124Q142 150 192 107L188 124L197 139Q157 159 97 137Z','#d72f52')+
     stroke('M169 125L174 145','#fff3d8',9)
    legs=stroke('M85 155L58 178M126 149L161 159',tan,23)+rect(33,168,41,25,12,cocoa)+
@@ -837,7 +837,7 @@ function woodsCoach(i,n=0,f={}){
     rect(6,147,60,12,6,'#ff990c')+stroke('M24 134Q24 122 31 121','#fff8b7',6)+oval(36,101,14,11,cocoa)
    front=action('Bell',38,101,tilt(36,103,-15,bell))
   }else{
-   spring(81,85,-12,.83,89,138,-8,1.05)
+   spring(81,85,.83,89,138,1.05)
    legs=tilt(55,175,-34,rect(32,157,45,33,14,cocoa))+tilt(125,167,24,rect(99,152,51,35,14,cocoa))
    hat=pair(stroke('M49 62Q56 30 92 31','#298e64',7)+flower(58,46,'#fd8baa',1.17)+flower(78,33,'#fff5db',.9))+
     flower(100,28,'#c396ff',1.3)
@@ -927,8 +927,8 @@ function safariClassic(i,f){
  const motion=(cls,x,y,art)=>'<g class="'+cls+'" style="transform-origin:'+x+'px '+y+'px">'+art+'</g>'
  const gear=safariExtras(i,f,'head')
  const sleeve=f.outfit?sleeveColor(f.outfit):''
- const dress=(d,c,mark,x,y,w,h,a=0)=>{
-  const jacket=f.outfit?g('translate('+x+' '+y+') rotate('+a+') scale('+w+' '+h+')',cloth(f.outfit)):''
+ const dress=(d,c,mark,x,y,w,h)=>{
+  const jacket=f.outfit?g('translate('+x+' '+y+') scale('+w+' '+h+')',cloth(f.outfit)):''
   return p(d,c)+trimmed(d,(sleeve?'':mark)+jacket)
  }
  const arm=(line,color,width,top)=>stroke(line,color,width)+(sleeve&&top?stroke(top,sleeve,width+3):'')
@@ -937,7 +937,7 @@ function safariClassic(i,f){
   oval(0,6,9,7,pad)+circle(-9,-5,3.5,pad)+circle(0,-10,3.5,pad)+circle(9,-5,3.5,pad),k))
  const milk='#fff5df',pink='#ff8c94'
  const nose=(x,y,c,k=1)=>put(x,y,p('M-12 -2C-12 -10 12 -10 12 -2Q11 2 4 6Q0 9 -4 6Q-11 2 -12 -2Z',c),k)
- const headAt=(x,y,k,a,art)=>motion('headMotion',x,y, g('translate('+x+' '+y+') rotate('+a+') scale('+k+') translate(-100 -75)',art+gear))
+ const headAt=(x,y,k,art)=>motion('headMotion',x,y, g('translate('+x+' '+y+') scale('+k+') translate(-100 -75)',art+gear))
  const group=(back,body,face,front='')=>back+scope('breathing',body+face+front)
  if(i===23){
   // Boba rocks back onto the soft rump, one foot in the air.
@@ -948,13 +948,13 @@ function safariClassic(i,f){
    pair(oval(42,99,11,5,'#ffb5bd'))+nose(98,94,ink,.86)+
    lips(p('M77 103Q94 109 117 102C117 127 85 134 77 103Z',ink)+p('M86 119Q95 108 110 118Q98 130 86 119Z','#ff7182'))
   const d='M48 98C13 137 25 192 83 191Q135 191 155 120Q97 76 48 98Z'
-  const belly=dress(d,fur,oval(82,143,46,43,ivory),102,104,1.25,1.1,30)
+  const belly=dress(d,fur,oval(82,143,46,43,ivory),85,108,1.25,1.1)
   const legs=arm('M31 101L56 129',fur,30)
   const hug=arm('M132 133Q134 169 91 159',fur,28,'M132 133Q133 148 120 154')+
    turn(91,157,21,oval(91,157,18,14,fur))+stroke('M84 153L81 160M92 155L90 162',blue,3)
   return group(legs,belly+motion('paw',130,130,
    arm('M125 132Q167 177 173 131',fur,23,'M125 132L144 144')+palm(174,131,19,fur,'#ff99a8',.94)),
-   headAt(108,75,.88,14,face),hug+palm(27,101,-33,fur,'#ff9eab',1.13)+palm(49,169,-32,fur,'#ff9eab',1.21))
+   headAt(97,75,.88,face),hug+palm(27,101,-33,fur,'#ff9eab',1.13)+palm(49,169,-32,fur,'#ff9eab',1.21))
  }
  if(i===24){
   // Sol throws both paws up for a full-throated roar.
@@ -973,12 +973,12 @@ function safariClassic(i,f){
   const feet=pair(stroke('M79 159L57 180',shade,27)+foot(56,181,-8,fur))
   const chest=dress('M60 108Q51 157 67 177Q102 191 138 174Q147 146 138 112Z',fur,oval(100,154,33,29,milk),100,120,.92,.83)
   const fore=pair(arm('M74 144Q34 147 25 105',fur,24,'M74 144Q50 143 43 135'))
-  return group(tail+feet,chest+fore,headAt(100,68,.89,-5,face),
-   palm(26,101,-26,fur,'#bc582c')+palm(172,90,32,fur,'#bc582c',1.09)+
-   stroke('M33 66L19 54M163 50L177 34','#ffbc32',6))
+  return group(tail+feet,chest+fore,headAt(100,68,.89,face),
+   palm(26,101,-26,fur,'#bc582c')+palm(172,90,32,fur,'#bc582c',1.09))
+
  }
  if(i===25){
-  // Dash bounds left. The back feet are still off the ground.
+  // Dash sits beside the striped curl of his tail.
   const fur='#ff8d29',shade='#e46627',ink='#41242a',cream='#ffefcf'
   const skull='M24 82C24 29 61 18 102 18Q175 18 175 87L186 94L166 106L172 114Q138 139 84 134Q33 130 17 101L26 98Z'
   const face=pair(circle(45,33,24,ink)+circle(45,33,18,fur)+circle(45,33,10,cream))+p(skull,fur)+
@@ -987,17 +987,17 @@ function safariClassic(i,f){
     p('M14 90Q58 112 80 94Q95 81 122 98Q139 103 184 87V143H13Z',cream))+
    safariGaze(i,f,ink,-4,-1,'focus')+nose(92,94,ink)+
    lips(p('M71 104Q96 112 122 101Q104 141 71 104Z',ink)+p('M107 106L112 114L117 103Z',white)+p('M86 117Q98 109 108 116Q98 125 86 117Z',pink))
-  const tail=motion('tailMotion',151,109,stroke('M147 111C198 94 169 31 145 27',fur,21)+
-   stroke('M144 27L152 31',ink,21)+stroke('M161 58L177 51M166 77L180 79',ink,7))
-  const torso=dress('M67 101C98 79 159 72 165 111Q171 141 124 149L86 152Z',fur,
-   p('M80 132Q129 136 158 118V156H71Z',cream)+p('M121 70L130 74L123 109L113 79M139 72L151 78L139 107L135 74Z',ink),
-   119,90,.82,.81,-40)
-  const jump=stroke('M111 129Q138 125 149 167',shade,25)+foot(142,172,28,cream,.91)+
-   stroke('M137 106L177 126',fur,29)+stroke('M150 126L158 112',ink,7)+foot(175,132,70,cream,.87)
-  const reach=arm('M84 124Q69 154 39 165',fur,29,'M84 124L68 144')+
-   stroke('M51 147L60 165',ink,7)+foot(30,168,-22,cream,1.17)+stroke('M13 173L17 179M20 169L24 175','#f6c493',3)+
-   arm('M100 130Q115 175 85 171',shade,25,'M100 130L105 146')+foot(82,173,-13,cream,.86)
-  return group(tail+jump,torso+reach,headAt(74,87,.81,-14,face))
+  const tail=motion('tailMotion',135,164,stroke('M125 163C180 179 192 141 174 112',fur,21)+
+   stroke('M174 112L178 120',ink,21)+stroke('M170 136L191 138M158 153L167 170',ink,7))
+  const torso=dress('M55 118Q94 86 139 116L140 166Q100 193 55 166Z',fur,
+   oval(97,148,32,30,cream),97,116,.98,.94)
+  const legs=pair(stroke('M72 153L64 180',shade,26)+foot(64,181,0,cream,1.02))
+  const reach=pair(arm('M69 123Q35 116 42 146',fur,25,'M69 123L46 130')+
+   stroke('M30 138L43 136',ink,6)+foot(43,153,22,cream,.81))
+  return group(tail+legs,torso+reach,headAt(97,75,.91,face))
+
+
+
  }
  if(i===26){
   // Nila pirouettes on one foot and tosses a little fountain with the trunk.
@@ -1018,12 +1018,12 @@ function safariClassic(i,f){
   const step=turn(57,163,25,rect(45,142,47,37,17,shadow)+oval(47,160,19,22,fur)+oval(43,162,12,14,'#bedafa')+
    stroke('M35 153L36 153M43 149L44 149',pale,6))
   const torso=dress('M55 155Q52 119 108 94Q153 114 139 162Q112 192 55 155Z',fur,
-   oval(98,147,32,28,'#bdd8fb'),96,109,1,.89,-9)
+   oval(98,147,32,28,'#bdd8fb'),96,109,1,.89)
   const dance=arm('M67 117Q52 146 21 129',shadow,23,'M67 117L55 128')+oval(22,126,14,14,fur)+
    arm('M132 128Q153 159 170 143',shadow,22,'M132 128L146 142')+oval(173,140,14,14,fur)
   const spray=put(165,38,p('M0 17Q-17 -1 -8 -6Q1 -10 0 17Z','#24bce6')+
    p('M7 19Q6 -10 18 -7Q30 -4 7 19Z','#54d8fa')+circle(24,13,5,'#24bce6'))
-  return group(leg,torso+dance,headAt(94,74,.85,-8,face),step+spray)
+  return group(leg,torso+dance,headAt(94,74,.85,face),step+spray)
  }
  if(i===27){
   // Miso balances on tiptoe, stretching one paw high for a catch.
@@ -1038,16 +1038,16 @@ function safariClassic(i,f){
   const tail=motion('tailMotion',75,164,stroke('M93 160C15 206 0 114 33 115',fur,22)+
    stroke('M27 117L36 115',cream,22)+stroke('M15 144L32 142',rust,7))
   const legs=stroke('M89 140Q107 164 87 182',rust,25)+foot(86,184,0,cream,.87)+
-   stroke('M115 143Q108 165 143 158',fur,28)+foot(149,161,24,cream,.97)
+   stroke('M115 143L139 179',fur,26)+foot(141,181,4,cream,.97)
   const torso=dress('M54 97Q112 71 139 110Q156 155 102 167Q74 173 69 132Z',fur,
-   p('M67 102Q82 126 97 153Q141 145 120 99Z',cream),91,99,.91,.9,-21)
+   p('M67 102Q82 126 97 153Q141 145 120 99Z',cream),91,99,.91,.9)
   const reach=arm('M113 110Q167 99 171 58',fur,22,'M113 110L136 101')+
     stroke('M153 80L171 88',rust,6)+palm(174,48,14,cream,'#ff929c',1.04)
   const tuck=arm('M70 130Q50 135 67 143',fur,22,'M70 130L61 136')+foot(77,147,22,cream,.77)
-  return group(tail+legs,torso+reach,headAt(81,72,.78,11,face),tuck)
+  return group(tail+legs,torso+reach,headAt(89,76,.83,face),tuck)
  }
  if(i===28){
-  // Biscuit's hindquarters are up while the front paws slide into a play bow.
+  // Keep the bib centered between Biscuit's front paws.
   const fur='#f3a24d',shade='#d97434',cream='#fff6e2',dark='#40263a'
   const ear=p('M43 83Q-4 -1 29 0Q54 2 82 47Z',fur)+p('M44 59Q27 33 28 13Q50 23 60 40Z','#ffafa0')
   const flop=p('M128 38Q164 -5 183 13Q205 42 176 69L149 54Z',shade)+
@@ -1058,14 +1058,14 @@ function safariClassic(i,f){
    safariGaze(i,f,dark,-2,-4)+pair(oval(53,100,9,5,'#ff9287'))+
    nose(100,96,dark,1.28)+lips(p('M73 108Q99 102 127 108Q103 151 73 108Z',dark)+
     turn(107,132,-11,rect(94,114,27,34,13,'#ff7383')+stroke('M107 116V132','#e54c6b',3)))
-  const tail=motion('tailMotion',48,82,stroke('M59 95Q20 79 29 37',shade,27)+stroke('M28 48L31 32',cream,28))
-  const haunch=stroke('M50 95L40 152',shade,27)+foot(40,153,1,cream,.87)
-  const torso=dress('M21 108Q22 57 71 67Q122 80 133 152Q98 185 58 145Q16 145 21 108Z',fur,
-   p('M19 112Q62 119 86 101L109 144Q69 168 19 126Z',cream),37,74,.88,.84,-12)
-  const arms=arm('M100 145L78 179',fur,26,'M100 145L89 161')+arm('M142 141L163 175',fur,25,'M142 141L154 158')+
-   foot(75,181,-9,cream)+foot(167,177,9,cream)+stroke('M70 186V193M80 185V192M162 181V188M172 182V188','#f0ca9e',3)
-  const collar=f.outfit?'':stroke('M79 144Q100 172 149 144','#149f98',12)
-  return group(tail+haunch,torso+arms+collar,headAt(120,106,.84,-9,face))
+  const tail=motion('tailMotion',62,165,stroke('M72 169Q18 179 20 131',shade,26)+stroke('M20 133L21 122',cream,26))
+  const haunch=pair(foot(67,180,0,cream,.95))
+  const torso=dress('M56 113Q49 154 63 171Q100 190 137 171Q151 156 144 113Z',fur,
+   oval(100,145,31,30,cream),100,119,1,.82)
+  const arms=pair(arm('M65 127Q42 127 43 151',fur,23,'M66 129L48 138')+foot(44,151,5,cream,.73))
+
+  const collar=f.outfit?'':stroke('M66 126Q100 145 134 126','#149f98',10)
+  return group(tail+haunch,torso+arms+collar,headAt(100,79,.87,face))
  }
  if(i===29){
   // Gumdrop clings to the tree with one foot tucked under the other.
@@ -1079,12 +1079,12 @@ function safariClassic(i,f){
    lips(p('M85 111Q101 115 115 108Q115 124 101 124Q90 124 85 111Z',dark)+p('M94 122Q100 115 109 121Q103 127 94 122Z',pink))
   const rear=stroke('M106 149Q149 193 155 157',shadow,27)+foot(158,154,-45,mist,.92)
   const belly=dress('M48 148Q52 91 125 102Q165 113 141 168Q101 208 48 148Z',fur,
-   oval(91,146,35,31,mist),110,108,1.18,.99,23)
+   oval(91,146,35,31,mist),110,108,1.18,.99)
   const tree=stroke('M74 181L34 49','#8c5741',28)+stroke('M67 185L27 51','#af7150',11)+
    p('M36 61Q38 17 75 19Q75 53 36 61Z','#52bd76')+p('M34 57Q2 53 9 17Q39 16 34 57Z','#22996e')
   const hug=arm('M104 127Q91 144 53 128',shadow,23,'M104 127Q96 141 74 137')+foot(52,130,18,fur,.87)+
    stroke('M49 125L44 131M57 129L54 135',shadow,3)
-  return group(rear,belly+tree+foot(36,84,-28,fur,.78),headAt(117,69,.77,12,face),hug+
+  return group(rear,belly+tree+foot(36,84,-28,fur,.78),headAt(117,69,.77,face),hug+
    stroke('M112 170Q96 195 62 170',shadow,23)+palm(61,173,-24,fur,'#e7edf6',.9))
  }
 }
@@ -1114,10 +1114,10 @@ function safariCoach(i,n=0,f={}){
   trimmed(safariTorso,p('M45 157Q100 187 155 157V189H45Z','#24174316'))
  const tummy=c=>oval(100,155,34,29,c)
  const clipHead='M27 83C27 40 55 18 100 18S173 40 173 83Q173 133 100 133T27 83Z'
- let tail='',rear='',legs='',chest='',arms='',head='',hat='',front='',lean=0
+ let tail='',rear='',legs='',chest='',arms='',head='',hat='',front=''
  let hx=100,hy=76,scale=1
- const pose=(x,y,k,a)=>{hx=x;hy=y;scale=k;lean=a}
- const headPose=art=>g('translate('+hx+' '+hy+') rotate('+lean+') scale('+scale+') translate(-100 -76)',art)
+ const pose=(x,y,k)=>{hx=x;hy=y;scale=k}
+ const headPose=art=>g('translate('+hx+' '+hy+') scale('+scale+') translate(-100 -76)',art)
  if(i===23){
   const ink='#202b46',black='#2b3955',snow='#fffbef'
   head=pair(circle(43,32,26,black)+circle(43,32,13,'#526180'))+p(clipHead,snow)+
@@ -1126,13 +1126,13 @@ function safariCoach(i,n=0,f={}){
    blush(43,99,'#ffabb0')+nose(100,94,ink,.91)+smile(100,107,ink,n===2?.82:1)
   legs=pair(tilt(68,176,-24,oval(68,176,20,20,black)+oval(68,180,11,10,'#57627b')))
   if(n===1){
-   pose(95,77,.87,-11)
+   pose(95,77,.87)
    legs=stroke('M79 153L68 180M126 152L170 136',black,27)+
     foot(67,181,-9,black)+paw(171,134,55,black,'#fea0b0')
    rear=p('M117 144Q166 130 182 162L151 156Q164 172 174 174Q150 185 118 155Z','#3bbe90')
    const jade='#13876e'
    chest=body(jade,p('M65 126L103 159L135 124Z','#f1f8cb')+stroke('M131 126L81 175','#79cd75',12)+stroke('M52 166Q101 179 148 166','#104f57',10))
-   chest=tilt(98,146,-12,chest)
+
    hat=stroke('M35 50Q100 27 165 50',jade,13)+leaf(105,39,-55,'#4fbb59',.84)+leaf(106,37,0,'#a6da52',.89)
    arms=arm('M61 133L43 151',black,'M61 133L53 141',jade)+arm('M126 136Q149 122 160 105',black,'M126 136L142 129',jade)
    front=tilt(40,140,-16,rect(30,87,20,103,9,'#8aca46')+rect(33,93,5,89,2,'#c6ee70')+
@@ -1140,7 +1140,7 @@ function safariCoach(i,n=0,f={}){
     tilt(44,147,-12,rect(27,135,34,25,12,black)+stroke('M34 143L49 140','#526180',3.5))+
     paw(158,106,41,black,'#fea0b0')
   }else if(n===2){
-   pose(115,79,.89,9)
+   pose(115,79,.89)
    legs=stroke('M85 156L64 167M126 166L140 179',black,25)+foot(61,171,-15,black)+foot(141,180,6,black)
    hat=rect(53,23,94,29,10,'#d6e6f1')+pair(circle(67,27,20,white))+circle(100,26,22,white)+
     rect(54,22,92,25,8,white)+pair(stroke('M83 23L85 35','#d6e6f1',5))+rect(55,42,90,6,3,red)
@@ -1172,7 +1172,7 @@ function safariCoach(i,n=0,f={}){
    (n===2?lips(oval(100,109,9,7,dark)):smile(100,108,dark,1.08,true))
   legs=feet('#ec9037',milk)
   if(n===1){
-   pose(105,80,.9,8)
+   pose(105,80,.9)
    legs=pair(tilt(58,171,-14,oval(58,171,21,23,fur)+oval(58,176,12,10,'#dc6e34')))
    rear=p('M53 105Q54 145 19 177Q100 190 176 172Q143 147 145 111Z','#7626a2')
    rear=rect(34,35,133,154,24,'#d48a27')+rect(40,40,121,139,19,'#802f90')+pair(circle(40,37,12,yellow))+rear
@@ -1185,7 +1185,7 @@ function safariCoach(i,n=0,f={}){
     tilt(32,149,-8,rect(27,115,10,70,5,gold)+star(32,107,52,yellow)+circle(32,108,9,'#00b89c')+circle(29,105,3,'#91f9e1'))+
     oval(36,151,15,12,fur)+paw(170,124,20,fur,'#ca6127')
   }else if(n===2){
-   pose(111,82,.90,14)
+   pose(111,82,.90)
    legs=stroke('M80 154Q55 155 46 169M119 163L136 181','#354077',25)+
     foot(43,171,-27,navy,'#6285ad')+foot(137,181,4,navy,'#6285ad')
    tail=''
@@ -1219,10 +1219,10 @@ function safariCoach(i,n=0,f={}){
    safariGaze(i,f,ink,n===1?-3:1,0,n===1?'focus':'')+
    blush(52,100,'#ffab82')+nose(100,95,ink)+smile(100,109,ink,1.04,true)
   if(n===1){
-   pose(83,78,.84,-13)
-   rear=stroke('M146 95H184M158 110H175','#ffac3f',7)
+   pose(97,78,.84)
+
    const shoe=(x,y,a)=>tilt(x,y,a,rect(x-20,y-13,40,26,11,red)+rect(x-21,y+5,42,9,4,'#5bcdeb')+stroke('M'+(x-9)+' '+(y-4)+'h10',white,4))
-   legs=stroke('M76 150L40 164M125 160Q156 172 164 144',fur,24)+shoe(39,171,-28)+shoe(166,145,58)
+   legs=stroke('M76 150L61 177M125 155L139 177',fur,24)+shoe(56,181,-6)+shoe(143,181,6)
    tail=p('M142 42Q181 60 196 40Q194 64 163 65Q188 70 188 93Q155 81 130 50Z','#e52a46')
    chest=body('#ef334c',pair(stroke('M68 130L78 173',white,6))+rect(77,138,46,31,8,white)+at(87,141,bolt,.55))
    hat=stroke('M35 50Q99 32 165 50','#ef344c',17)+stroke('M35 50Q99 32 165 50',white,5)
@@ -1230,12 +1230,12 @@ function safariCoach(i,n=0,f={}){
    front=arm('M77 151Q43 169 32 128',fur,'M77 151L59 157','#c52339')+tilt(35,143,-23,rect(20,136,30,14,7,white))+
     paw(32,125,-26,fur)+stroke('M22 125L29 121M29 130L36 126','#dc6424',3)
   }else if(n===2){
-   pose(108,72,.86,12)
-   legs=tilt(100,167,8,foot(66,160,-10,'#405981')+foot(139,160,11,'#405981')+
+   pose(108,72,.86)
+   legs=(foot(66,160,-10,'#405981')+foot(139,160,11,'#405981')+
     rect(12,167,175,14,7,'#0d6288')+rect(12,163,175,13,6,'#48dbc0')+star(145,169,12,white))
    tail=p('M66 124Q22 96 6 123Q26 119 33 135L10 141Q44 155 70 135Z','#19b49e')
    chest=body(blue,stroke('M100 130V183',navy,6)+rect(96,147,8,12,4,white)+star(124,156,24,white))
-   chest=g('translate(0 -12)',tilt(100,133,10,chest))
+   chest=g('translate(0 -12)',(chest))
    arms=arm('M64 125L28 104',navy,'M64 125L42 113',blue)+arm('M137 129L176 145',navy,'M137 129L156 137',blue)
    hat=stroke('M39 36H161',navy,12)+rect(48,14,104,37,15,'#eafaff')+
     rect(54,19,92,26,11,'#354a94')+rect(59,21,82,18,9,'#32c9e4')+stroke('M77 25L68 35M90 25L81 35','#c7faff',5)
@@ -1266,7 +1266,7 @@ function safariCoach(i,n=0,f={}){
   legs=pair(rect(60,161,37,34,14,shadow)+[69,79,89].map(x=>oval(x,190,5,5,'#c5defd')).join(''))
   if(n===1){
    const rain='#ffd447',orange='#f6a51c'
-   pose(99,76,.9,-8)
+   pose(99,76,.9)
    legs=oval(97,187,80,9,'#3acdf6')+rect(71,160,31,29,8,orange)+rect(59,177,45,14,7,rain)+
     tilt(145,158,-36,rect(127,140,30,31,6,orange)+rect(128,159,42,15,7,rain))+
     stroke('M57 189L42 181M113 189L125 179','#95f3ff',5)
@@ -1278,7 +1278,7 @@ function safariCoach(i,n=0,f={}){
    front=stroke('M29 62V163Q29 184 47 171','#513884',8)+oval(28,148,16,13,shadow)+
     pair(at(30,20,p('M0 -12C-3 -6 -13 4 0 9C13 4 3 -6 0 -12','#43c9ef')))
   }else if(n===2){
-   pose(108,78,.86,11)
+   pose(108,78,.86)
    rear=rect(24,171,152,22,11,'#b32a78')+rect(22,168,156,14,7,'#eb4c91')
    legs=pair(tilt(53,164,25,oval(53,164,21,22,shadow)+oval(52,166,14,14,fur)))
    chest=body('#8536a1',stroke('M64 140Q98 192 136 140',yellow,10)+circle(100,165,12,'#ffde6c')+circle(100,165,7,'#27c3b1'))
@@ -1308,7 +1308,7 @@ function safariCoach(i,n=0,f={}){
    nose(100,94,'#b4433f',.9)+lips(stroke('M84 104Q91 116 100 103Q109 116 116 104',dark,5))
   legs=feet('#de662d',milk)
   if(n===1){
-   pose(85,74,.84,-12)
+   pose(85,74,.84)
    rear=stroke('M97 39Q121 3 166 43','#15bec7',16)+circle(185,64,6,'#15bec7')+circle(170,76,4,'#15bec7')
    legs=foot(64,180,6,rust,milk)+foot(133,174,-24,rust,milk)
    head+=p('M61 95Q51 92 52 100Q53 106 71 103Q77 99 67 98Z','#12c0c5')
@@ -1323,7 +1323,7 @@ function safariCoach(i,n=0,f={}){
      stroke('M139 113L143 107','#91fafb',4))+
     tilt(143,153,16,oval(143,153,16,13,fur)))
   }else if(n===2){
-   pose(114,83,.84,12)
+   pose(114,83,.84)
    legs=foot(63,174,19,rust,milk)+foot(127,181,-4,rust,milk)
    const ocean='#1f5595'
    chest=body(ocean,pair(stroke('M73 122L86 177','#fff2cf',7)))
@@ -1356,7 +1356,7 @@ function safariCoach(i,n=0,f={}){
    stroke('M83 103Q91 113 100 103Q109 113 117 103',dark,4))
   legs=feet(fur,cream)
   if(n===1){
-   pose(84,82,.86,-8)
+   pose(84,82,.86)
    legs=stroke('M82 158L39 172M123 157L167 130',fur,23)+foot(36,173,28,fur,cream)+foot(170,128,50,fur,cream)
    const coat='#3171c9'
    hat=oval(100,24,47,19,coat)+rect(61,19,78,21,9,'#499af2')+
@@ -1371,13 +1371,13 @@ function safariCoach(i,n=0,f={}){
      stroke('M52 112L95 138L138 112','#ebae61',4)+circle(95,137,11,red)+star(95,137,14,white))+
     lips(stroke('M84 103Q92 112 100 103Q108 112 116 103',dark,4)))
   }else if(n===2){
-   pose(113,74,.80,11)
+   pose(99,74,.8)
    rear=p('M121 116Q58 136 10 86Q-4 128 25 165L27 144Q68 179 118 134Z','#d82547')+
     p('M77 120Q34 121 10 86Q14 121 49 136Z','#fb4552')
-   legs=foot(42,164,34,'#204fa9',cream)+foot(87,177,14,'#204fa9',cream)
-   chest=tilt(107,100,31,body(blue,p('M76 138H124Q124 160 100 173Q77 160 76 138Z',yellow)+at(88,142,p(gemstar,red),.5)))
+   legs=foot(67,174,0,'#204fa9',cream)+foot(133,174,0,'#204fa9',cream)
+   chest=(body(blue,p('M76 138H124Q124 160 100 173Q77 160 76 138Z',yellow)+at(88,142,p(gemstar,red),.5)))
    arms=arm('M66 129L31 128',cream,'M66 129L45 128',blue)+paw(30,128,-83,cream)
-   front=stroke('M76 116Q102 137 132 131',red,11)+
+   front=stroke('M67 119Q100 137 131 119',red,11)+
     arm('M124 142Q179 125 176 68',cream,'M124 142Q162 131 172 98',blue)+tilt(174,94,12,rect(157,87,35,13,6,yellow))+
     paw(176,69,12,cream)+stroke('M171 63L169 70M179 64L177 71','#edb174',3.5)
   }else{
@@ -1397,7 +1397,7 @@ function safariCoach(i,n=0,f={}){
    (n===2?lips(stroke('M90 110Q100 121 110 110',dark,5)):smile(100,111,dark,.85))
   legs=feet(shade)
   if(n===1){
-   pose(98,78,.88,-8)
+   pose(98,78,.88)
    legs=foot(64,178,12,shade,soft)+foot(129,178,-12,shade,soft)
    const sand='#dc9951'
    hat=tilt(100,33,-5,p('M54 33Q61 2 81 8L100 12L119 8Q139 2 146 33Z',sand)+rect(54,21,92,15,6,'#97542c')+
@@ -1408,7 +1408,7 @@ function safariCoach(i,n=0,f={}){
    front=headPose(pair(stroke('M67 87L91 145',dark,5))+rect(69,69,62,13,4,navy)+
     pair(circle(68,73,25,dark)+circle(68,73,18,'#37ccdb')+oval(62,68,9,6,'#b6fcff')+circle(76,80,4,white)+oval(41,86,13,15,fur)))
   }else if(n===2){
-   pose(112,82,.80,17)
+   pose(112,82,.80)
    legs=foot(140,164,-18,shade,soft)+foot(160,153,-28,shade,soft)
    chest=body('#7766db',pair(stroke('M73 133L88 147L100 135','#c7bfff',7))+star(118,153,22))
    hat=p('M46 39Q65 1 120 7Q164 9 174 33Q155 28 139 43Z','#7155d3')+

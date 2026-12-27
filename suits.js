@@ -63,10 +63,7 @@ function suitPair(art){return paired(art,100)}
 
 function duckFloat(face){
  const yolk='#ffcd14',lemon='#ffe23c',gold='#f6a117',bill='#ff8823',coffee='#522633'
- const splash=p('M36 196Q19 197 6 183Q0 209 48 212H159Q187 210 195 183Q172 196 169 183Z','#1ec6e9')+
-  p('M50 207Q22 210 14 202Q17 219 81 220H154Q183 218 189 204Q164 211 148 206Z','#87edff')
- const feet=suitTurn(10,69,208,p('M81 189L66 186Q54 201 37 202Q20 206 35 213Q31 222 48 218Q51 229 72 216Q82 209 81 189Z',bill))+
-  suitTurn(-8,122,208,p('M111 195Q112 216 133 222Q143 226 145 217Q161 222 157 212Q172 205 153 201L138 187Z',bill))
+ const feet=suitPair(p('M53 184H86V211Q86 225 69 225H43Q29 225 35 215Q22 205 48 202Z',bill))
  const hood=p('M19 93C19 48 51 16 99 16S181 49 181 94Q181 167 101 167T19 93',gold)+
   p('M19 93C19 46 51 14 99 14S181 48 181 93Q181 161 101 161T19 93',yolk)+
   p('M82 22Q58 -5 83 4Q98 8 98 19Q114 -7 123 4Q127 9 113 23Z',yolk)+
@@ -79,13 +76,11 @@ function duckFloat(face){
  const icing=p('M7 165Q10 141 41 144Q65 163 101 163Q146 163 157 145Q191 139 193 165Q193 198 102 202Q8 201 7 165','#f59237')+
   p('M7 162Q10 138 41 141Q65 160 101 160Q146 160 157 142Q191 136 193 162Q197 181 181 177Q172 176 167 184Q159 193 149 184Q142 177 130 187Q120 198 111 189Q102 181 93 191Q84 201 72 187Q64 177 54 184Q42 194 33 181Q25 172 17 176Q5 178 7 162','#ff5f97')+
   stroke('M37 152Q55 164 70 165','#ffbeda',5)+
-  [[22,162,-36,'#73faff'],[47,174,28,white],[71,176,-35,'#fff075'],[94,175,35,'#7afbea'],[119,181,-30,white],[142,170,52,'#ffe84a'],[172,166,-28,white]]
+  [[41,174,28,white],[66,178,-35,'#fff075'],[94,175,35,'#7afbea'],[119,181,-30,white],[150,172,52,'#73faff']]
    .map(([x,y,a,c])=>suitTurn(a,x,y,rect(x-7,y-3,14,6,3,c))).join('')
- const flap=p('M35 155C14 155 -3 114 12 106Q20 103 25 118Q28 99 36 112Q48 120 54 143Z',lemon)
- const wing=p('M158 129Q178 129 189 154Q194 166 179 165Q179 178 161 171Q142 163 140 142Z',lemon)+
-  stroke('M179 165L172 160',gold,4)
- return splash+feet+oval(101,171,62,39,yolk)+suitTurn(-6,100,100,hood+suitWindow(face,'#da7717')+beak)+
-  suitTurn(-5,101,173,icing)+scope('suitFlap',flap)+wing
+ const wings=suitPair(p('M32 124Q15 125 10 149Q8 162 19 160Q23 173 38 164Q54 154 53 142Q47 123 32 124Z',lemon)+
+  stroke('M19 160L26 154',gold,4))
+ return feet+oval(100,171,62,39,yolk)+hood+suitWindow(face,'#da7717')+beak+icing+wings
 }
 
 function rexSuit(face){
@@ -94,13 +89,11 @@ function rexSuit(face){
   p('M130 189L139 157L153 166L155 139L168 150L166 125L181 137L178 107L194 126L182 181Z',orange)+
   p('M93 175Q181 212 190 108Q196 94 196 128Q200 218 94 211Z',jade)+
   p('M115 202Q177 207 191 157Q183 218 101 211Z',banana))
- const rump=p('M43 133Q40 215 98 214Q161 211 144 131Z',jade)+
-  oval(94,178,34,32,banana)+stroke('M67 180H120M78 194H109','#fabe54',6)
- const leg=p('M109 168Q154 159 155 195Q171 204 163 221Q160 225 151 225H112Q95 223 99 204Z',green)+
-  [108,127,146].map(x=>p('M'+x+' 224q5 -27 16 0Z',white)).join('')
- const foot=suitTurn(-27,52,189,oval(52,184,30,33,jade)+oval(52,185,26,30,lime)+
-  oval(52,192,17,13,jade)+[32,48,64].map(x=>p('M'+x+' 169q0 -25 12 -12q8 18 -12 12Z',white)).join(''))
- const spikes=p('M40 43Q30 4 64 18L90 34Q78 -8 106 1L132 28Q161 3 160 40Z',orange)
+ const rump=rect(46,133,108,80,33,jade)+oval(100,179,37,31,banana)+
+  stroke('M72 180H128M80 194H120','#fabe54',6)
+ const feet=suitPair(p('M43 179Q68 166 80 191L87 214Q88 225 75 225H38Q22 225 30 206Q34 199 40 197Z',green)+
+  [35,51,67].map(x=>p('M'+x+' 224q5 -21 13 0Z',white)).join(''))
+ const spikes=p('M36 42Q21 3 55 13L83 31Q92 -27 117 31L145 13Q179 3 164 42Z',orange)
  const hood=p('M17 92Q15 52 40 42Q44 15 70 15Q89 15 100 30Q112 15 131 15Q162 15 163 46Q185 56 180 99Q179 167 100 167Q16 167 17 92',green)+
   suitPair(oval(68,44,22,23,white)+oval(73,46,12,15,'#133d43')+circle(68,41,4.3,white)+
    oval(31,86,6,9,'#38b344')+circle(31,106,4,'#38b344'))
@@ -108,11 +101,9 @@ function rexSuit(face){
    p('M76 64H94L89 79Q85 86 82 78Z',white))+
   p('M64 61Q64 43 100 43T136 61Q136 69 120 69H80Q64 69 64 61',lime)+
   suitPair(oval(89,56,4,6,dark))
- const paw=(x,y,a)=>g('translate('+x+' '+y+') rotate('+a+')',
-  rect(-22,-21,44,49,19,jade)+rect(-22,-23,44,43,19,green)+oval(0,2,13,10,lime)+
-  [-13,0,13].map(d=>p('M'+(d-5)+' -12q-4 -25 9 -9q7 11 -9 9Z',white)).join(''))
- return tail+rump+leg+suitTurn(6,100,109,spikes+hood+suitWindow(face,dark)+muzzle)+
-  paw(32,122,-32)+paw(147,164,28)+foot
+ const paws=suitPair(suitTurn(11,43,155,rect(21,139,44,38,17,dark)+rect(21,133,44,38,17,jade)+
+  rect(21,129,44,36,17,green)+[25,38,51].map(x=>p('M'+x+' 160q5 -4 10 0q-5 20 -10 0Z',white)).join('')))
+ return tail+rump+feet+spikes+hood+suitWindow(face,dark)+muzzle+paws
 }
 
 function lunarBot(face){
@@ -153,19 +144,14 @@ function boxKitten(face){
   p('M84 25L90 39L97 23L105 40L114 24Q99 22 84 25',indigo)
  const snout=oval(69,47,8,10,ink)+circle(67,44,3,white)+stroke('M123 49Q132 39 140 49',ink,5)+
   suitPair(oval(92,51,10,7,milk))+p('M93 47Q93 43 100 43T107 47Q100 58 93 47',ink)
- const carton=p('M17 165L121 169L179 159V210L122 226L17 217Z','#c06e36')+
-  p('M17 165L121 169V226L17 217Z','#e99b52')+
-  p('M17 165L121 169L179 159V184L122 193L17 183Z','#73353055')+
-  p('M17 157L121 163L105 182L4 173Q0 172 3 169Z','#ffcd86')+
-  p('M121 163L179 154L198 169Q200 171 197 172L142 183Z','#ffbd6b')+
-  suitTurn(5,78,198,rect(49,181,47,35,6,milk)+g('translate(56 181) scale(.675)',symbols.heart))+
-  p('M148 187L166 182V206L157 202L148 211Z','#ffce90')
- const toe=rect(127,139,41,34,15,indigo)+rect(127,138,41,30,14,milk)+stroke('M141 162V168M154 162V168','#d0c3e9',4)
- const wave=p('M57 158Q9 173 9 128Q35 109 62 151',lilac)+
-  suitTurn(-24,27,119,rect(3,94,48,52,23,milk)+oval(27,126,15,11,rose)+
-   [14,27,40].map(x=>oval(x,108,5,6,rose)).join(''))
- return tail+rect(17,142,162,32,11,'#84452f')+g('translate(0 4)',suitTurn(5,100,103,ear+hood+snout+suitWindow(face,indigo)))+
-  carton+toe+scope('suitKitty',wave)
+ const carton=p('M17 164H181V217Q181 225 173 225H25Q17 225 17 217Z','#bd6633')+
+  rect(17,164,164,56,6,'#e99b52')+rect(17,165,164,21,2,'#cd713b')+
+  p('M17 158H181L193 172Q197 178 189 178H11Q3 178 7 171Z','#ffcd86')+
+  rect(77,181,46,35,6,milk)+g('translate(84 182) scale(.675)',symbols.heart)+
+  p('M142 178H163V203L153 197L142 203Z','#ffce90')
+ const paws=suitPair(rect(29,138,43,34,16,indigo)+rect(29,137,43,30,14,milk)+
+  stroke('M44 161V167M57 161V167','#d0c3e9',4))
+ return tail+rect(17,142,162,32,11,'#84452f')+ear+hood+snout+suitWindow(face,indigo)+carton+paws
 }
 
 // A sealed cup of caramel milk tea, with dark pearls settled below the window.
@@ -199,20 +185,19 @@ function pandaCub(face){
  const nose=p('M90 41Q90 36 100 36T110 41Q100 55 90 41',black)+
   stroke('M100 46V49Q100 57 90 52M100 49Q100 57 110 52',black,3)
  const hood=ears+p('M20 92Q20 12 100 12T180 92Q187 164 100 164T20 92',fur)+mask+nose
- const belly=oval(102,169,70,52,black)+oval(96,180,51,39,blue)+oval(96,176,51,36,fur)
+ const belly=oval(100,169,70,52,black)+oval(100,180,51,39,blue)+oval(100,176,51,36,fur)
  const foot=(x,y,d)=>suitTurn(d,x,y,oval(x,y,25,32,black)+oval(x,y+5,14,12,slate)+
   [-12,0,12].map(offset=>oval(x+offset,y-12,5,6,slate)).join(''))
- const scarf=p('M65 152Q54 201 10 200L21 184L4 172Q42 178 48 146Z','#d51b51')+
-  p('M34 140Q56 172 154 141Q132 165 92 180Q39 170 34 140Z',chili)
- const bamboo=scope('suitBamboo',stroke('M125 209L179 119','#399543',15)+stroke('M124 205L177 118','#99db2c',12)+
-  stroke('M130 183L143 191M153 146L166 154','#cff95a',6)+
+ const scarf=p('M91 152Q88 185 74 199L71 187L54 182Q72 169 70 146Z','#d51b51')+
+  p('M34 140Q100 168 166 140Q149 169 100 178Q51 169 34 140Z',chili)
+ const bamboo=scope('suitBamboo',stroke('M126 184L179 119','#399543',15)+stroke('M126 182L177 118','#99db2c',12)+
+  stroke('M126 174L135 182M153 146L166 154','#cff95a',6)+
   p('M172 139Q154 103 193 82Q198 115 172 139','#45c75b')+
   p('M169 145Q180 126 198 141Q189 158 169 145','#85d839')+
   p('M171 139Q147 136 154 106Q176 112 171 139','#329745'))
- const arms=suitTurn(17,67,167,oval(67,167,26,14,'#363856'))+
-  p('M175 151Q192 179 150 189C122 195 123 161 144 161Q162 162 175 151Z','#363856')
- return belly+scarf+g('translate(0 4)',suitTurn(-8,100,96,hood+suitWindow(face,'#87a1c0')))+
-  bamboo+arms+foot(43,196,-23)+foot(142,197,22)
+ const arms=suitPair(suitTurn(15,63,162,oval(63,162,26,14,'#3e4263')))
+ return belly+scarf+hood+suitWindow(face,'#87a1c0')+
+  bamboo+arms+foot(45,196,-18)+foot(155,196,18)
 }
 
 function baoBasket(face){
@@ -229,25 +214,23 @@ function baoBasket(face){
   stroke('M18 151Q100 181 182 151','#ffbd62',18)+stroke('M45 156L68 161','#ffe29c',6)+
   circle(101,189,23,'#c92c36')+circle(101,187,20,yellow)+
   p('M101 171L117 187L101 203L85 187Z',red)+rect(96,182,10,10,2,yellow)
- const sticks=stroke('M131 173L170 94M146 189L190 94','#a2282f',7)+stroke('M145 145L170 94M163 152L190 94',red,7)
+ const sticks=stroke('M144 158L170 94M160 163L190 94','#a2282f',7)+stroke('M150 145L170 94M165 152L190 94',red,7)
  const tiny=scope('suitBun',p('M149 90Q150 73 164 66Q153 54 171 56Q186 47 188 64Q201 73 201 89Q201 105 176 105T149 90',flour)+
   stroke('M166 63L173 69M182 61L179 68',honey,4)+oval(166,83,4,6,caramel)+oval(186,83,4,6,caramel)+
   stroke('M173 91Q177 96 181 91',caramel,3))
- const hands=oval(39,151,22,17,honey)+oval(39,146,22,17,flour)+
-  suitTurn(26,157,168,oval(157,168,24,18,honey)+oval(157,163,24,18,flour))
- return vapour+feet+suitTurn(-4,100,106,bun+suitWindow(face,'#ecac66'))+basket+sticks+tiny+hands
+ const hands=oval(39,158,22,17,honey)+oval(39,153,22,17,flour)+
+  oval(161,158,22,17,honey)+oval(161,153,22,17,flour)
+ return vapour+feet+bun+suitWindow(face,'#ecac66')+basket+sticks+tiny+hands
 }
 
 function starPilot(face){
  const galaxy='#362575',iris='#6d42d5',sky='#52daff',fog='#c3d9ff',sun='#ffc431',coral='#ff6c32'
- const jet=g('translate(5 0)',scope('suitFlame',p('M4 172Q-2 199 18 222Q36 203 32 172Z',coral)+
-  p('M10 178Q7 194 18 209Q30 192 26 178Z',sun))+
-  rect(0,105,40,71,18,fog)+rect(1,110,39,41,15,white)+rect(4,162,31,18,6,iris)+rect(3,144,35,10,4,sun))
- const body=suitTurn(24,99,164,rect(49,135,93,64,26,fog)+rect(52,132,88,61,22,white)+
-  rect(66,164,54,23,9,galaxy)+circle(79,175,6,sun)+rect(91,171,21,8,4,sky))
- const boot=(x,y,d)=>g('translate('+x+' '+y+') rotate('+d+')',rect(-17,-36,34,54,13,fog)+
-  rect(-19,-19,38,23,10,white)+rect(-20,-14,40,10,4,iris)+rect(-20,0,51,23,11,iris)+rect(-20,-3,51,18,9,sky))
- const arm=suitTurn(34,164,151,rect(146,126,36,56,16,fog)+rect(145,109,41,40,18,white)+rect(140,138,46,15,7,iris)+circle(144,133,9,white))
+ const body=rect(54,130,92,69,21,fog)+rect(54,130,92,63,19,white)+
+  rect(71,167,58,22,10,galaxy)+circle(85,178,6,sun)+rect(97,174,23,8,4,sky)
+ const boots=suitPair(rect(52,181,37,41,13,fog)+rect(48,196,41,12,5,iris)+
+  rect(39,207,51,19,9,iris)+rect(39,204,51,16,8,sky))
+ const arms=suitPair(rect(8,129,42,63,20,fog)+rect(5,157,46,14,7,iris)+
+  rect(6,169,43,36,17,fog)+rect(6,166,43,34,16,white))
  const helm=rect(12,21,176,148,68,fog)+rect(12,17,176,144,67,white)+
   rect(20,24,160,136,61,iris)+rect(26,31,148,127,60,galaxy)+
   stroke('M41 64Q52 43 78 40','#9480ff',9)+circle(34,80,4,'#d7baff')+
@@ -255,8 +238,6 @@ function starPilot(face){
  const saturn=g('translate(132 34) rotate(-26)',circle(0,0,23,coral)+circle(-3,-4,20,sun)+
   p('M-25 -5C-77 2 -6 24 38 6Q49 -4 24 -5Q41 3 -1 3Q-43 3 -25 -5',sky)+
   stroke('M-14 -11L-8 -15','#fff59f',5))
- const glove=suitTurn(-34,50,173,rect(31,150,39,37,13,fog)+rect(29,153,43,13,6,iris)+
-  rect(26,164,49,40,19,white)+g('translate(33 165) scale(.75)',p(gemstar,sun)))
- return jet+boot(68,197,33)+boot(121,200,-8)+body+
-  g('translate(-4 -6)',suitTurn(8,100,99,helm+suitWindow(face,'#180f53')+saturn))+arm+glove
+ const badge=g('translate(14 169) scale(.56)',p(gemstar,sun))
+ return boots+arms+body+badge+g('translate(0 -5)',helm+suitWindow(face,'#180f53')+saturn)
 }

@@ -26,7 +26,7 @@
 .tk-stage{height:clamp(115px,21dvh,190px);position:relative;display:flex;justify-content:center;align-items:center;gap:5px;overflow:hidden;border-radius:20px;background:linear-gradient(#7259de,#a098ff)}
 .tk-stage:before,.tk-stage:after{content:'';position:absolute;background:#ffffff17;border-radius:50%;width:95%;height:125%;left:-21%;bottom:-84%}
 .tk-stage:after{left:30%;bottom:-74%;background:#ffffff29}
-.tk-stage .mascot{height:91%;width:auto;position:relative;z-index:1;animation:tk-float 4s ease-in-out infinite}
+.tk-stage .mascot{height:91%;width:auto;position:relative;z-index:1}
 .tk-stage .mascot>ellipse{opacity:.38}
 .tk-stage span{position:absolute;top:11px;left:11px;background:#3b248d75;border-radius:20px;padding:4px 12px;color:white;font-size:14px;font-weight:900}
 .tk-stage i{position:absolute;bottom:18px;right:28px;width:4px;height:9px;background:#fff;border-radius:5px;z-index:2;transform:translateY(50%)}
@@ -36,12 +36,9 @@
 .tk-stage i:nth-of-type(4){right:34px;height:13px;animation-delay:-.3s}
 .tk-stage i:nth-of-type(5){right:40px;height:6px;animation-delay:-.6s}
 .tk-stage.tk-speaking i{animation-name:tk-talk;animation-duration:.38s;animation-iteration-count:infinite}
-.tk-stage.tk-speaking .mascot{animation:tk-speak .34s ease-in-out infinite}
 .tk-stage.tk-speaking .mascot .mouth{transform-origin:60px 75px;animation:tk-mouth .29s infinite}
-@keyframes tk-float{50%{transform:translateY(3px) rotate(-2deg)}}
 @keyframes tk-talk{50%{height:4px}}
 @keyframes tk-mouth{50%{transform:scale(.85,.2)}}
-@keyframes tk-speak{50%{transform:translateY(-3px)}}
 .tk-prompt{background:var(--tk-tint);border-color:var(--tk-edge);margin-top:12px}
 .tk-prompt>div,.tk-line>div{min-width:0;flex:1}
 .tk-prompt b,.tk-answer b,.tk-line b{font-size:19px}

@@ -168,18 +168,16 @@ function mainPose(i,fit){
  const head=t=>g(t,scope('headMotion',characterFace(i,fit)))
  const tee=sleeveColor(fit.outfit)
  if(i===0){
-  // A harp seal shooting up from a dive, with a swept, continuous back.
-  const torso='M31 87Q24 137 62 165C96 190 145 166 167 134Q150 138 140 122Q131 107 137 90Z'
-  const back=p(torso,'#a2d6f6')+trimmed(torso,oval(73,118,60,62,'#f9feff'))+
-   tailored(fit,'M31 87Q24 137 62 165Q104 194 142 162L130 88Z','translate(82 102) scale(1.12 1.05)')
-  const tail=p('M118 149Q168 144 163 98Q150 70 167 55Q185 46 181 82Q197 55 203 78Q209 104 179 109Q177 148 129 168Z','#a2d6f6')+
-   p('M169 101Q150 60 172 54Q185 53 181 81Q195 57 202 75Q208 97 169 101','#d8f3ff')
-  const fin=p('M98 115Q109 108 127 118Q154 136 183 122C186 148 142 164 104 143Q84 128 98 115Z','#8ac7f0')+
-   p('M98 115Q109 108 127 118Q154 136 183 122Q174 150 120 144C93 141 85 122 98 115','#d0eeff')
-  const left=p('M40 114Q19 119 9 99C-7 113 3 166 49 147Z','#b2dcf8')
-  const water=stroke('M31 179L20 173M44 172L38 159M143 178L151 167','#36b7f2',7)+circle(168,178,4,'#83deff')
-  return scope('surfDroplets',water)+scope('surfRise',scope('diveTail',tail)+left+back+
-   head(fit.look?'translate(16 11) rotate(-6 70 82) scale(1.13)':'translate(7 5) rotate(-13 80 82) scale(1.23)')+scope('surfFin',fin))
+  // Flippers rest on the floor and the tail curls behind the shoulder.
+  const torso='M32 89Q19 144 47 175Q61 191 100 190Q158 190 176 141Q138 157 135 89Z'
+  const back=p(torso,'#a2d6f6')+trimmed(torso,oval(78,131,55,59,'#f9feff'))+
+   tailored(fit,'M32 89Q19 144 47 175Q62 191 103 189Q138 185 147 163Q135 128 135 89Z','translate(82 114) scale(1.04 .98)')
+  const tail=p('M127 164Q176 157 167 128Q154 77 170 78Q182 76 185 101C205 74 211 119 184 134Q173 177 129 183Z','#a2d6f6')+
+   p('M167 128Q154 77 170 78Q182 76 185 101C205 74 211 119 175 131Z','#d8f3ff')
+  const fin=p('M122 122C144 133 134 166 171 173C157 195 103 169 105 133Q106 116 122 122Z','#8ac7f0')+
+   p('M122 119C145 129 139 165 171 173C153 183 107 161 106 130Q106 114 122 119Z','#d0eeff')
+  const left=p('M49 111Q10 117 7 168Q5 182 24 171Q45 158 49 111Z','#b2dcf8')
+  return tail+left+back+head(fit.look?'translate(14 14) scale(1.15)':'translate(5 7) scale(1.26)')+fin
  }
  if(i===1)return mapleScene(0,head,fit)
  if(i===2)return togifScene(0,head,fit)
@@ -190,18 +188,19 @@ function mainPose(i,fit){
    g('rotate(32 155 116)',rect(144,110,21,7,3.5,'#f0af57')+circle(172,114,4,'#ed9c49'))
   const tummy=p('M19 128Q21 181 77 181Q130 181 133 122Z','#ffbd6b')+
    tailored(fit,'M20 98H144Q168 168 117 182H54Q8 182 20 98','translate(81 119) scale(1.38 .85)')
-  const arms=paired(g('rotate(-22 38 146)',rect(27,134,24,38,12,tee||'#de8543')),78)
-  return toes+scope('loafRest',flank+tummy+arms+head(fit.look?'translate(9 13) scale(1.22)':fit.outfit?'translate(2 6) scale(1.3 1.25)':'translate(2 14) scale(1.3 1.35)'))
+  const arms=paired(rect(21,132,24,36,12,tee||'#de8543')+oval(33,164,12,10,'#bd652f'),78)
+  return toes+flank+tummy+arms+head(fit.look?'translate(8 13) scale(1.22)':fit.outfit?'translate(2 6) scale(1.3 1.25)':'translate(2 12) scale(1.3 1.32)')
  }
- const curl='M27 118C17 168 90 194 139 174C173 160 155 107 176 109Q186 111 182 129C199 121 205 87 177 79C140 65 122 105 123 118C126 155 67 137 94 87Z'
- const scales=p('M145 94Q155 70 145 61Q159 59 167 66Q173 50 191 52L186 70L201 69Q200 91 189 98Z','#ffb32c')
- const body=p(curl,'#00b28c')+trimmed(curl,p('M20 101Q72 175 143 122Q128 223 43 184Z','#ffe9a6')+
-   stroke('M59 147L57 159M81 148L85 180M104 147L115 176','#f7c358',5))
- const scarf=tailored(fit,'M24 85Q11 148 54 164Q118 196 130 122L118 90Z','translate(79 103) scale(1 .9)')
- const paw=p('M51 109Q30 108 23 139Q26 150 44 139L55 122Z',tee||'#079d83')+oval(33,141,14,10,'#15dba4')
- const clouds=p('M13 186Q3 185 5 177Q7 169 18 170C17 148 52 148 53 171Q72 164 78 181Q80 188 70 188Z','#b5e9fa')+
-  p('M111 191Q103 191 105 181Q108 172 127 174C134 145 166 144 171 169C201 165 206 190 190 190Z','#e1f9ff')
- return scope('skyRide',scales+body+scarf+paw+head(fit.look?'translate(11 8) rotate(-5 70 70) scale(1.19)':'translate(0 3) rotate(-9 70 70) scale(1.29)'))+scope('drakeClouds',clouds)
+ const tail=p('M105 154Q156 164 156 136Q154 98 185 110Q164 116 176 149Q181 192 95 189Z','#029c83')+
+  p('M163 128Q147 123 158 93L166 101Q163 80 185 67Q180 94 187 95L198 85Q204 119 171 131Z','#ffb32c')+
+  p('M168 123Q158 115 161 106L171 111L177 92L182 110L192 105Q186 119 168 123Z','#ffdc52')
+ const curl='M34 101C8 150 42 189 88 189H112Q158 187 164 153Q125 162 125 102Z'
+ const body=p(curl,'#00b28c')+trimmed(curl,oval(80,149,39,39,'#ffe9a6')+
+  stroke('M46 143Q80 154 114 143M47 161Q80 173 112 161','#f7c358',5))
+ const scarf=tailored(fit,'M34 101Q5 151 53 181Q84 197 128 181Q144 158 125 102Z','translate(80 114) scale(1 .98)')
+ const paws=paired(rect(20,119,25,40,12,tee||'#079d83')+oval(32.5,156,13,11,'#32dbb0')+
+  rect(33,173,36,20,10,'#039b82'),80)
+ return tail+body+scarf+paws+head(fit.look?'translate(8 10) scale(1.21)':'translate(3 5) scale(1.29)')
 }
 
 function figure(i,fit={},style=0){
@@ -254,15 +253,12 @@ function guestPose(i,f){
  const full=(transform,tx)=>g(transform,g(tx,characterFace(i,{}))+guestGear(i,f))
  const gear=(t,tx)=>f.specs&&![2,4].includes(f.specs)?scope('covered',full(t,tx)):full(t,tx)
  if(i===5){
-  const back=p('M71 92Q181 57 189 130Q186 169 132 172Q31 185 37 120Z','#1e447c')
-  const belly=p('M41 112C35 143 79 184 158 160Q181 153 181 130Q144 92 41 112Z','#e0f2ff')+
-   tailored(f,'M90 87Q191 80 190 136Q180 165 124 171Q79 171 75 151Z','translate(142 133) rotate(-70) scale(.82 1) translate(0 -39)')
-  const feet=p('M158 111C135 88 154 64 166 65C175 67 177 90 172 109C179 87 199 80 202 95C206 108 192 120 167 125Z','#ffb617')
-  const wing=p('M89 125Q137 119 154 166Q155 181 106 162Q71 145 89 125','#3363a1')
-  const ice=p('M16 185Q3 184 4 176Q5 168 21 168H177Q203 167 197 177Q196 185 183 185Z','#84ccf8')+
-   rect(26,166,151,9,5,'#e5fbff')+stroke('M164 175H181','#bbf3ff',4)
-  return ice+scope('toboggan',scope('kickFeet',feet)+back+belly+gear(f.look?'translate(-15 6) rotate(-7 98 78)':'translate(-25 4) rotate(-12 98 78)','translate(31 7) scale(1.15)')+
-   g(f.outfit?'translate(-24 8) scale(.93 .98)':'translate(0 0)',scope('pipWing',wing)))
+  const coat='M36 90Q14 181 91 185H109Q186 181 164 90Z'
+  const back=p(coat,'#28548b')+oval(100,133,51,50,'#e0f2ff')+
+   tailored(f,coat,'translate(100 116) scale(1.11 .88)')
+  const feet=paired(p('M90 172Q52 166 39 183Q30 196 60 194Q90 195 95 184Z','#ffb31b'),100)
+  const wings=paired(p('M53 109Q29 100 16 155C12 178 43 169 56 133Q62 115 53 109Z','#3262a2'),100)
+  return feet+back+wings+gear('translate(-4 -2) scale(1.04)','translate(31 7) scale(1.15)')
  }
  if(i===6){
   const pink='#ffbacd'
@@ -274,15 +270,13 @@ function guestPose(i,f){
    tailored(f,'M40 98H127Q150 167 111 178Q34 188 40 98Z','translate(88 110) scale(1.08 .92)')
   const hands=mochiArm(50,119,21,.83)+mochiArm(122,124,31,.96)
   const feet=mochiArm(67,158,-12,.8,'#ff97b0')+mochiArm(130,160,-42,.82,'#ff93ac')
-  const bubbles=oval(167,23,6,6,'none','#60d5fa',3.3)+circle(185,12,4,'#aaefff')+circle(27,171,5,'#66cef4')
-  return scope('waterBubbles',bubbles)+scope('wiggleSwim',tail+body+feet+hands+
-   gear('translate(0 0) rotate(7 84 81) scale(.89)','translate(10 -4) scale(1.5)'))
+  return tail+body+feet+hands+gear('translate(0 0) scale(.89)','translate(10 -4) scale(1.5)')
  }
- const stream=p('M30 93C30 150 121 211 187 157Q203 141 190 123Q156 162 142 78Z','#b4a0fa')
- const torso=tailored(f,'M28 132Q55 164 100 179Q152 196 160 130Q109 151 28 132Z','translate(97 136) scale(1 .645)')
- const hands=p('M45 113C41 97 18 77 10 90C-5 113 18 139 37 142Q55 145 45 113Z','#bca1ff')+
-  p('M110 109C122 84 148 93 148 109Q146 125 119 132Q98 130 110 109Z','#a58af6')
- return scope('guestMotion',g('rotate(-9 100 100)',stream+gear('translate(-5 -3) scale(.92)','translate(10 13) scale(1.5)')+torso+scope('booPeek',hands)))
+ const stream='M21 98Q22 168 42 178Q59 189 79 173Q104 194 130 175Q172 195 189 144Q198 119 178 136Q151 150 151 97Z'
+ const body=p(stream,'#bba9fc')
+ const shirt=tailored(f,'M22 122Q22 168 42 178Q59 189 79 173Q104 194 130 175Q154 165 151 122Q86 158 22 122Z','translate(86 134) scale(1.04 .65)')
+ const hands=paired(p('M35 114C9 117 9 162 29 161C49 161 56 125 35 114Z','#a58af6'),86)
+ return body+gear('translate(-6 -4) scale(.92)','translate(10 13) scale(1.5)')+shirt+hands
 }
 function guestCoach(i,style=0,f={}){
  if(style)return signatureFigure(i,style)

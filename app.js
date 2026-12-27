@@ -11,7 +11,7 @@ function shuffle(a){
   return b
 }
 const key='wgatlingo-v1'
-const fresh=()=>({id:crypto.getRandomValues(new Uint32Array(3)).join('-'),name:'Learner',dark:false,buddy:0,coach:0,coachStyles:[],fit:{},theme:'dark',localVoice:false,unit:0,lessons:{},legend:{},chests:{},days:{},streak:0,last:0,freezes:3,gems:0,errors:[],known:{},written:[],boost:0,goal:20,friends:[],py:true,mic:true,sound:true,voiceLevel:40,effectLevel:20,drafts:[],slow:false})
+const fresh=()=>({id:crypto.getRandomValues(new Uint32Array(3)).join('-'),name:'Learner',dark:false,buddy:0,coach:0,coachStyles:[],fit:{},theme:'dark',idleCoach:false,localVoice:false,unit:0,lessons:{},legend:{},chests:{},days:{},streak:0,last:0,freezes:3,gems:0,errors:[],known:{},written:[],boost:0,goal:20,friends:[],py:true,mic:true,sound:true,voiceLevel:40,effectLevel:20,drafts:[],slow:false})
 let state=fresh(),storageOK=true
 // Compare the exact last save, including imported profiles. An old tab must
 // never overwrite a newer lesson, even during a delayed pagehide checkpoint.
@@ -286,7 +286,11 @@ function node(i){
 }
 
 
+function applyCoachMotion(){
+ document.documentElement.toggleAttribute('data-idle',state.idleCoach===true)
+}
 function applyTheme(){
+ applyCoachMotion()
  const light=state.theme==='light'
  document.documentElement.dataset.theme=light?'light':'dark'
  document.querySelector('meta[name=theme-color]').content=light?'#ffffff':'#131f25'
