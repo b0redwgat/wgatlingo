@@ -4,7 +4,7 @@
 const routes=(()=>{
  const names=navs.map(x=>x[0]).filter(n=>n!=='More')
  const dialogs={
-  settings:'settings',wardrobe:'wardrobe',course:'units',invite:'share-profile',wgAdd:'add-friend',
+  settings:'settings',username:'username',coachGallery:'coaches',wardrobe:'wardrobe',course:'units',invite:'share-profile',wgAdd:'add-friend',
   'nav:More':'more',hearts:'hearts',streak:'streak','wgEdit:0':'edit-profile','wgEdit:1':'edit-name',
   'lab:words':'word-bank','lab:guide':'tones',syncRoom:'pair',converse:'conversations',
   'talkMode:0':'calls','talkMode:1':'roleplay','talkMode:2':'stories','talkMode:3':'ai-chat'

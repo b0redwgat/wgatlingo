@@ -117,3 +117,33 @@ dialog[open]::backdrop{animation:dimIn .18s ease-out}
 .audio-level input::-moz-range-track{background:var(--line);border-radius:8px;height:9px}
 .audio-level input::-moz-range-progress{background:var(--blue);height:9px;border-radius:8px}
 @media(max-width:450px){.lessonTop{gap:9px;width:calc(100% - 26px)}}
+
+.public-tag{display:block;font-size:16px;color:var(--blue);margin-bottom:4px}
+.name-link{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 20px;margin:10px 0}
+.name-link .link{min-height:34px}
+.name-link [data-act=username]{text-transform:none;letter-spacing:.1px;font-size:17px}
+.name-box{position:relative;display:flex;align-items:center}
+.name-box b{position:absolute;left:14px;color:var(--blue);font-size:19px}
+.name-box .wg-field{padding-left:35px;font-weight:800}
+.privacy{font-size:15px;line-height:1.4}
+#directory-status{margin:-4px 0 16px}
+.name-link button,.play,.audition,.volume-trigger,.link,.guide{transition:color .15s,background-color .15s,scale .17s cubic-bezier(.24,1.4,.44,1)}
+.audition:active,.volume-trigger:active,.link:active,.guide:active{scale:.95}
+.wg-field{transition:background-color .14s,border-color .14s}
+.wg-field:focus{border-color:var(--blue)}
+.button:not(:disabled):active,.node:active,.tile:active,.choice:active,.navitem:active,.menu button:active{transition-duration:.045s}
+.question .choice.selected:not(.correct):disabled{background:color-mix(in srgb,var(--red-text) 11%,var(--surface));color:var(--red-text);border-color:var(--red-text);box-shadow:0 3px color-mix(in srgb,var(--red-text) 78%,#482732)}
+.lessonTop.milestone .track>div{background:#ffc400}
+.lessonTop.milestone .track{animation:levelUp .54s cubic-bezier(.24,.65,.32,1)}
+@keyframes levelUp{36%{scale:1 1.16;box-shadow:0 0 0 6px #ffc40022}}
+@media(prefers-reduced-motion:no-preference){
+ .results .totals>div{animation:scoreCard .32s .12s both cubic-bezier(.2,.76,.38,1.25)}
+ .results .totals>div:nth-child(2){animation-delay:.2s}
+ .results .totals>div:nth-child(3){animation-delay:.28s}
+ .happy:is(.figure-7,.figure-13,.figure-12) .guestMotion{animation:floatJoy .8s ease-out}
+ .happy .botRotor{animation-duration:.86s}
+ .buddy:hover .mascot .paw{animation:wave 1.9s ease-in-out infinite}
+ .mascot.happy .tailMotion{animation-duration:1.35s}
+}
+@keyframes scoreCard{from{opacity:0;translate:0 8px;scale:.95}}
+@keyframes floatJoy{0%,100%{transform:none}50%{transform:translateY(-12px) rotate(-9deg)}}

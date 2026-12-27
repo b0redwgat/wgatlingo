@@ -121,7 +121,7 @@ const syncAction=(()=>{
     r.older=!!old&&(old.date>f.date||old.total>f.total)
     if(!r.older){
      if(index===-1)state.friends.push(f)
-     else state.friends[index]=f
+     else state.friends[index]=old.handle?{...f,handle:old.handle}:f
      save()
      if(!s)render()
     }

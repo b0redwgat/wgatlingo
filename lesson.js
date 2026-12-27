@@ -75,7 +75,7 @@ function launch(mode,list,title,node=null){
   for(let i=0;i<list.length;i+=4)qs.push({w:list[i],kind:mode,rows:list.slice(i,i+4)})
  }else{
   const cycle=mode==='legend'?['build','listen','reverse','pinyin',voice,'meaning']:['meaning','reverse','listen','build','pinyin',voice]
-  list.forEach((w,i)=>add(w,['mixed','mistakes','legend'].includes(mode)?cycle[i%cycle.length]:mode))
+  list.forEach((w,i)=>add(w,w.id>=words.length?'tones':['mixed','mistakes','legend'].includes(mode)?cycle[i%cycle.length]:mode))
  }
  s={mode,title,node,pool:labUnit,qs,i:0,score:0,miss:0,start:Date.now(),xp:mode==='legend'?40:node!==null&&current(state.unit)===node?15:10}
  if(mode==='match'){
@@ -218,25 +218,31 @@ function checkAnswer(skip=false,draft=null){
  if(draft)correct=!!draft.correct
  s.checked=true;s.answer=answer;s.correct=correct;s.skipped=skip
  if(!draft){
- if(correct){
-  s.score++
-  if(k==='listen'||k==='tones')day().listen++
-  if(k==='speak')day().speak++
- }else{
-  s.miss++
-  if(!q.retry&&s.mode!=='legend')s.qs.push({...q,retry:true})
- }
-  remember(w,correct);checkpoints.capture();chime(correct)
+  if(correct){
+   s.score++
+   s.combo=(s.combo||0)+1
+   if(k==='listen'||k==='tones')day().listen++
+   if(k==='speak')day().speak++
+  }else{
+   s.combo=0
+   s.miss++
+   if(!q.retry&&s.mode!=='legend')s.qs.push({...q,retry:true})
+  }
+  remember(w,correct)
+  checkpoints.capture()
+  chime(correct&&s.combo%5===0?'reward':correct)
  }
  const fail=s.mode==='legend'&&s.miss>=3
- const title=correct?['Excellent!','Nicely done!','Great job!'][s.i%3]:skip?'Let’s review':'Almost there!'
+ const milestone=correct&&(s.combo===3||s.combo%5===0)
+ const title=milestone?s.combo+' in a row!':correct?['Excellent!','Nicely done!','Great job!'][s.i%3]:skip?'Let’s review':'Almost there!'
  const info=`<div class="feedback"><b>${icon(correct?'check':'x')} ${title}</b><div>${k==='speak'&&s.heard?'Heard “'+safe(s.heard)+'”':w.zh} · ${w.py} · ${w.en}</div>${link('Explain my answer','explain')}</div>`
  const foot=$('.answerBar')
  foot.classList.add(correct?'great':'wrong')
  foot.innerHTML=`<div role="status">${info}${button(fail?'See results':'Continue','next',correct?'green':'red')}</div>`
  $('.translation')?.remove()
  if(correct){
-  if(!draft)celebrate($('.feedback b'),9)
+  if(!draft)celebrate($('.feedback b'),milestone?20:6)
+  if(milestone)$('.lessonTop').classList.add('milestone')
   $('.phraseRow .mascot')?.classList.add('happy')
  }
  else {

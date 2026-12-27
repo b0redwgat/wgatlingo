@@ -1,7 +1,8 @@
 // Styles are private coaching preferences. They are never attached to a friend code.
 const collections=[
  ['Sea Captain','Snow Day'],['Teahouse','Trail Scout'],['Aviator','Racer'],['Hot Springs','Island Breeze'],
- ['Lantern Festival','Moonlight'],['Ski Day','Varsity'],['Cherry Blossom','Sea Princess'],['Moon Mage','Pirate']
+ ['Lantern Festival','Moonlight'],['Ski Day','Varsity'],['Cherry Blossom','Sea Princess'],['Moon Mage','Pirate'],
+ ...extendedRoster.map(row=>row.slice(2))
 ]
 function coachChoice(i){
  const style=state.coachStyles?.[i]
@@ -21,6 +22,7 @@ function coachCoat(i,n){
  return groveCoat(i,n)
 }
 function coachArt(i,n){
+ if(i>=8)return svg(ground+rosterArt(i,n),'-5 -4 210 210','mascot figure-'+i)
  return i<5?figure(i,{},n):guestCoach(i,n)
 }
 function styleControls(){
@@ -37,7 +39,7 @@ function selectCoachStyle(n){
  const titles=['Classic',...collections[i]]
  el('style-name').textContent=titles[n]
  modal.querySelectorAll('.coach-looks button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===n)))
- const pic=modal.querySelector('.wg-coach-choices input:checked+.avatar')
+ const pic=modal.querySelector('.wg-coach-choices input:checked+.avatar,.coach-summary .avatar')
  if(pic)pic.outerHTML=portrait(i,{},n)
  bounce(modal.querySelector('.coach-looks button[aria-pressed=true] .mascot'))
  if(!s)render()
@@ -52,11 +54,11 @@ function togifBadge(n){
   return p('M1 46Q3 -2 59 -2T119 46Q55 38 1 46',leather)+paired(ear)+
    rect(2,24,116,14,7,band)+paired(lens,66)+rect(59,26,14,9,4,trim)+propeller()
  }
- const dome='M-2 53Q-4 0 56 0Q116 0 120 45L120 59Q120 66 111 66V57Q111 46 98 46H32Q9 46 9 70V82Q9 92 -1 89Z'
+ const dome='M-1 50Q-1 1 59 1Q116 1 119 42V57Q119 62 113 62Q112 47 96 46H41Q15 46 15 69Q15 79 7 79T-1 71Z'
  return p(dome,'#ff5541')+trimmed(dome,p('M47 -2Q33 17 35 46H55Q51 19 64 -2Z','#fff8d9')+
   p('M71 -1Q62 12 62 45H68Q68 13 77 -1Z','#ffce29')+
   stroke('M4 47L-3 53M6 57L-2 63','#e03330',6))+
-  p('M13 52Q24 33 87 34Q119 35 122 43Q123 50 102 47Q51 42 13 52','#a91c3e')+
+  p('M12 55Q24 35 82 35Q113 35 119 42Q122 46 114 48Q64 40 12 55','#b3283c')+
   circle(8,64,12,'#173456')+circle(8,64,6,'#ffe071')
 }
 function togifCoat(n){
@@ -68,8 +70,10 @@ function togifCoat(n){
    stroke('M60 131Q96 145 140 127','#fa4d4c',15)
   return trimmed(torsoShapes[2],coat)+scarf
  }
- const suit=rect(38,110,112,80,0,'#24385d')+p('M50 138L150 117V145L50 164Z','#ef4145')+
-  stroke('M50 174L150 149',white,6)+g('translate(90 137) scale(.64)',bolt)
+ const suit=rect(38,110,122,80,0,'#ef4145')+p('M48 154Q100 173 151 154V192H48Z','#24385d')+
+  stroke('M52 153Q101 169 150 153','#fff6d2',5)+
+  stroke('M62 126Q100 150 135 126','#ae2937',8)+
+  circle(103,151,16,'#24385d')+g('translate(90 137) scale(.55)',bolt)
  return trimmed(torsoShapes[2],suit)
 }
 
@@ -86,11 +90,11 @@ function bayBadge(i,n){
   return cap+brim+crest
  }
  if(i===0&&n===2){
-  const band=stroke('M0 41C12 -11 108 -11 120 41','#703ab6',11)+
-   stroke('M0 37C12 -15 108 -15 120 37','#ae72ff',8)
-  const flake=stroke('M2 39V55M-5 43L9 51M-5 51L9 43',white,2.8)
-  const muff=rect(-14,27,30,42,14,'#8649da')+rect(-14,26,27,38,13,'#b884ff')+
-   rect(-10,30,23,32,11,'#cf9cff')+flake
+  const band=stroke('M6 45C14 -9 106 -9 114 45','#7c45cf',11)+
+   stroke('M6 41C14 -11 106 -11 114 41','#ad78f8',8)
+  const flake=stroke('M6 40V52M1 43L11 49M1 49L11 43',white,2.7)
+  const muff=g('rotate(12 7 47)',oval(8,47,13,18,'#804acc')+
+   oval(5,46,11.5,16,'#b07af9')+oval(5,44,10,12.5,'#ca98ff')+flake)
   return band+paired(muff)
  }
  if(i===1&&n===1){
@@ -125,13 +129,14 @@ function bayCoat(i,n){
   return collar+tie
  }
  if(i===0&&n===2){
-  const tail=g('translate(7 0) rotate(15 82 124)',rect(70,117,25,58,7,'#dd405b')+
-   rect(71,117,20,54,5,'#ff6871')+
-   rect(70,151,25,6,1,'#fff2c0')+rect(70,162,25,5,1,'#fff2c0')+
-   [72,81,90].map(x=>rect(x,171,5,9,2.5,'#e8475a')).join(''))
-  const scarf=stroke('M59 114Q92 134 132 110','#db3954',22)+
-   stroke('M59 110Q93 129 132 106','#ff6573',19)+
-   stroke('M57 107Q86 125 123 109','#ff9092',5)
+  const end='M88 121Q109 123 102 141Q94 159 72 166Q63 167 64 156Q65 151 74 145Q84 138 88 121Z'
+  const tail=p('M101 118Q119 134 110 154Q98 159 92 149Q99 137 88 121Z','#c73550')+
+   stroke('M68 160L64 164M75 162L71 167M82 159L79 165','#e54761',5)+
+   p(end,'#fc5869')+trimmed(end,stroke('M69 143Q77 154 90 155M76 136Q87 146 97 147','#ffefbf',5))
+  const scarf=p('M49 105Q93 103 135 98C153 111 134 132 101 134Q62 135 49 120Q43 114 49 105','#d73956')+
+   p('M48 105Q89 110 137 99Q146 110 132 118Q96 138 55 120Q44 115 48 105','#ff6c79')+
+   p('M113 108Q124 127 109 135Q95 141 87 124Z','#f14961')+
+   stroke('M100 124Q111 120 114 113','#ff7f86',7)
   return tail+scarf
  }
  if(i===1&&n===1){
@@ -264,10 +269,11 @@ function guestBadge(i,n){
  }
  if(i===7){
   if(n===1){
-   return p('M21 29Q31 5 57 -4Q74 -10 90 0L101 9Q105 14 98 13L83 10L97 29Z','#6f48c9')+
-    p('M26 18Q57 10 89 19L97 29L21 29Z','#462e92')+
-    p('M10 26Q58 14 110 26Q121 31 109 35Q60 28 11 35Q-1 32 10 26Z','#9860ec')+
-    p('M66 5A11 11 0 1 0 74 21A11 11 0 0 1 66 5','#ffdf58')
+   const crown=p('M11 29C20 9 46 -8 75 -8Q87 -8 103 4Q109 10 100 10L90 9Q103 17 109 30Z','#6746c7')
+   const band=p('M19 17Q58 8 98 16L108 27H12Z','#493396')
+   const brim=p('M8 25Q60 14 112 25C120 27 119 35 111 34Q60 28 9 34C1 35 0 27 8 25Z','#9862ee')
+   const moon=p('M64 2A11 11 0 1 0 71 20A12 12 0 0 1 64 2','#ffe46e')
+   return crown+band+brim+moon
   }
   const knot=p('M95 23Q100 3 115 6Q119 16 103 25Q120 24 120 37Q106 42 95 23','#f14f57')+circle(100,24,8,'#c43850')
   const skull=oval(60,15,10,8,'#fff8ec')+rect(55,18,10,8,2,'#fff8ec')+paired(circle(56,16,2.3,'#ca3a50'))
@@ -304,12 +310,54 @@ function guestStyle(i,n){
     stroke('M80 144Q100 155 120 144','#fff7e9',5)+circle(100,150,6,'#ffc640')
   }
  }else if(n===1){
-  outfit=paired(p('M42 119Q68 138 100 143Q93 154 58 157Q46 155 42 119Z','#8051d3'),100)+
-   circle(100,147,9,'#ffc53a')+circle(100,147,4.5,'#fff6b6')
+  const cape=p('M40 135Q99 166 160 135Q168 165 176 179Q139 181 100 157Q61 181 24 179Q32 165 40 135Z','#5837ad')
+  const collar=paired(p('M38 127Q62 145 100 151Q99 161 63 164Q48 165 38 127Z','#8c5de5'),100)
+  outfit=cape+collar+circle(100,155,9,'#ffc53a')+circle(100,155,4.5,'#fff6b6')
  }else{
   outfit=p('M34 134Q100 154 166 134L166 148Q100 166 34 148Z','#573c70')+
    rect(85,139,30,22,6,'#ffcd3b')+rect(91,144,18,12,2,'#573c70')+
    rect(99,148,12,4,2,'#ffcd3b')
  }
  return outfit+hat
+}
+
+function coachSummary(){
+ const i=state.coach,label=coaches[i]===coachName()?coachName():coachName()+' · '+coaches[i]
+ return '<div class="line wg-label"><span>Your coach</span>'+link('View all '+coaches.length,'coachGallery')+'</div>'+
+  btn(coachAvatar()+'<strong>'+safe(label)+'</strong>'+icon('arrow'),'coachGallery','coach-summary')+
+  '<section id="coach-style">'+styleControls()+'</section>'
+}
+function coachGallery(){
+ const i=state.coach
+ pop(`<div class="coach-gallery">
+  <h2>Choose your coach</h2>
+  <input id="coach-filter" class="wg-field" placeholder="Search by animal, name or style" aria-label="Search coaches" type="search" autocomplete="off">
+  <div class="coach-list wg-coach-choices" role="radiogroup" aria-label="All coaches">
+  ${coaches.map((name,j)=>`<label>
+   <input type="radio" name="wg-coach" aria-label="${safe(name)}" value="${j}" ${i===j?'checked':''}>
+   ${portrait(j,{},coachChoice(j))}<strong>${safe(name)}</strong>${icon('check','style-picked')}
+  </label>`).join('')}
+  <p id="coach-empty" hidden>No coaches found. Try another name.</p>
+  </div>
+  <section id="coach-style">${styleControls()}</section>
+  <div class="gallery-actions"><span id="coach-caption" role="status">${safe(coachName())}</span>${button('Done','close','green')}</div>
+ </div>`,true)
+ const list=$('.coach-list')
+ const rows=Array.from(list.querySelectorAll('label'))
+ el('coach-filter').oninput=e=>{
+  const value=fold(e.target.value)
+  rows.forEach((label,j)=>{label.hidden=!fold([coaches[j],coachNames[j],...collections[j]].join(' ')).includes(value)})
+  el('coach-empty').hidden=rows.some(label=>!label.hidden)
+  list.scrollTop=0
+ }
+ list.onchange=e=>{
+  if(!e.target.checked)return
+  state.coach=Number(e.target.value)
+  save()
+  el('coach-style').innerHTML=styleControls()
+  el('coach-caption').textContent=coachName()
+  bounce(e.target.nextElementSibling)
+  if(!s)render()
+ }
+ list.scrollTop=Math.max(0,rows[i].offsetTop-(list.clientHeight-rows[i].offsetHeight)/2)
 }

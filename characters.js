@@ -1,7 +1,8 @@
 // Coaches have their own selector and illustration. Only player portraits read the wardrobe.
 const buddies=['Seal','Red panda','Togif','Capybara','Dragon']
-const coaches=[...buddies,'Penguin','Axolotl','Ghost']
-const coachName=()=>['Bao','Maple','Togif','Bean','Jade','Pip','Mochi','Boo'][state.coach]||'Bao'
+const coaches=[...buddies,'Penguin','Axolotl','Ghost',...extendedRoster.map(row=>row[0])]
+const coachNames=['Bao','Maple','Togif','Bean','Jade','Pip','Mochi','Boo',...extendedRoster.map(row=>row[1])]
+const coachName=()=>coachNames[state.coach]||'Bao'
 const pen='#202333',snow='#fffcf2'
 const draw=(d,fill,w,line)=>line?`<path d="${d}" fill="${fill}" stroke="${line}" stroke-width="${w}" stroke-linejoin="round"/>`:p(d,fill)
 const oval=(x,y,rx,ry,fill,border='none',width=2.6)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${border}" stroke-width="${width}"/>`
@@ -78,7 +79,9 @@ const scope=(name,html)=>`<g class="${name}">${html}</g>`
 // Keep expressions anchored to the eyes, even inside a tilted head.
 function reaction(i){
  const [x,y,ink]=[[33,49,sealInk],[33,58,'#4d2936'],[47,69,'#142937'],[27,52,'#684539'],[35,54,'#123b4c'],[38,60,'#193451'],[37,59,'#542742'],[39,50,'#50388f']][i]
- const center=i===2?70:60
+ return eyeReactions(x,y,ink,i===2?70:60)
+}
+function eyeReactions(x,y,ink,center){
  const arc=(d,w)=>paired(g('translate('+x+' '+y+')',stroke(d,ink,w)),center)
  return scope('joyEyes',arc('M-8 3Q0 -11 8 3',5.5))+scope('softEyes',arc('M-7 3Q0 6 7 0',4.5))
 }
@@ -155,8 +158,8 @@ function bodyArt(i,f){
  const shade=p('M25 169Q111 192 178 158L181 199H18Z','#143d5e18')
  return p(d,bodyInk[i])+trimmed(d,bib+garment(i,f.outfit||0)+shade)
 }
-function playerLimbs(i,style){
- const tee=sleeveColor(style)
+function playerLimbs(i,style,special){
+ const tee=i===2&&special?(special===1?'#a45836':'#ef4145'):sleeveColor(style)
  if(i===0)return wavePaw(p('M62 130Q36 125 25 104C18 89 4 90 4 106Q6 140 48 151C66 155 72 135 62 130Z','#bfdeef')+p('M59 131Q33 121 24 102C17 90 4 92 5 105Q10 132 48 145Q73 151 59 131Z','#fbfdff'))+
  scope('rest-fin',p('M135 122C158 133 151 161 122 174Q109 178 114 161Q122 143 121 136Q121 119 135 122Z','#b4d7ea')+p('M135 122C150 130 144 155 120 168Q111 172 114 161Q123 143 121 136Q121 119 135 122Z','#d8eefb'))
  if(i===2){
@@ -177,7 +180,7 @@ function figure(i,fit={},style=0){
  const head=g(cranial[i],scope('headMotion',characterFace(i,fit,style)))
  const inset=fit.look===3?22:fit.look===4||fit.look===2||fit.look===9||fit.look===1?12:0
  const tail=scope('tailMotion',playerTail(i))
- const body=bodyArt(i,fit)+playerLimbs(i,fit.outfit)+coachCoat(i,style)+head
+ const body=bodyArt(i,fit)+playerLimbs(i,fit.outfit,style)+coachCoat(i,style)+head
  return svg(ground+tail+feet+scope('breathing',body),`-5 ${-4-inset} 210 ${210+inset}`,'mascot figure-'+i)
 }
 

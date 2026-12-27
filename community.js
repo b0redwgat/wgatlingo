@@ -124,8 +124,11 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       pop('<h2>Invalid score link</h2><p>Ask your friend to send you a fresh link.</p>'+button('Got it','close','blue full'))
       return
     }
-    const f=incoming
-    if(f.id===state.id){navigate('Friends');toast('This is your own code. Send it to a friend.');return}
+    previewScore(incoming)
+  }
+  function previewScore(f){
+    incoming=f
+    if(f.id===state.id){incoming=null;el('wg-status')?el('wg-status').textContent='That’s your own profile.':toast('That’s your own profile.');return}
     const old=state.friends.find(x=>x.id===f.id)
     if(old && (old.date>f.date || old.total>f.total)){
       pop('<h2>Already up to date</h2><p>You have a newer score for this friend.</p>'+button('View leaderboard','nav:Leaderboards','blue full'))
@@ -162,7 +165,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
           <span class="wg-text"><strong>${safe(f.name)}</strong><small>${self?'You':dateLabel(f.date)+' update'}</small></span>
           <b>${fmt(weekly(f))} XP</b>`,self?'nav:Profile':'wgFriend:'+state.friends.indexOf(f),'wg-row wg-player '+(self?'wg-self':''))
       }).join('')}</div>
-      <small class="wg-note">Your XP updates here as you learn. Exchange new links with friends to refresh each other’s scores. Weeks start on Monday.</small></section>`+challenge()
+      <small class="wg-note">Your XP updates here as you learn. Refresh a score in Friends or exchange a new invite link. Weeks start on Monday.</small></section>`+challenge()
   }
   function questPage(){
     return hero('quests',svg(chest()),'Quests',day().claims.length+' of 3 daily rewards collected')+
@@ -201,26 +204,27 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       <span>${icon('bolt')} ${fmt(f.total)} XP</span>
       ${dressed(f.buddy??0,fit)}
       <span>${icon('flame')} ${f.streak}</span>
-    </div><div class="wg-center wg-id"><h2>${safe(f.name)}</h2><small>${safe(buddies[f.buddy??0])} · ${safe(fitTitle(fit))}</small></div>`
+    </div><div class="wg-center wg-id"><h2>${safe(f.name)}</h2>${f.handle?'<strong class="public-tag">@'+safe(f.handle)+'</strong>':''}<small>${safe(buddies[f.buddy??0])} · ${safe(fitTitle(fit))}</small></div>`
   }
   function friendsPage(){
     return `<div class="wg-social">
       <div class="line"><h1>Friends</h1>${link('Live sync','syncRoom')}</div>
+      <div class="name-link">${directory.action()}</div>
       <div class="wg-pair">${button(icon('plus')+' Add friend','wgAdd','blue full')}${button('My code','invite','outline full')}</div>
       <section class="card wg-block">
        <div class="line"><h2>Your friends · ${state.friends.length}</h2>${link('Leaderboard','nav:Leaderboards')}</div>
        ${state.friends.length?state.friends.map((f,i)=>btn(`${avatarFor(f.buddy??0,cleanFit(f.fit||{}))}
-         <span class="wg-text"><strong>${safe(f.name)}</strong><small>${fmt(f.total)} XP · ${f.streak||0} day streak</small></span>
+         <span class="wg-text"><strong>${safe(f.name)}</strong><small>${f.handle?'@'+safe(f.handle)+' · ':''}${fmt(f.total)} XP · ${f.streak||0} day streak</small></span>
          <span class="wg-arrow">${icon('arrow')}</span>`,'wgFriend:'+i,'wg-row wg-player')).join(''):
-         `<div class="wg-center wg-empty">${pals()}<h3>Practice with a friend</h3><p>Exchange codes to see each other’s outfits, achievements and weekly XP.</p>${link('Invite a friend','invite')}</div>`}
+         `<div class="wg-center wg-empty">${pals()}<h3>Practice with a friend</h3><p>Find a friend by @username or exchange invite codes to compare your week.</p>${link('Invite a friend','invite')}</div>`}
       </section>
-      ${state.friends.length?`<small class="wg-note">To refresh a profile, add your friend’s latest code or use Live sync together.</small>`:''}
+      ${state.friends.length?`<small class="wg-note">Open a profile to refresh it by username or exchange a new friend code.</small>`:''}
       ${challenge()}</div>`
   }
   function addFriend(){
-    pop(`<h2>Add a friend</h2><p>Paste a friend code or invite link to add someone or refresh their profile.</p>
-      <label class="wg-label" for="wg-incoming">Friend code or link</label>
-      <input id="wg-incoming" class="wg-field" maxlength="1800" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="WG1-…">
+    pop(`<h2>Add a friend</h2><p>Search for their unique @username or paste their friend code or invite link.</p>
+      <label class="wg-label" for="wg-incoming">Username, code or link</label>
+      <input id="wg-incoming" class="wg-field" maxlength="1800" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username">
       <small id="wg-status" class="wg-note" role="alert"></small>
       ${button('Preview profile','wgPreview','blue full')}
       ${button('Get my code','invite','outline full')}`)
@@ -232,14 +236,15 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     const item=state.friends[i]
     if(!item)return
     const f=readScore(item)
+    if(directory.valid(item.handle))f.handle=item.handle
     const earned=achievements(f).filter(([, , ,n,m])=>n>=m)
     pop(`${showcase(f)}<div class="wg-grid">
       ${stat('bolt',weekly(f),'Weekly XP')+stat('medal',f.lessons,'Lessons')+stat('league',f.legendary,'Legendary')+stat('hanzi',f.written,'Written')}</div>
       <h3>Achievements · ${earned.length}</h3>
       <div class="wg-badges">${earned.map(([ic,title,goal])=>`<span title="${goal}">${icon(ic)}${title}</span>`).join('')||'<small class="muted">No badges yet</small>'}</div>
-      <small class="wg-note">Updated ${dateLabel(f.date)}. Add a new code to refresh.</small>
+      <small class="wg-note" id="friend-update" role="status">Updated ${dateLabel(f.date)}. ${f.handle?'Refresh to check their latest score.':'Add a new code to refresh.'}</small>
       ${button('Share my profile','invite','blue full')}
-      <div class="line wg-foot">${link('Refresh','wgAdd')+link('Remove friend','wgConfirm:'+i)}</div>`,true)
+      <div class="line wg-foot">${link('Refresh',f.handle?'nameRefresh:'+i:'wgAdd')+link('Remove friend','wgConfirm:'+i)}</div>`,true)
   }
   function achievements(f){
     return [
@@ -256,7 +261,8 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     const mine=score(),badges=achievements(mine)
     return `<div class="line wg-profile-head"><h1>Profile</h1>${link('Settings','settings')}</div>
       ${showcase(mine)}
-      <div class="wg-center">${link('Edit profile','wgEdit:0')}</div>
+      <div class="name-link">${directory.action()}${link('Edit profile','wgEdit:0')}</div>
+      ${directory.active()?'<small id="directory-status" class="wg-note wg-center" role="status">Public profile · Updates automatically</small>':''}
       ${button('Customize outfit','wardrobe','purple full')}
       <div class="wg-pair">${button('Share profile','invite','outline full')+button('Friends','nav:Friends','outline full')}</div>
       <div class="wg-grid">${stat('bolt',xp(),'Total XP')+stat('medal',counts('done'),'Lessons')+stat('practice',Object.keys(state.known).length,'Words practiced')+stat('hanzi',state.written.length,'Characters written')}</div>
@@ -290,7 +296,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
   function edit(fromInvite){
     pop(`<h2>Edit profile</h2>${buddyPicker()}<label class="wg-label" for="wg-name">Display name</label>
       <input class="wg-field" id="wg-name" maxlength="24" value="${safe(state.name)}" autocomplete="nickname">
-      <small class="wg-note" id="wg-status" role="status">Friends see this name when you share a score link.</small>
+      <small class="wg-note" id="wg-status" role="status">This name can repeat. Friends find you by your unique @username.</small>
       ${button('Save changes','wgSave:'+fromInvite,'green full')}`)
     bindBuddyPicker()
     el('wg-name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();routes.act('wgSave',String(fromInvite))}}
@@ -298,14 +304,13 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
   function settings(){
     const toggles=[['theme','Dark mode'],['py','Pinyin hints'],['mic','Speaking in lessons'],['slow','Slow audio playback'],['localVoice','On-device recognition']]
     pop(`<h2>Settings & progress</h2>${soundPanel()}${buddyPicker()}${button("Customize outfit","wardrobe","outline full")}
-      ${buddyPicker('coach')}
-      <section id="coach-style">${styleControls()}</section>
+      ${coachSummary()}
       <label class="line wg-label" for="wg-goal">Daily goal
       <select id="wg-goal" class="wg-field">${goals.map(n=>`<option value="${n}" ${state.goal===n?'selected':''}>${n} XP</option>`).join('')}</select></label>
       ${toggles.map(([k,text])=>`<label class="line wg-setting">${text}<input type="checkbox" role="switch" data-wg="${k}" ${(k==='theme'?state.theme==='dark':state[k])?'checked':''}></label>`).join('')}
       <small class="wg-note">On-device recognition downloads about 75 MB on first use and processes speech locally. Otherwise, your browser may send audio to its speech service.</small>
       <h3>Back up your progress</h3>
-      <small class="wg-note">Your profile and progress stay in this browser. Save a backup before changing devices or clearing browser data.</small>
+      <small class="wg-note">Your profile and progress stay in this browser. Keep your backup private. It includes the key to your username. Restore it on a new device before clearing browser data.</small>
       ${button('Download backup','wgExport','blue full')}
       ${button('Restore backup','wgImport','outline full')}
       <input hidden type="file" accept=".json,application/json" id="wg-file">
@@ -360,7 +365,8 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     require(Array.isArray(src.written) && src.written.every(c=>typeof c==='string' && Object.hasOwn(strokes,c)))
     dest.errors=[...new Set(src.errors)];dest.written=[...new Set(src.written)]
     require(Array.isArray(src.friends))
-    dest.friends=src.friends.map(readScore).filter(f=>f.id!==dest.id)
+    dest.friends=src.friends.map(f=>({...readScore(f),...(directory.valid(f.handle)?{handle:f.handle}:{})})).filter(f=>f.id!==dest.id)
+    dest.identity=directory.backup(src.identity)
     if(src.repair && nat(src.repair.date,today()+2) && nat(src.repair.count,100000)){
       dest.repair={date:src.repair.date,count:src.repair.count}
     }
@@ -388,7 +394,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       if(!modal.open || !status.isConnected)return
       backup=restored
       pop(`<h2>Restore this backup?</h2>${row(avatarFor(restored.buddy,restored.fit),safe(restored.name),fmt(sum(Object.values(restored.days).map(d=>d.xp)))+' XP')}
-        <p>This replaces your current progress, friends and settings in this browser.</p>
+        <p>This replaces your current progress, friends and settings in this browser.${restored.identity?.handle?' The restored profile will update its public stats and outfit.':''}</p>
         ${button('Restore backup','wgRestore','blue full')+button('Cancel','settings','outline full')}`)
     }catch{status.textContent='This file isn’t a valid wgatlingo backup. Try another JSON file.'}
   }
@@ -402,17 +408,31 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     const i=Number(v)
     switch(a){
       case 'wgAdd':addFriend();break
-      case 'wgPreview':preview(el('wg-incoming').value);break
+      case 'username':directory.open();break
+      case 'nameClaim':directory.change(false);break
+      case 'nameRemove':directory.change(true);break
+      case 'nameRefresh':directory.refresh(i);break
+      case 'wgPreview':{
+        const input=el('wg-incoming'),text=input.value.trim()
+        if(text.startsWith('WG1-')||text.includes('#friend=')||text.length>32){preview(text);break}
+        const note=el('wg-status')
+        note.textContent='Finding player…'
+        directory.lookup(text).then(result=>{
+          if(input.isConnected&&modal.open&&text===input.value.trim())previewScore(result)
+        }).catch(e=>{note.textContent=e.message})
+        break
+      }
       case 'wgCode':share(false,element,true);break
       case 'invite':invite();break
       case 'wgCopy':case 'wgShare':share(a==='wgShare',element);break
       case 'wgAccept':{
         if(!incoming)break
         const existing=state.friends.findIndex(f=>f.id===incoming.id)
+        if(existing>=0&&!incoming.handle&&state.friends[existing].handle)incoming.handle=state.friends[existing].handle
         if(existing<0)state.friends.push(incoming)
         else state.friends[existing]=incoming
         incoming=null;save();navigate('Friends')
-        pop(`<h2>Profile saved!</h2><p>Send your friend a score link so they can see you on their leaderboard too.</p>${button('Share my score','invite','blue full')}`)
+        pop(`<h2>Profile saved!</h2><p>Share your username or score link so your friend can add you too.</p>${button('Share my score','invite','blue full')}`)
         break
       }
       case 'wgFriend':friendProfile(i);break

@@ -13,9 +13,35 @@ function shuffle(a){
 const key='wgatlingo-v1'
 const fresh=()=>({id:crypto.getRandomValues(new Uint32Array(3)).join('-'),name:'Learner',dark:false,buddy:0,coach:0,coachStyles:[],fit:{},theme:'dark',localVoice:false,unit:0,lessons:{},legend:{},chests:{},days:{},streak:0,last:0,freezes:3,gems:0,errors:[],known:{},written:[],boost:0,goal:20,friends:[],py:true,mic:true,sound:true,slow:false})
 let state=fresh(),storageOK=true
-try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{storageOK=false}
+// Compare the exact last save, including imported profiles. An old tab must
+// never overwrite a newer lesson, even during a delayed pagehide checkpoint.
+let wgSnapshot=null,wgReloading=false,wgLeaving=false
+try{
+ wgSnapshot=localStorage.getItem(key)
+ Object.assign(state,JSON.parse(wgSnapshot))
+}catch{storageOK=false}
+function wgStale(){
+ if(wgReloading)return true
+ try{if(localStorage.getItem(key)===wgSnapshot)return false}catch{return false}
+ // Reload also clears suspended lessons in this tab's Back/Forward history.
+ if(!document.hidden&&!wgLeaving){wgReloading=true;location.reload()}
+ return true
+}
+window.addEventListener('pagehide',()=>{wgLeaving=true})
+window.addEventListener('pageshow',()=>{wgLeaving=false;wgStale()})
+window.addEventListener('focus',wgStale)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wgStale()})
+// Two windows can stay visible at once. Check before accepting an action,
+// including a backup export or a keyboard shortcut, in the older one.
+for(const type of ['click','keydown','beforeinput'])window.addEventListener(type,e=>{
+ if(wgStale()){e.preventDefault();e.stopImmediatePropagation()}
+},true)
 function save(){
- try{localStorage.setItem(key,JSON.stringify(state))}catch{storageOK=false;toast('Browser storage is full or disabled. Export your progress in Settings.')}
+ if(wgStale())return
+ try{
+  const next=JSON.stringify(state)
+  if(next!==wgSnapshot){localStorage.setItem(key,next);wgSnapshot=next;directory.schedule()}
+ }catch{storageOK=false;toast('Browser storage is full or disabled. Export your progress in Settings.')}
 }
 function day(){return state.days[today()]??={xp:0,done:0,perfect:0,listen:0,speak:0,claims:[]}}
 const xp=(from=0)=>sum(Object.entries(state.days).filter(([d])=>+d>=from).map(([,v])=>v.xp))

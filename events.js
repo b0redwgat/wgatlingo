@@ -1,6 +1,10 @@
 const preferStill=window.matchMedia('(prefers-reduced-motion: reduce)')
+const tapMotion=new WeakMap()
 function bounce(element){
- if(!preferStill.matches)element?.animate([{transform:'scale(.96)'},{transform:'scale(1.025)',offset:.64},{transform:'scale(1)'}],{duration:215,easing:'ease-out'})
+ if(preferStill.matches||!element)return
+ tapMotion.get(element)?.cancel()
+ const motion=element.animate([{scale:'.965'},{scale:'1.018',offset:.6},{scale:'1'}],{duration:230,easing:'cubic-bezier(.25,.8,.35,1)'})
+ tapMotion.set(element,motion)
 }
 function celebrate(elm,count=30){
  if(preferStill.matches||!elm)return
@@ -29,11 +33,17 @@ function dispatch(a,v,b){
   case 'preview':previewAudio(v,b);break
   case 'volume':
    if(s?.mode==='match')s.pausedAt=Date.now()
+   if(rec&&el('record')){
+    el('record').classList.remove('listeningNow')
+    el('record').innerHTML=icon('mic')+' Tap to speak'
+    el('heard').textContent='Tap to try again.'
+   }
    stopAudio();stopMic()
    pop('<h2>Volume</h2>'+soundPanel()+button('Done','close','green full'))
    break
   case 'resume':checkpoints.resume(v);break
   case 'discard':checkpoints.forget();s.ended=true;save();endSession();break
+  case 'coachGallery':coachGallery();break
   case 'coachStyle':selectCoachStyle(n);break
   case 'close':closePop();stopAudio();stopMic();break
   case 'play':case 'slow':play(n,a==='slow'||state.slow,b);bounce(b);break

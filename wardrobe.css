@@ -105,3 +105,38 @@ dialog:has(.closet){width:min(93vw,810px);padding:24px 28px 20px;max-height:94dv
  .wearGrid:not(.suit-grid){grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:370px),(max-height:490px){.wearTabs button{font-size:11px}.suit-grid button{font-size:12px}}
+
+.coach-summary{display:flex;align-items:center;padding:9px 12px;border-radius:15px;border:2px solid var(--line);gap:12px;width:100%;text-align:left}
+.coach-summary:hover{background:var(--soft)}
+.coach-summary .avatar{width:54px;height:54px}
+.coach-summary .ico{width:19px;margin-left:auto;color:var(--muted);rotate:180deg}
+dialog:has(.coach-gallery){max-height:94dvh;padding:22px 24px;width:min(565px,96vw)}
+.coach-gallery{display:flex;flex-direction:column;max-height:calc(94dvh - 44px)}
+.coach-gallery h2{margin:0 0 13px}
+.coach-gallery .wg-field{flex-shrink:0}
+.coach-gallery .coach-list{height:430px;align-content:start;grid-auto-rows:max-content}
+.coach-list{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:7px 5px 10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;max-height:430px;min-height:104px;margin:10px -4px 0}
+.coach-list label{position:relative;border:2px solid var(--line);box-shadow:0 2px var(--line);border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;font-size:13px;font-weight:800;padding:6px 2px;gap:4px;line-height:1.15;cursor:pointer;transition:scale .15s,background-color .18s,border-color .18s}
+.coach-list label[hidden]{display:none}
+.coach-list label:hover{background:var(--soft)}
+.coach-list label:active{scale:.95}
+.coach-list input{position:absolute;inset:0;margin:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.coach-list label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.coach-list label:has(:checked){background:var(--selected);border-color:var(--blue);box-shadow:0 2px #1282bb;color:var(--blue)}
+.coach-list input:checked~.style-picked{display:block;pointer-events:none;animation:pop .25s ease-out}
+.coach-list .avatar{width:min(100%,62px);height:auto;aspect-ratio:1;pointer-events:none}
+.coach-list .avatar *{animation:none!important}
+.coach-gallery #coach-style{border-top:2px solid var(--line);flex-shrink:0}
+.coach-gallery .style-caption{margin-top:9px}
+#coach-empty{grid-column:1/-1;text-align:center}
+.gallery-actions{display:flex;justify-content:space-between;align-items:center;padding-top:15px;font-weight:900;color:var(--blue)}
+.gallery-actions button{min-width:135px}
+@media(max-width:510px){
+ dialog:has(.coach-gallery){padding:21px 16px 15px}
+ .coach-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+ .coach-list label{font-size:12px}
+ .coach-list .avatar{width:min(100%,53px)}
+ .gallery-actions button{min-height:40px}
+}
+@media(max-height:540px){.coach-gallery{max-height:none}.coach-list{max-height:205px}}
+@media(max-width:360px){.coach-list{grid-template-columns:repeat(3,minmax(0,1fr))}}

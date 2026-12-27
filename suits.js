@@ -2,11 +2,14 @@
 function windowFace(i,specs){
  const id='window'+(++clipCount)
  const mask=rect(45,65,110,88,40,white)
- const frames=['translate(40 56)','translate(40 50)','translate(32 38) scale(.97 1)','translate(37 45) scale(1.05 1.12)','translate(40 50)']
+ const frames=['translate(40 56)','translate(40 52)','translate(32.1 38) scale(.97 1)','translate(37 46) scale(1.05 1.09)','translate(40 48) scale(1 .98)']
  const color=['#e1f2ff','#fa8545','#61c7ff','#d99b63','#2ed7b0'][i]
- const head=[()=>face(),()=>pandaFace(7),()=>togifHead(7),()=>capyFace(true),()=>dragonFace(7)][i]()
+ // A close-up of Togif shows the front screen only. Hide the bevel of the outer casing.
+ const head=[()=>face(),()=>pandaFace(7),()=>trimmed('M25 50H115V110H25Z',togifHead(7)),
+  ()=>trimmed('M12 43H108V77H87V91H33V77H12Z',capyFace(true)),()=>dragonFace(7)][i]()
  const details=specs&&![2,4].includes(specs)?scope('covered',head):head
- const front=details+(specs?glassesArt(specs,i):'')
+ const chin=i===1?p('M0 61Q4 84 60 90Q116 84 120 61V110H0Z','#fff2d9'):''
+ const front=details+chin+(specs?glassesArt(specs,i):'')
  return `<defs><clipPath id="${id}">${mask}</clipPath></defs><g clip-path="url(#${id})">${rect(44,64,112,90,0,color)+g(frames[i],front)}</g>`
 }
 function suitArt(i,f){
@@ -19,22 +22,27 @@ function costumed(i,f){
 }
 function suitedPortrait(i,f){
  const id='suited'+(++clipCount)
- const head=g('translate(-6 -2) scale(.66)',suitArt(i,f))
+ const ears=f.suit===4||f.suit===6
+ const head=g(ears?'translate(3 9) scale(.57)':'translate(-6 -2) scale(.66)',suitArt(i,f))
  return svg(`<defs><clipPath id="${id}">${circle(60,60,60,white)}</clipPath></defs><g clip-path="url(#${id})">${circle(60,60,60,backdrops[f.bg])+head}</g>`,'0 0 120 120','avatar')
 }
 
 // Tea and a dumpling from the Mandarin food unit.
 function bubbleTea(face){
- const tea='#96dcb1',milky='#d8facc',pearl='#54323d'
- const body='M27 55Q27 46 40 46H160Q173 46 173 55L156 200Q154 218 139 218H61Q46 218 44 200Z'
- const straw=g('rotate(15 128 31)',rect(117,1,21,66,5,'#ff607c')+rect(130,3,6,48,3,'#f14265'))
- const lid=p('M24 46Q29 16 94 16Q165 16 176 46Z','#fff7e0')+
-  rect(16,39,168,19,9.5,'#fff7e0')+rect(22,53,156,7,3.5,'#f5ddb8')
- const pearls=[[54,196,11],[75,203,11],[92,186,10],[107,204,12],[126,190,9],[147,202,13],[71,177,8],[148,170,7],[43,164,7]].map(([x,y,r])=>circle(x,y,r,pearl)+circle(x-3,y-3,2.6,'#97616a')).join('')
- const feet=paired(rect(63,198,29,29,14,pearl),100)
- const arms=paired(stroke('M36 149Q17 161 17 182','#76c798',24),100)
- return feet+arms+p(body,tea)+trimmed(body,p('M27 71Q73 92 143 76T180 156Q129 154 32 175Z',milky)+pearls+stroke('M34 68L43 139','#ffffff75',6))+
-  straw+lid+rect(39,59,122,100,46,'#54b989')+face
+ const tea='#96dfbc',milky='#ccf7d9',pearl='#533548'
+ const body='M24 47H176L160 196Q158 212 141 212H59Q42 212 40 196Z'
+ const straw=g('rotate(19 135 30)',rect(123,0,24,52,5,'#ff6380')+
+  p('M123 5L147 13V22L123 14Z','#ffc3c5')+rect(141,2,6,43,3,'#de32572e'))
+ const lid=p('M28 41Q35 23 100 23T172 41Z','#ffeecd')+
+  rect(18,40,164,14,7,'#efcb98')+rect(14,35,172,15,7.5,'#fff6df')
+ const pearls=[[55,181,9],[75,175,10],[98,178,10],[121,175,10],[144,181,9],
+  [65,198,10],[88,199,10],[112,199,10],[135,198,10]]
+  .map(([x,y,r])=>circle(x,y,r,pearl)+circle(x-3,y-3,2.3,'#aa7181')).join('')
+ const feet=paired(rect(57,197,34,28,13,pearl),100)
+ const arms=paired(p('M44 134C28 134 11 148 9 165Q8 183 25 173L45 156Z','#51ba96'),100)
+ const glass=trimmed(body,p('M24 47H176V153Q150 165 103 158Q64 152 24 162Z',milky)+
+  pearls+stroke('M33 66L41 139','#ffffffa0',6))
+ return feet+arms+p(body,tea)+glass+straw+lid+rect(39,59,122,100,46,'#51ba96')+face
 }
 function baoBasket(face){
  const dough='#ffedce',deep='#edbd88',steam='#fffcf0'
@@ -44,10 +52,10 @@ function baoBasket(face){
   stroke('M31 185H169','#e0943a',5)+paired(stroke('M58 167V207','#ffe098',9),100)+
   rect(20,149,160,20,10,'#f8c763')+rect(33,152,50,5,3,'#ffe297')
  const hands=paired(g('rotate(20 36 159)',rect(18,142,36,32,16,dough)),100)
- const sticks=stroke('M152 159L189 60M146 158L189 92','#da514d',7)
- const feet=paired(rect(59,202,30,25,13,'#e67847'),100)
+ const sticks=stroke('M161 158L186 68M154 158L196 88','#da514d',6)
+ const feet=paired(rect(59,202,30,25,13,'#d56339'),100)
  const whiffs=scope('steam',paired(stroke('M43 37C51 25 31 20 41 9',steam,6),100))
- return feet+whiffs+sticks+bun+rect(39,59,122,100,46,deep)+face+basket+hands
+ return feet+whiffs+bun+rect(39,59,122,100,46,deep)+face+g('translate(0 9) scale(1 .97)',basket)+sticks+hands
 }
 
 function duckFloat(face){
@@ -107,10 +115,13 @@ function lunarBot(face){
   circle(100,10,10,'#34c98b')+scope('suitLight',circle(100,8,8,mint))+circle(97,6,2.6,'#eaffd3')
  const boots=both(rect(61,192,32,26,8,navy)+rect(52,205,42,19,7,steel)+
   rect(52,202,42,16,7,alloy)+rect(57,205,18,5,2.5,shell))
- const arms=both(g('rotate(29 49 166)',
-  rect(35,149,29,39,11,steel)+rect(33,152,33,25,10,alloy)+
-  rect(32,179,35,11,5,navy)+scope('suitLight',rect(36,182,26,4,2,mint))+
-  p('M39 190H60Q68 198 60 207Q56 210 54 204V199H45V204Q44 210 39 207Q31 199 39 190Z',alloy)))
+ const arms=both(
+  stroke('M53 154L32 171L29 189',navy,23)+
+  g('rotate(14 31 179)',
+   rect(16,156,32,36,10,steel)+rect(13,157,36,25,9,alloy)+
+   rect(18,161,26,7,3.5,shell)+
+   rect(14,178,34,13,5,navy)+scope('suitLight',rect(19,182,24,5,2.5,mint))+
+   p('M22 191H40Q48 194 48 204Q48 214 41 214Q37 214 37 209V202H25V209Q25 214 21 214Q14 214 14 204Q14 194 22 191Z',alloy)))
  const chest=rect(49,143,102,64,20,steel)+rect(49,144,102,57,18,shell)+
   rect(68,169,64,26,9,alloy)+rect(71,169,58,23,8,navy)+
   scope('suitLight',[77,93,109].map(x=>rect(x,174,13,13,3,mint)).join(''))
@@ -167,23 +178,23 @@ function boxKitten(face){
 }
 
 function pandaCub(face){
- const fur='#fcfcf7',shadow='#dbe7f1',charcoal='#353747',deep='#262837'
- const ears=paired(circle(43,27,23,charcoal)+circle(43,27,13,'#56596f'),100)
+ const fur='#fffef9',shadow='#dae5f0',charcoal='#3d4058',deep='#34374b'
+ const ears=paired(circle(43,27,24,charcoal)+circle(43,27,13,'#636780'),100)
  const hood=rect(27,12,146,158,62,shadow)+rect(27,10,146,154,62,fur)
- const eyes=paired(g('rotate(29 72 42)',oval(72,42,11,14,charcoal))+
-  circle(74,41,4.5,white)+circle(75,42,2.8,deep)+oval(53,53,6,3,'#ffa5ac'),100)
- const nose=p('M93 44Q92 40 100 40T107 44Q100 54 93 44',charcoal)+
-  stroke('M100 47V49Q100 55 93 51M100 49Q100 55 107 51',charcoal,2.5)
- const rim=rect(39,59,122,100,46,'#96acbf')
- const feet=paired(rect(53,195,40,29,14,deep),100)
- const body=rect(48,133,104,78,33,charcoal)+
+ const eyes=paired(g('rotate(29 72 40)',oval(72,40,12,15,charcoal))+
+  circle(74,40,5.5,white)+circle(75,41,3.5,deep)+oval(51,54,7,3.5,'#ffa5ac'),100)
+ const nose=p('M93 42Q92 38 100 38T107 42Q100 52 93 42',charcoal)+
+  stroke('M100 46V49Q100 54 93 51M100 49Q100 54 107 51',charcoal,2.5)
+ const rim=rect(39,59,122,100,46,'#94a9c3')
+ const feet=paired(rect(52,194,41,30,14,deep)+rect(59,211,23,8,4,'#505570'),100)
+ const body=rect(48,133,104,78,33,deep)+
   rect(61,151,78,62,29,shadow)+rect(61,149,78,58,27,fur)
- const arm=g('rotate(23 54 166)',rect(39,142,30,52,15,charcoal))
+ const arm=p('M39 147Q16 160 32 188C42 201 57 195 62 181L69 158Z',charcoal)
  const bamboo=stroke('M109 206L177 134','#69b62a',9)+
   stroke('M118 196L121 193M151 161L154 158','#aaeb54',8)+
   p('M168 145Q169 119 195 107Q193 132 168 145','#6ac036')+
   p('M166 145Q180 127 198 142Q183 155 166 145','#92db3b')+
   p('M163 150Q169 129 158 123Q150 136 163 150','#4ea929')
- const paw=p('M155 150Q177 164 154 185Q127 205 121 186Q116 175 132 169L148 163Z',charcoal)
+ const paw=p('M157 151C179 166 157 192 139 194C119 197 114 175 131 168Q149 165 157 151Z',charcoal)
  return feet+body+arm+ears+hood+eyes+nose+rim+face+bamboo+paw
 }
