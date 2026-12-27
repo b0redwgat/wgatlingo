@@ -117,13 +117,13 @@ const talkAction = (() => {
  function hub(mode=0){
   clear()
   const tabs=['Call','Roleplay','Stories','AI chat']
-  const intro=['Practice a guided voice call with Bao. Speak, type, or choose a reply.','Play a part in a short scene. Your choices change what happens next.','Listen to short conversations and answer three questions in each story.']
+  const intro=['Practice a guided voice call with '+coachName()+'. Speak, type, or choose a reply.','Play a part in a short scene. Your choices change what happens next.','Listen to short conversations and answer three questions in each story.']
   const list=mode===2?stories:scenes
   show(`<h2>Conversations</h2>
    <div class="tk-tabs">${tabs.map((name,i)=>btn(name,'talkMode:'+i,'','aria-pressed="'+(mode===i)+'"')).join('')}</div>`+
    (mode===3?aiInfo():`<p>${intro[mode]}</p><div class="tk-list">${list.map((item,i)=>{
      if(mode===0&&i>2||mode===1&&i<3)return ''
-     return btn(`${mode===0?avatar():icon(['book','target','chat','shop','gems','quests','flag'][i])}<span><b>${item.title}</b><small>${item.tag}</small></span>${icon('arrow')}`,(mode===2?'talkStory:':'talkStart:')+i)
+     return btn(`${mode===0?coachAvatar():icon(['book','target','chat','shop','gems','quests','flag'][i])}<span><b>${item.title}</b><small>${item.tag}</small></span>${icon('arrow')}`,(mode===2?'talkStory:':'talkStart:')+i)
     }).join('')}</div>`))
  }
  const asList=id=>Array.isArray(id)?id:[id]
@@ -151,9 +151,9 @@ const talkAction = (() => {
   next(0)
  }
  const listenButton=(id,action='talkHear:'+id)=>btn(icon('speaker'),action,'tk-listen','aria-label="Play Mandarin"')
- const stage=()=>`<div class="tk-stage"><span>${session.mode===3?'AI • Bao':'Bao'}</span>${mascot()}<i></i><i></i><i></i><i></i><i></i></div>`
+ const stage=()=>`<div class="tk-stage"><span>${session.mode===3?'AI • '+coachName():coachName()}</span>${mascot()}<i></i><i></i><i></i><i></i><i></i></div>`
  const transcript=()=>`<div class="tk-log">${session.lines.map((row,i)=>`<div class="tk-line ${row.mine?'tk-own':''}"><div><small>${row.name}</small>${row.id!=null?phrase(row.id,true):'<b lang="zh-CN">'+safe(row.text)+'</b>'}</div>${listenButton(null,'talkReplay:'+i)}</div>`).join('')}</div>`
- const line=(id,mine=false,name=mine?'You':'Bao')=>({id,mine,name})
+ const line=(id,mine=false,name=mine?'You':coachName())=>({id,mine,name})
  function start(mode,id){
   clear()
   session={mode,id,item:mode===2?stories[id]:scenes[id],at:0,lines:[],misses:0,spoken:0}
@@ -177,7 +177,7 @@ const talkAction = (() => {
   show(top(t.item.title,label[t.mode],'talkMode:'+t.mode)+
    (t.mode===0?stage():'')+
    (last?`<div class="tk-prev">You · ${phrase(last.id)}</div>`:'')+
-   `<div class="tk-prompt">${t.mode===1?avatar():''}<div>${t.prompt.map(id=>phrase(id)).join(' / ')}<details><summary>Translation</summary>${gloss||t.prompt.map(id=>words[id].en).join(' · ')}</details></div>${listenButton(null,'talkRepeat')}</div>`+
+   `<div class="tk-prompt">${t.mode===1?coachAvatar():''}<div>${t.prompt.map(id=>phrase(id)).join(' / ')}<details><summary>Translation</summary>${gloss||t.prompt.map(id=>words[id].en).join(' · ')}</details></div>${listenButton(null,'talkRepeat')}</div>`+
    (replies?`<h3>${cue}</h3>
    ${t.mode===0?'<details class="tk-hints"><summary>Show possible replies</summary>'+answerList+'</details>':answerList}
    ${controls()}`:button('Finish & review','talkFinish','green full')))
@@ -315,7 +315,7 @@ const talkAction = (() => {
  // Loading the optional model in a separate worker keeps the rest of the site
  // responsive. Closing the dialog releases the GPU and stops pending downloads.
  function aiInfo(){
-  return `<div class="tk-ai">${avatar()}<h3>Talk freely with Bao</h3>
+  return `<div class="tk-ai">${coachAvatar()}<h3>Talk freely with ${coachName()}</h3>
     <p>Use Mandarin to chat about your day. Speech or text works. Replies come from a local AI model and can contain mistakes.</p></div>
     <p>Qwen2.5 1.5B runs in this browser with WebGPU. The first run downloads about 1 GB from Hugging Face, jsDelivr and GitHub. Your browser may cache the model.</p>
     <p>Conversation text stays on this device. Your browser may use online services for speech. Audio replies need a Mandarin system voice.</p>
@@ -378,7 +378,7 @@ const talkAction = (() => {
     if(data.ready||data.text){
      t.waiting=false
      if(data.ready)t.lines.push(line(4))
-     else t.lines.push({name:'Bao',text:data.text})
+     else t.lines.push({name:coachName(),text:data.text})
      aiTurn()
     }
    }
@@ -402,7 +402,7 @@ const talkAction = (() => {
   t.lines.push({name:'You',mine:true,text:text.trim().slice(0,120)})
   t.waiting=true
   show(top('Talk freely','On-device AI','talkMode:3')+stage()+
-    '<div class="tk-prev">You · '+safe(t.lines.at(-1).text)+'</div><p role="status">Bao is thinking…</p>'+button('End & review','talkFinish','outline full'))
+    '<div class="tk-prev">You · '+safe(t.lines.at(-1).text)+'</div><p role="status">' + coachName() + ' is thinking…</p>'+button('End & review','talkFinish','outline full'))
   const recent=t.lines.slice(-9).map(row=>({role:row.mine?'user':'assistant',content:row.id!=null?words[row.id].zh+'？':row.text}))
   if(recent[0].role==='assistant'){
    recent.unshift({role:'user',content:'你好！'})

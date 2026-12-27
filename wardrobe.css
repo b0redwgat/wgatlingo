@@ -1,27 +1,107 @@
-.closet h2{margin-bottom:15px}
-.fitting{height:clamp(140px,28dvh,255px);display:grid;place-items:center;border-radius:20px;overflow:hidden;position:relative}
-.fitting:before,.fitting:after{content:'';position:absolute;background:#ffffff18;transform:rotate(28deg);height:170%;left:8%;width:17%}
-.fitting:after{left:auto;right:5%;width:7%}
-.fitting .mascot{height:clamp(128px,25dvh,229px);max-width:85%;filter:drop-shadow(0 5px 0 #20305115)}
-.fitting .mascot>ellipse{fill:#222b4426!important}
-.wearTabs,.wearGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0 20px}
-.wearTabs{gap:4px;background:var(--soft);border-radius:13px;padding:4px;margin-bottom:13px}
-.wearTabs button{padding:9px 2px;border-radius:10px;font-size:15px;font-weight:900}
-.wearTabs .on{background:#1cb0f6;color:white}
-.wearGrid button{display:grid;place-items:center;padding:10px 3px 7px;gap:5px;font-size:14px;font-weight:850;border:2px solid var(--line);box-shadow:0 3px var(--line);border-radius:15px;transition:.15s}
-.wearGrid button:hover{transform:translateY(-2px);background:var(--soft)}
+dialog:has(.closet){width:min(93vw,810px);padding:24px 28px 20px;max-height:94dvh;overflow:hidden}
+.closet{display:flex;flex-direction:column;gap:20px;max-height:calc(94dvh - 44px)}
+.closet-layout{display:grid;grid-template-columns: minmax(220px,0.81fr) 1.2fr;gap:25px;min-height:0}
+.closet h2{font-size:26px}
+.fit-preview,.collection{display:flex;flex-direction:column;min-height:0;min-width:0}
+.fitting{display:grid;place-items:center;position:relative;flex:1;overflow:hidden;min-height:80px;border-radius:17px}
+.fitting .mascot{height:91%;width:90%;position:absolute}
+.wg-stage .mascot>rect:first-child,.fitting .mascot>rect:first-child{fill:#1c304a26!important}
+.fit-selector{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:12px 0 4px}
+.fit-selector strong{font-size:20px}
+.fit-selector button{background:var(--soft);border:2px solid var(--line);display:grid;place-items:center;border-radius:12px;width:39px;height:37px}
+.fit-selector button:active{transform:translateY(2px)}
+.fit-selector .ico{width:21px;height:21px}
+.fit-selector .fit-next{transform:rotate(180deg)}
+#fit-options{text-align:center;font-size:14px;line-height:1.4;color:var(--muted);min-height:38px}
+.wearTabs,.wearGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wearTabs{gap:3px;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:15px}
+.wearTabs button{padding:10px 2px;border-radius:10px;font-size:15px;font-weight:900}
+.wearTabs .on{background:#139ce0;color:white}
+.wearGrid{align-content:start;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:3px 3px 5px;gap:12px 10px}
+.wearGrid button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 2px 8px;gap:6px;min-height:94px;font-size:13px;font-weight:850;line-height:1.12;border:2px solid var(--line);box-shadow:0 2px var(--line);border-radius:14px;transition:transform .15s,border-color .15s}
+@media(hover:hover){.wearGrid button:hover{transform:translateY(-2px);background:var(--soft)}}
 .wearGrid button:active{transform:translateY(2px)}
-.wearGrid .on{color:var(--blue);border-color:var(--blue);background:var(--selected);box-shadow:0 3px #1282bb}
-.wearGrid svg,.wearGrid i{display:block;height:56px;width:56px;border-radius:50%}
-.wearGrid .mascot{border-radius:0}
-.closet>.line .button{flex:1}
-.closet>.line .link{padding:12px}
-@media(max-width:500px){
- .wearGrid{gap:8px}
- .wearGrid button{font-size:12px}
- .wearGrid svg,.wearGrid i{width:46px;height:46px}
- .wearTabs button{font-size:13px}
- .closet>.line .button{padding:10px;font-size:14px}
+.wearGrid button[aria-pressed=true]{color:var(--blue);border-color:var(--blue);background:var(--selected);box-shadow:0 2px #1282bb}
+.wearGrid svg,.wearGrid i{display:block;height:48px;width:66px;max-width:90%}
+.wearGrid .material{border-radius:10px;width:53px}
+.wearGrid .bare{width:32px;color:var(--muted)}
+.wearGrid .worn{position:absolute;top:-4px;right:-4px;width:19px;height:19px;padding:4px;border-radius:50%;color:white;background:#159fe9;display:none}
+.wearGrid button[aria-pressed=true] .worn{display:block}
+.closet-actions{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:2px solid var(--line);padding-top:15px}
+.closet-actions .button{min-width:185px}
+.closet-actions .link{padding:10px;color:var(--muted)}
+@media(max-width:735px){
+ dialog:has(.closet){padding:17px 16px;width:min(95vw,475px);max-height:96dvh}
+ .closet{gap:12px;height:min(765px,96dvh - 34px);max-height:calc(96dvh - 34px)}
+ .closet-layout{display:flex;flex-direction:column;flex:1;gap:11px}
+ .closet h2{font-size:22px}
+ .fitting{flex:none;height:clamp(100px,24dvh,215px)}
+ .fit-selector{margin:6px 0 0}.fit-selector strong{font-size:18px}
+ .fit-selector button{height:31px;width:36px}
+ #fit-options{display:none}
+ .fit-preview{flex-shrink:0}
+ .wearGrid{gap:10px 8px;}
+ .wearTabs{margin-bottom:9px}
+ .wearGrid button{font-size:12px;min-height:83px;padding:8px 1px}
+ .wearGrid svg,.wearGrid i{width:56px;height:42px}
+ .wearTabs button{font-size:13px;padding-block:8px}
+ .closet-actions{padding-top:10px}
+ .closet-actions .button{flex:1;min-width:130px;padding:10px;font-size:14px;min-height:42px}
 }
-@media(max-width:370px){.wearTabs button,.wearGrid button{font-size:11px}.wearGrid button{overflow-wrap:anywhere}}
+@media(max-width:365px){.wearTabs button,.wearGrid button{font-size:11px}.wearGrid button{overflow-wrap:anywhere}}
+@media(max-height:490px){
+ .closet h2{font-size:19px}.closet{gap:8px}
+ .closet-layout{display:grid;grid-template-columns: 32% 1fr;gap:10px}
+ .fitting{height:auto;min-height:0;flex:1}
+ .wearGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .wearTabs button{font-size:11px}
+ #fit-options{display:none}
+}
 .buddy .mascot{max-height:197px}
+#wg-coach-name{color:var(--blue);font-size:15px}
+.wg-avatars.wg-coach-choices{grid-template-columns:repeat(4,minmax(0,1fr));max-width:330px;gap:6px 13px}
+.wg-coach-choices label{max-width:65px}
+.style-caption{margin:13px 0 6px;font-size:15px}
+#style-name{color:var(--blue);font-size:14px;font-weight:900}
+.coach-looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.coach-looks button{padding:6px 3px 4px;display:flex;flex-direction:column;align-items:center;border:2px solid var(--line);border-radius:14px;box-shadow:0 2px var(--line);position:relative;transition:background-color .16s,border-color .16s,translate .16s}
+.coach-looks button:active{translate:0 2px;box-shadow:none}
+.coach-looks span{line-height:1.05;display:grid;place-items:center;min-height:2.1em;font-size:13px;font-weight:900;overflow-wrap:anywhere}
+.coach-looks .mascot{display:block;width:100%;height:78px}
+.coach-looks button:not([aria-pressed=true]) .mascot *{animation:none!important}
+.coach-looks button[aria-pressed=true]{color:var(--blue);background:var(--selected);border-color:var(--blue);box-shadow:0 2px #1282bb}
+.style-picked{display:none;position:absolute;top:-5px;right:-4px;width:19px;height:19px;padding:4px;border-radius:50%;color:white;background:#159fe9}
+.coach-looks button[aria-pressed=true] .style-picked{display:block;animation:pop .23s ease-out}
+@media(hover:hover){.coach-looks button:hover{translate:0 -2px}}
+@media(max-width:380px){.coach-looks .mascot{height:68px}.coach-looks span{font-size:12px}}
+
+.wearTabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.wearTabs button{font-size:14px;letter-spacing:-.1px}
+.suit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.suit-grid button{min-height:133px;padding:6px 2px;gap:2px;font-size:14px}
+.suit-grid .mascot{width:100%;height:100px}
+.suit-grid .mascot *{animation:none!important}
+#fit-tip:empty{display:none}
+#fit-tip{margin:-4px 0 8px;display:block;text-align:center;font-weight:750;color:var(--muted);font-size:13px}
+.suitMotion{transform-origin:100px 223px}
+.suitTail{transform-origin:156px 197px}
+@media(prefers-reduced-motion:no-preference){
+ .mascot .suitMotion{animation:inhale 3.75s ease-in-out infinite}
+ .mascot .suitTail{animation:flick 5.2s ease-in-out infinite}
+ .mascot .suitLight{animation:lit 2.6s ease-in-out infinite}
+ .mascot .steam{animation:warm 3.3s ease-in-out infinite}
+}
+@keyframes lit{50%{opacity:.35}}
+@keyframes warm{0%,100%{opacity:0}28%,62%{opacity:1}0%{translate:0 13px}100%{translate:0 -8px}}
+@media(min-width:736px){
+ .closet{height:min(638px,94dvh - 44px)}
+ .closet-layout{flex:1}
+}
+@media(max-width:735px){
+ .wearTabs button{font-size:13px;letter-spacing:-.3px}
+ .wearTabs{gap:1px}
+ .suit-grid button{min-height:107px;font-size:13px;padding:4px 1px}
+ .suit-grid .mascot{height:77px}
+ .wearGrid:not(.suit-grid){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:370px),(max-height:490px){.wearTabs button{font-size:11px}.suit-grid button{font-size:12px}}

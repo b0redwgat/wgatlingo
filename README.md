@@ -10,8 +10,10 @@ A free beginner course in spoken Mandarin and simplified Chinese. No sign-in, ad
 - **Practice** includes targeted mistake review, weak words, speaking, listening, pinyin, tones, timed matching, typing and a searchable word bank. Keyboard shortcuts include 1–4 to select an answer and Enter to check or continue.
 - **Characters** shows stroke order and lets you trace with a finger, pen or mouse.
 - **Practice → Conversations** offers three animated guided calls, four roleplays, four listening stories and optional AI chat. Guided activities use scripted scenarios. You can save a transcript.
-- **Profile → Settings** changes your character, theme, goal, pinyin, speed and voice options. The five choices are Seal, Red panda, Robot, Capybara and Dragon.
-- **Profile → Customize outfit** lets you mix hats and headphones, glasses, clothing and profile scenes. Everyone has the entire wardrobe.
+- **Profile → Settings** lets you choose your avatar and your lesson coach separately. Each coach has a classic look and two custom styles. Choose the seal, red panda, Togif, capybara, dragon, penguin, axolotl or ghost. Each selection is saved on this device.
+- **Settings** also controls theme, goal, pinyin, speed and voice options. Dark mode is the default. Characters and lesson controls respect your device’s reduced motion preference.
+- Use browser Back and Forward to move between pages, dialogs and an open lesson. A full reload exits the current lesson. Completed lessons stay saved.
+- **Profile → Customize outfit** offers eight full suits, hats, headphones, glasses, clothes and profile backgrounds. You can wear glasses with a suit. Selecting a hat or clothes switches back to separate pieces. All items are free.
 - **Friends → Live sync** pairs two devices. Create a room, privately share the eight-character code, compare the numbers on both devices and approve to exchange profiles. Each pairing updates the profiles once. It uses PeerJS Cloud for signaling and Google STUN. Pair only with someone you trust because a direct connection may reveal your network address. Some networks block these connections.
 - **Friends → My code** is an alternative for asynchronous sharing. Send each other codes or links and open **Add friend** to preview and save them. Exchange new codes or use Live sync to refresh scores. Visit **Leaderboards** for the weekly standings.
 
@@ -31,6 +33,6 @@ Serve the project root as static files. For local development, run `python -m ht
 
 ## Credits
 
-Original exercises, artwork and code. The robot is based on a supplied sketch. The course uses [Hanzi Writer](https://hanziwriter.org/) and [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) stroke data. Fonts include Nunito, Baloo 2 and a course subset of Noto Sans SC. See [licenses](licenses/) for notices. Mandarin audio was synthesized with [Kokoro-82M v1.1 Chinese](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) and Misaki.
+Original exercises, artwork and code. Togif is based on a supplied sketch. The course uses [Hanzi Writer](https://hanziwriter.org/) and [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) stroke data. Fonts include Nunito, Baloo 2 and a course subset of Noto Sans SC. See [licenses](licenses/) for notices. Mandarin audio was synthesized with [Kokoro-82M v1.1 Chinese](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) and Misaki.
 
 The learning path, practice features and unlimited challenges were informed by [Duolingo’s Chinese course overview](https://blog.duolingo.com/chinese-languages/), [practice guide](https://blog.duolingo.com/guide-to-duolingo-practice-hub/) and [Super overview](https://www.duolingo.com/help/11/super-duolingo). This is an independent project.

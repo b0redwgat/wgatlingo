@@ -11,7 +11,7 @@ function shuffle(a){
   return b
 }
 const key='wgatlingo-v1'
-const fresh=()=>({id:crypto.getRandomValues(new Uint32Array(3)).join('-'),name:'Learner',dark:false,buddy:0,fit:{},theme:'dark',localVoice:false,unit:0,lessons:{},legend:{},chests:{},days:{},streak:0,last:0,freezes:3,gems:0,errors:[],known:{},written:[],boost:0,goal:20,friends:[],py:true,mic:true,sound:true,slow:false})
+const fresh=()=>({id:crypto.getRandomValues(new Uint32Array(3)).join('-'),name:'Learner',dark:false,buddy:0,coach:0,coachStyles:[],fit:{},theme:'dark',localVoice:false,unit:0,lessons:{},legend:{},chests:{},days:{},streak:0,last:0,freezes:3,gems:0,errors:[],known:{},written:[],boost:0,goal:20,friends:[],py:true,mic:true,sound:true,slow:false})
 let state=fresh(),storageOK=true
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{storageOK=false}
 function save(){
@@ -64,24 +64,65 @@ function closePop(){
 modal.onclick=e=>{
  if(e.target!==modal)return
  const r=modal.getBoundingClientRect()
- if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)routes.dismiss()
+}
+let playingButton=null
+function markPlaying(button=null){
+ playingButton?.classList.remove('is-playing')
+ playingButton=button
+ playingButton?.classList.add('is-playing')
 }
 function stopAudio(){
- if(player){player.pause();player=null}
+ const old=player
+ player=null
+ markPlaying()
+ old?.pause()
  if(window.speechSynthesis)speechSynthesis.cancel()
 }
-function play(id,slow=state.slow){
+function playbackButton(id){
+ const panel=modal.open?modal:el('app')
+ const focused=document.activeElement
+ const action='[data-act="play:'+id+'"],[data-act="slow:'+id+'"]'
+ if(panel.contains(focused)&&focused.matches(action+',.tk-listen'))return focused
+ return panel.querySelector(action)||panel.querySelector('.tk-speaking .tk-listen')||panel.querySelector('.tk-prompt .tk-listen')
+}
+function play(id,slow=state.slow,button=playbackButton(id)){
  stopAudio()
  if(rec)stopMic()
  const clip=new Audio('audio/'+id+'.mp3')
  player=clip;clip.playbackRate=slow?.7:1
- clip.play().catch(()=>{
+ // A delayed event from the previous clip must never clear a newer speaker.
+ const started=()=>{if(clip===player&&button?.isConnected)markPlaying(button)}
+ const finished=()=>{
   if(clip!==player)return
-  if(window.speechSynthesis){
+  markPlaying()
+  player=null
+ }
+ const unavailable=()=>{
+  if(clip!==player)return
+  finished()
+  toast('Audio unavailable. Try reconnecting.')
+ }
+ let usingVoice=false
+ const useVoice=()=>{
+  if(clip!==player||usingVoice)return
+  usingVoice=true
+  markPlaying()
+  if(!window.speechSynthesis)return unavailable()
+  try{
    const u=new SpeechSynthesisUtterance(allWords[id].zh);u.lang='zh-CN';u.rate=slow?.62:.9
+   u.onstart=u.onresume=started
+   u.onpause=()=>{if(clip===player)markPlaying()}
+   u.onend=finished
+   u.onerror=unavailable
    speechSynthesis.speak(u)
-  }else toast('Audio unavailable. Try reconnecting.')
- })
+  }catch{unavailable()}
+ }
+ clip.onplaying=()=>{if(!usingVoice)started()}
+ clip.onpause=clip.onwaiting=()=>{if(clip===player&&!usingVoice)markPlaying()}
+ clip.onended=()=>{if(!usingVoice)finished()}
+ clip.onerror=useVoice
+ clip.play().catch(useVoice)
 }
 function chime(right=true){
  if(!state.sound||!window.AudioContext)return
@@ -98,7 +139,13 @@ function chime(right=true){
 }
 const navs=[['Learn','home'],['Characters','hanzi'],['Practice','practice'],['Leaderboards','league'],['Quests','quests'],['Shop','shop'],['Friends','friends'],['Profile','profile'],['More','more']]
 function nav(){
- return `<nav>${btn('wgatlingo','nav:Learn','logo')}<div class="navrow">${navs.map(([name,ic])=>btn((name==='Profile'?avatar():icon(ic))+'<span>'+name+'</span>','nav:'+name,'navitem '+(page===name?'selected':''),'aria-label="'+name+'" title="'+name+'"')).join('')}</div></nav>`
+ const items=navs.map(([name,ic])=>{
+  const label=(name==='Profile'?avatar():icon(ic))+'<span>'+name+'</span>'
+  const attrs='aria-label="'+name+'" title="'+name+'"'
+  if(name==='More')return btn(label,'nav:More','navitem',attrs)
+  return `<a href="${routes.pathFor(name)}" ${attrs} data-act="nav:${name}" class="navitem ${page===name?'selected':''}" ${page===name?'aria-current="page"':''}>${label}</a>`
+ })
+ return `<nav aria-label="Main">${btn('wgatlingo','nav:Learn','logo')}<div class="navrow">${items.join('')}</div></nav>`
 }
 const quests=()=>[
  ['bolt','Earn '+state.goal+' XP',day().xp,state.goal],

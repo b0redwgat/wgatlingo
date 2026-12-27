@@ -78,14 +78,17 @@ function launch(mode,list,title,node=null){
  s={mode,title,node,qs,i:0,score:0,miss:0,start:Date.now(),xp:mode==='legend'?40:node!==null&&current(state.unit)===node?15:10}
  if(mode==='match'){
   s.until=Date.now()+45000
+  matchTimer()
+ }
+ question()
+}
+function matchTimer(){
   s.timer=setInterval(()=>{
    if(!s?.until||s.pausedAt)return
    const left=Math.max(0,Math.ceil((s.until-Date.now())/1000))
    if(el('time'))el('time').textContent=left+'s'
    if(!left)finishLesson(false)
   },200)
- }
- question()
 }
 function opts(q){
  const base=q.kind==='tones'?tones.slice(Math.floor((q.w.id-256)/4)*4,Math.floor((q.w.id-256)/4)*4+4):units[q.w.u].words
@@ -134,7 +137,7 @@ function question(retry=false){
  el('app').innerHTML=`<div class="exercise"><div class="lessonTop">${btn(icon('x'),'exit','exit','aria-label="Exit lesson"')}${bar(s.i,s.qs.length)}${meter}</div>
  <main class="question"><div class="meta"><span class="kicker">${safe(tag)}</span><span>${s.i+1} / ${s.qs.length}</span></div>
  <h1>${title}</h1>${promptFor(q)}</main>
- <footer class="answerBar"><div>${q.kind==='match'?'<b>Beat the clock!</b>':button('Skip','skip','outline')}${button('Check','check','green','id="check" disabled')}</div></footer></div>`
+ <footer class="answerBar"><div>${q.kind==='match'?'<b>Round '+(s.i+1)+' of '+s.qs.length+'</b><b id="pairs" role="status">0 / '+q.rows.length+' matched</b>':button('Skip','skip','outline')+button('Check','check','green','id="check" disabled')}</div></footer></div>`
  if(q.kind==='build')renderBank()
  if(q.kind==='type'){
   const input=el('answer')
@@ -170,6 +173,8 @@ function pairs(v,b){
   for(const x of [b,old]){x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),350)}
  }else{
   b.disabled=old.disabled=true;remember(allWords[+v],true);s.pairs++
+   el('pairs').textContent=s.pairs+' / '+s.q.rows.length+' matched'
+   bounce(el('pairs'))
   if(s.pairs===s.q.rows.length){s.score++;s.i++;if(s.i===s.qs.length)finishLesson(true);else question()}
  }
 }
@@ -227,7 +232,10 @@ function checkAnswer(skip=false){
   celebrate($('.feedback b'),9)
   $('.phraseRow .mascot')?.classList.add('happy')
  }
- else $('.choice.selected')?.classList.add('shake')
+ else {
+  $('.choice.selected')?.classList.add('shake')
+  $('.phraseRow .mascot')?.classList.add('thinking')
+ }
  $('.question').querySelectorAll('button:not(.play):not(.slow),input').forEach(b=>b.disabled=true)
  document.activeElement?.blur()
  $('.lessonTop .track>div').style.width=(s.i+1)/s.qs.length*100+'%'
@@ -261,7 +269,7 @@ function finishLesson(win){
  const title=win?(legendary?'Legendary!':clean?'Perfect lesson!':'Lesson complete!'):legendary?'Try Legendary again':'Time’s up!'
  const accuracy=Math.round(s.score/Math.max(1,s.score+s.miss)*100)
  const elapsed=Math.round((Date.now()-s.start)/1000)
- el('app').innerHTML=`<main class="results"><div class="celebration">${mascot()}</div><h1>${title}</h1><p>${win?state.streak+' day streak · +5 gems':'You can retry as often as you like.'}</p>
+  el('app').innerHTML=`<main class="results"><div class="celebration ${win?'won':'try-again'}">${mascot()}</div><h1>${title}</h1><p>${win?state.streak+' day streak · +5 gems':'You can retry as often as you like.'}</p>
  <div class="totals">${[['bolt',amount+' XP'],['target',accuracy+'%'],['clock',elapsed+'s']].map(([ic,val])=>'<div>'+icon(ic)+val+'</div>').join('')}</div>
  ${!win?button('Try again','retry','blue full'):''}
  ${win&&s.node===6?button('Try Legendary','legend','amber full'):''}

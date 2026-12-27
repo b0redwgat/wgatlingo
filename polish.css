@@ -1,0 +1,93 @@
+/* Keep the labels still while controls and characters respond. */
+.navitem{cursor:pointer;text-decoration:none;transition:color .15s,background-color .16s,border-color .16s,scale .16s}
+.navitem:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(min-width:1111px) and (max-width:1290px){.navitem{font-size:13px;gap:9px;padding-inline:8px}}
+.menu button,.courseRow,.listRow,.wg-setting input,.wearTabs button,.fit-selector button,.close{transition:background-color .17s,scale .15s,color .15s}
+.navitem:active,.menu button:active,.courseRow:active,.listRow:active,.close:active,.wearTabs button:active{scale:.965}
+.menu button{min-height:55px;gap:18px}
+.menu button :is(.ico,.avatar){width:31px;height:31px}
+.wg-avatars .avatar,.wg-setting input:before{transition-timing-function:cubic-bezier(.27,1.25,.54,1)}
+.wg-avatars input:active+.avatar{transform:scale(.94)}
+.wearGrid button[aria-pressed=true] .worn,.wg-avatars input:checked~.wg-picked{animation:pop .2s ease-out}
+.wg-stage>svg{filter:none}
+dialog{overscroll-behavior:contain;scrollbar-color:var(--line) transparent}
+dialog[open]::backdrop{animation:dimIn .18s ease-out}
+.show-hint,.message{min-width:0;overflow-wrap:anywhere}
+.translation{display:block;position:static;transform:none;width:auto;min-width:0;margin:11px auto 0;overflow-wrap:anywhere;padding:6px 10px;font-size:15px;line-height:1.3;animation:pageIn .18s}
+.buddy .bubble{top:auto;bottom:calc(100% + 10px);z-index:1;transition:scale .15s,background-color .15s}
+.buddy .bubble:active{scale:.93}
+#pairs{color:var(--green-text)}
+.feedback b .ico{animation:pop .32s ease-out}
+@keyframes pageIn{from{opacity:.5;translate:0 5px}}
+@keyframes dimIn{from{opacity:0}}
+
+/* Separate transforms keep clothes, ears and glasses attached to their parent. */
+.covered .eyes,.joyEyes,.softEyes{display:none}
+.mascot:is(.happy,.thinking) .eyes,.celebration .eyes{display:none}
+.mascot.happy .joyEyes,.won .joyEyes,.mascot.thinking .softEyes,.try-again .softEyes{display:inline}
+.mascot.thinking .mouth,.try-again .mouth{transform-box:fill-box;transform-origin:center;transform:scale(.82,.65)}
+.mascot .eyes,.mascot .mouth,.tk-stage.tk-speaking .mascot .mouth{transform-box:fill-box;transform-origin:center}
+.mascot .botRotor{transform-origin:60px -10px}
+.mascot .headMotion{transform-origin:60px 89px}
+.breathing,.guestMotion{transform-origin:100px 185px}
+.tailMotion{transform-origin:120px 170px}
+.figure-6 .gills{transform-origin:60px 55px}
+.mascot .rest-fin{transform-origin:130px 130px}
+.mascot .paw{transform-origin:57px 130px}
+.buddy .mascot{pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .buddy:has(.bubble.is-playing) .mouth,.phraseRow:has(.is-playing) .mouth{animation:tk-mouth .3s ease-in-out infinite}
+ .mascot .eyes{animation:peek 8.7s infinite}
+ .mascot .breathing{animation:inhale 3.7s ease-in-out infinite}
+ .mascot .headMotion{animation:lookAround 10.5s ease-in-out infinite}
+ .mascot .paw{animation:waveHello 7.6s ease-in-out infinite}
+ .mascot .tailMotion{animation:flick 5.8s ease-in-out infinite}
+ .mascot .rest-fin{animation:stretchFin 8.3s ease-in-out infinite}
+ .mascot .botRotor{animation:spinCap 2.4s linear infinite}
+ .figure-1 .tailMotion{animation-duration:4.7s}
+ .figure-2 .headMotion{animation:botTilt 7s ease-in-out infinite}
+ .figure-3 .breathing{animation-duration:4.7s}
+ .figure-4 .tailMotion{animation-duration:3.8s}
+ .figure-5 .breathing{animation:waddle 5.3s ease-in-out infinite}
+ .figure-6 .gills{animation:fluff 4.3s ease-in-out infinite}
+ .figure-7 .guestMotion{animation:drift 4.1s ease-in-out infinite}
+ .figure-7>rect:first-child{transform-origin:100px 196px;animation:shadowFloat 4.1s ease-in-out infinite}
+ .mascot.thinking .headMotion,.mascot.thinking .guestMotion,.try-again .headMotion,.try-again .guestMotion{animation:tilt .6s ease-out both}
+ .mascot.happy .paw,.won .paw{animation:wave 1.6s ease-in-out infinite}
+ .won .mascot{animation:happy .58s ease-out}
+ .now .node{overflow:hidden}
+ .now .node:after{content:'';position:absolute;pointer-events:none;inset:0;background:linear-gradient(113deg,transparent 26%,#fff2 26% 31%,transparent 31% 35%,#fff3 35% 53%,transparent 53%);animation:shine 5.5s 1.1s ease-in-out infinite;translate:-100% 0}
+ .step.now:before{animation:ring 3.4s ease-in-out infinite}
+ .temple>rect:nth-of-type(1){animation:cloud 9s ease-in-out infinite alternate}
+ .temple>rect:nth-of-type(2){animation:cloud 13s ease-in-out infinite alternate-reverse}
+ .quests .quest:first-of-type>.ico{animation:tiltBolt 9s 2.8s ease-in-out infinite}
+ .wearGrid button{animation:pageIn .16s ease-out}
+}
+@keyframes peek{
+ 0%,19%,23%,52%,59%,63%,100%{transform:none}
+ 21%,61%{transform:scaleY(.06)}
+ 32%,47%{transform:translateX(-2px)}
+ 75%,85%{transform:translateX(1.2px)}
+}
+@keyframes inhale{0%,100%{transform:none}50%{transform:translateY(-1px) scale(.993,1.019)}}
+@keyframes lookAround{0%,17%,47%,62%,90%,100%{transform:none}25%,36%{transform:translate(-2px,1px) rotate(-5deg)}71%,79%{transform:rotate(4deg)}}
+@keyframes botTilt{0%,30%,66%,100%{transform:none}39%,56%{transform:translateX(-2px) rotate(-4deg)}}
+@keyframes waveHello{0%,7%,27%,100%{transform:none}12%,21%{transform:rotate(13deg)}17%,25%{transform:rotate(-4deg)}}
+@keyframes stretchFin{0%,50%,78%,100%{transform:none}61%,69%{transform:rotate(-15deg)}}
+@keyframes flick{0%,50%,100%{transform:none}24%{transform:rotate(-6deg)}70%{transform:rotate(4deg)}}
+@keyframes spinCap{
+ 0%,50%,100%{transform:scaleX(1)}
+ 6.25%,43.75%,56.25%,93.75%{transform:scaleX(.71)}
+ 12.5%,37.5%,62.5%,87.5%{transform:scaleX(.04)}
+ 18.75%,31.25%,68.75%,81.25%{transform:scaleX(-.71)}
+ 25%,75%{transform:scaleX(-1)}
+}
+@keyframes waddle{0%,100%{transform:none}25%{transform:rotate(3.5deg) scaleY(1.012)}52%{transform:scaleY(.98)}75%{transform:rotate(-3deg) scaleY(1.012)}}
+@keyframes fluff{0%,55%,100%{transform:none}65%,84%{transform:scale(1.035,.87)}74%{transform:scale(.99,1.06)}}
+@keyframes drift{0%,100%{transform:translateY(5px) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes shadowFloat{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.8);opacity:.55}}
+@keyframes tilt{0%{transform:none}60%{transform:rotate(8deg)}100%{transform:rotate(5deg)}}
+@keyframes shine{0%{translate:-100% 0}19%,100%{translate:100% 0}}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 transparent}60%{box-shadow:0 0 0 5px color-mix(in srgb,var(--unit) 15%,transparent)}}
+@keyframes cloud{from{translate:-6px}to{translate:12px}}
+@keyframes tiltBolt{0%,8%,100%{rotate:0deg}2%,6%{rotate:9deg}4%{rotate:-6deg}}

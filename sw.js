@@ -1,6 +1,6 @@
 // Cache only wgatlingo assets. AI model and microphone services manage their own requests.
-const cacheName='wgatlingo-course-v2'
-const core=['./','wardrobe.js','wardrobe.css','sync.js','sync.css','index.html','app.js','course.js','events.js','art.js','practice.js','talk.js','community.js','lesson.js','local-speech.js','style.css','theme.css','responsive.css','lesson.css','community.css','talk.css','practice.css','assets/strokes.js','assets/hanzi-writer.min.js','assets/icon.svg','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest','assets/nunito-latin-wght-normal.woff2','assets/nunito-latin-ext-wght-normal.woff2','assets/hanzi.woff2','assets/baloo-2-latin-wght-normal.woff2']
+const cacheName='wgatlingo-course-v3'
+const core=['./','wardrobe.js','suits.js','coach-styles.js','wardrobe.css','sync.js','sync.css','index.html','app.js','course.js','events.js','art.js','characters.js','polish.css','playback.css','navigation.js','selects.js','selects.css','practice.js','talk.js','community.js','lesson.js','local-speech.js','style.css','theme.css','responsive.css','lesson.css','community.css','talk.css','practice.css','assets/strokes.js','assets/hanzi-writer.min.js','assets/icon.svg','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest','assets/nunito-latin-wght-normal.woff2','assets/nunito-latin-ext-wght-normal.woff2','assets/hanzi.woff2','assets/baloo-2-latin-wght-normal.woff2']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
  await cache.addAll(core.map(url=>new Request(url,{cache:'reload'})))

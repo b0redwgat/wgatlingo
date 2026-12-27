@@ -26,8 +26,9 @@ function dispatch(a,v,b){
  const n=Number(v)
  switch(a){
   case 'nav':navigate(v);break
+  case 'coachStyle':selectCoachStyle(n);break
   case 'close':closePop();stopAudio();stopMic();break
-  case 'play':case 'slow':play(n,a==='slow'||state.slow);bounce(b);break
+  case 'play':case 'slow':play(n,a==='slow'||state.slow,b);bounce(b);break
   case 'node':node(n);break
   case 'unit':state.unit=n;save();navigate('Learn');break
   case 'course':courseMenu();break
@@ -76,16 +77,21 @@ function dispatch(a,v,b){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')
- if(b&&!b.disabled){const [a,v]=b.dataset.act.split(':');dispatch(a,v,b)}
+ if(!b||b.disabled)return
+ if(b.tagName==='A'){
+  if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return
+  e.preventDefault()
+ }
+ const [a,v]=b.dataset.act.split(':');routes.act(a,v,b)
 })
 document.addEventListener('keydown',e=>{
  if(!s||modal.open||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
- if(e.key==='Escape'&&!s.ended){dispatch('exit');return}
+ if(e.key==='Escape'&&!s.ended){e.preventDefault();routes.act('exit');return}
  if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){
   e.preventDefault()
-  if(s.ended)endSession()
+  if(s.ended)routes.act('end')
   else if(s.checked)next()
-  else if(!el('check').disabled)checkAnswer()
+  else if(el('check')&&!el('check').disabled)checkAnswer()
   else if(s.q.kind==='speak')record()
  }else if(!s.ended&&!s.checked&&e.target.tagName!=='INPUT'){
   if(s.opts&&/^[1-4]$/.test(e.key))document.querySelectorAll('.choice')[+e.key-1]?.click()
@@ -96,6 +102,6 @@ modal.addEventListener('close',()=>{
  if(s?.pausedAt){s.until+=Date.now()-s.pausedAt;delete s.pausedAt}
  if(!modal.open&&!s)stopAudio()
 })
-keepStreak();save();render();handleInvite()
+keepStreak();save();routes.start()
 if(!storageOK)toast('Storage is disabled. Export your progress in Settings before leaving.')
 if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})

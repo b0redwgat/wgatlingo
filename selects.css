@@ -1,0 +1,59 @@
+/* The app's single-select controls use the same raised edges as lesson buttons. */
+.wg-select-trigger{
+ display:inline-flex;align-items:center;justify-content:space-between;gap:10px;
+ max-width:58%;min-width:0;min-height:43px;padding:7px 12px;
+ color:var(--ink);font-size:16px;font-weight:900;
+ border:2px solid var(--line);border-radius:14px;background:var(--panel);
+ box-shadow:0 2px 0 var(--line);
+ transition:background .15s,border-color .15s,box-shadow .15s;
+}
+.wg-select-trigger:disabled{opacity:.58}
+.wg-select-trigger:hover:not(:disabled){background:var(--soft)}
+.wg-select-trigger[aria-expanded=true]{
+ border-color:var(--blue);box-shadow:0 2px 0 var(--blue);
+ background:var(--selected)
+}
+.wg-select-value{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wg-select-chevron{height:20px;width:20px;color:var(--blue);transition:transform .18s ease-out}
+.wg-select-trigger[aria-expanded=true] .wg-select-chevron{transform:rotate(180deg)}
+.wg-select-bolt{width:23px;height:23px}
+.wg-label .wg-select-trigger{min-width:135px}
+.wg-select-list{
+ position:fixed;inset:auto;z-index:1000;box-sizing:border-box;
+ width:max-content;margin:0;padding:6px;
+ font:inherit;font-weight:850;font-size:16px;line-height:1.3;
+ background:var(--panel);border-radius:17px;border:2px solid var(--line);
+ color:var(--ink);box-shadow:0 3px 0 var(--line),0 10px 28px #05142527;
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ scrollbar-color:var(--line) transparent;touch-action:pan-y;
+ transform-origin:top right;
+}
+.wg-select-list[data-side=above]{transform-origin:bottom right}
+[data-theme=dark] .wg-select-list{box-shadow:0 3px 0 #0b141a,0 12px 30px #030b124d}
+.wg-select-option:not([hidden]){
+ position:relative;display:flex;align-items:center;gap:13px;
+ min-height:44px;padding:8px 12px;border-radius:10px;
+ user-select:none;cursor:pointer;
+}
+.wg-select-option[aria-disabled=true]{opacity:.55;cursor:default}
+.wg-select-option[aria-selected=true]{background:var(--selected)}
+.wg-select-option.wg-active:not([aria-selected=true]){box-shadow:inset 0 0 0 2px var(--blue);background:var(--soft)}
+.wg-select-option:active:not([aria-disabled=true]){background:var(--selected)}
+.wg-option-label{min-width:0;overflow-wrap:anywhere}
+.wg-select-unit{color:var(--muted);font-weight:900;min-width:22px;font-size:14px;text-align:center}
+.wg-select-check{margin-left:auto;color:var(--blue);height:20px;width:20px;opacity:0}
+.wg-select-option[aria-selected=true] :is(.wg-select-check,.wg-select-unit){color:var(--blue);opacity:1}
+@media(hover:hover){
+ .wg-select-option:hover:not([aria-selected=true],[aria-disabled=true]){background:var(--soft)}
+}
+@media(max-width:440px),(min-width:761px) and (max-width:840px){
+ .wg-select-trigger{font-size:15px;gap:5px;padding-inline:9px}
+ .labTitle .wg-select-trigger{max-width:51%}
+ .wg-select-option:not([hidden]){min-height:46px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .wg-select-list{animation:wg-select-open .155s cubic-bezier(.2,.88,.35,1.1)}
+ .wg-select-option[aria-selected=true] .wg-select-check{animation:wg-check-in .18s ease-out}
+ @keyframes wg-select-open{from{opacity:0;transform:scale(.958)}to{opacity:1;transform:scale(1)}}
+ @keyframes wg-check-in{from{opacity:0;transform:scale(.76)}to{opacity:1;transform:scale(1)}}
+}

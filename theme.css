@@ -21,7 +21,7 @@ body,nav,dialog,aside,.start,.bubble,.bubble:after,.start:after{background:var(-
 [data-theme=dark] .box{filter:drop-shadow(0 5px #0c1419)}
 [data-theme=dark] .pals>circle:first-child{fill:#233944}
 [data-theme=dark] .pals>rect:first-of-type{fill:#40545e}
-[data-theme=dark] .mascot>ellipse{fill:#243943}
+[data-theme=dark] .mascot>rect:first-child{fill:#243943}
 [data-theme=dark] .temple>circle:first-child{fill:#233843}
 [data-theme=dark] .temple>rect:nth-of-type(-n+2){fill:#385363}
 [data-theme=dark] .temple>path:first-of-type{fill:#34716b}

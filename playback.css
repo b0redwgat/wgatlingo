@@ -1,0 +1,39 @@
+/* Speaker feedback follows actual playback, including the Mandarin voice fallback. */
+:is(.play,.slow,.tk-listen).is-playing{
+ position:relative;
+ --wave-color:color-mix(in srgb,var(--blue) 74%,transparent)
+}
+.tk-listen.is-playing{border-radius:12px}
+#labResults .play{margin-right:6px}
+button.play.is-playing:not(.bigAudio),button.tk-listen.is-playing{
+ background:var(--selected);
+ color:var(--blue)
+}
+:is(.bigAudio,.slow).is-playing:before{
+ content:"";position:absolute;inset:3px;pointer-events:none;
+ border:2px solid #ffffffb8;border-radius:inherit
+}
+:is(.play,.slow,.tk-listen).is-playing:after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ border-radius:inherit;box-shadow:0 0 0 2px var(--wave-color)
+}
+:is(.bubble,.labTile).is-playing{border-color:var(--blue);color:var(--blue)}
+.bubble.is-playing:after{border-color:var(--blue)}
+@media(prefers-reduced-motion:no-preference){
+ :is(.play,.slow,.tk-listen).is-playing:after{
+  animation:wg-sound-out .82s ease-out both
+ }
+ :is(.play,.slow,.tk-listen).is-playing .ico{overflow:visible}
+ :is(.play,.slow,.tk-listen).is-playing .ico>path:last-child{
+  transform-origin:26px 24px;
+  animation:wg-sound-wave .62s ease-in-out infinite
+ }
+ @keyframes wg-sound-out{
+  from{transform:scale(.98);opacity:1}
+  to{transform:scale(1.18);opacity:0}
+ }
+ @keyframes wg-sound-wave{
+  0%,100%{opacity:.48;transform:scale(.72)}
+  48%{opacity:1;transform:scale(1.05)}
+ }
+}

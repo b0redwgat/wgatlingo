@@ -1,0 +1,218 @@
+// Hash paths work on any GitHub Pages subdirectory, including on reload.
+// Only display actions can be restored. A URL must never buy an item, grant XP,
+// open the microphone, initialize an AI model or approve a connection.
+const routes=(()=>{
+ const names=navs.map(x=>x[0]).filter(n=>n!=='More')
+ const dialogs={
+  settings:'settings',wardrobe:'wardrobe',course:'units',invite:'share-profile',wgAdd:'add-friend',
+  'nav:More':'more',hearts:'hearts',streak:'streak','wgEdit:0':'edit-profile','wgEdit:1':'edit-name',
+  'lab:words':'word-bank','lab:guide':'tones',syncRoom:'pair',converse:'conversations',
+  'talkMode:0':'calls','talkMode:1':'roleplay','talkMode:2':'stories','talkMode:3':'ai-chat'
+ }
+ const fromSlug=Object.fromEntries(Object.entries(dialogs).map(([a,k])=>[k,a]))
+ const slot=new Map()
+ let id=0,here,going=false
+ function pathFor(name,u=state.unit){
+  return '#/'+name.toLowerCase()+(name==='Learn'?'/'+(u+1):'')
+ }
+ function url(r){
+  return pathFor(r.page,r.unit)+(r.lesson?'/lesson':'')+r.stack.map(k=>'/'+(dialogs[k]||k.replace(':','-'))).join('')
+ }
+ function decode(slug){
+  if(Object.hasOwn(fromSlug,slug))return fromSlug[slug]
+  if(/^guide-(?:[0-9]|1[0-5])$/.test(slug))return slug.replace('-',':')
+  if(/^node-[0-6]$/.test(slug)&&slug!=='node-3')return slug.replace('-',':')
+  if(/^labtrace-.$/u.test(slug)&&Object.hasOwn(strokes,slug.slice(9)))return slug.replace('-',':')
+  return ''
+ }
+ function base(){return {wg:3,page,unit:state.unit,stack:[],lesson:0,depth:0,y:0,menuY:0}}
+ function write(r,replace=false){
+  const change=replace?'replaceState':'pushState'
+  const next={...r,idx:(here?.idx||0)+(replace?0:1)}
+  try{history[change](next,'',url(next))}catch{history[change](next,'')}
+  here=next
+ }
+ function remember(){
+  if(!here||going)return
+  const pos={...here,y:window.scrollY,menuY:modal.scrollTop,find:el('labCharSearch')?.value||'',query:modal.open?el('labFind')?.value||'':'',labCharacters,labUnit}
+  // Browsers can rate-limit history writes while a learner is typing.
+  try{history.replaceState(pos,'');here=pos}catch{}
+ }
+ function screenIn(reverse=false){
+  if(preferStill.matches)return
+  const screen=$('.layout main')||$('.question')
+  screen?.animate([{opacity:.5,transform:`translateX(${reverse?-12:12}px)`},{opacity:1,transform:'translateX(0)'}],{duration:210,easing:'cubic-bezier(.2,.75,.27,1)'})
+ }
+ function popIn(){
+  if(preferStill.matches)return
+  for(const item of modal.children)if(!item.matches('.close'))item.animate([{opacity:.5,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'})
+ }
+ function back(levels=1){
+  if(going)return
+  going=true
+  history.go(-levels)
+  setTimeout(()=>going=false,400)
+ }
+ function dismiss(){
+  window.closeSelectMenu?.()
+  if(here?.depth>0&&modal.open){back();return}
+  closePop();stopAudio();stopMic()
+ }
+ function act(a,v,b){
+  if(going)return
+  const key=a+(v==null?'':':'+v),top=here.stack.at(-1)
+  if(a==='close')return dismiss()
+  if(a==='talkMode'&&b?.closest('.tk-heading')&&here.depth>1)return back()
+  // Word bank and tone guide link to one another. Reuse their parent entry.
+  if(b&&['lab:guide','lab:words'].includes(key)&&key===here.stack.at(-2))return back()
+  const wasModal=modal.open, previous=s
+  // These actions can change the current screen. Answer input stays within the lesson.
+  const moves=['nav','unit','learn','legend','end','nextUnit','lab','labtrace','talkStart','talkMode','talkStory','wgFriend']
+  if((!wasModal&&!s)||moves.includes(a)||Object.hasOwn(dialogs,key)||['exit','explain','voiceOptions'].includes(a))remember()
+  dispatch(a,v,b)
+  if(key==='wgSave:1'&&modal.open&&el('wg-link')&&here.stack.at(-2)==='invite')return back()
+  if(s&&s!==previous){
+   slot.clear()
+   const next={...base(),lesson:++id}
+   write(next,!!here.depth||!!here.lesson)
+   document.title='wgatlingo • '+s.title
+   return
+  }
+  if(!s&&previous){
+   slot.clear()
+   if(a==='nextUnit'||state.unit!==here.unit)write(base(),true)
+   else back(1+here.depth)
+   return
+  }
+  if(page!==here.page||state.unit!==here.unit){
+   write(base(),here.depth>0)
+   screenIn()
+  }
+  if(!modal.open){
+   if(here.depth)back(here.depth)
+   return
+  }
+  let panel=''
+  if(Object.hasOwn(dialogs,key))panel=key
+  else if(['guide','node','labtrace','wgFriend','exit','voiceOptions','explain','talkStart','talkStory'].includes(a))panel=key
+  if(a==='node'&&v==='3')panel='notice'
+  if(a==='lab'&&v==='next')panel='labtrace:'+labChar
+  if(a==='wgAccept')panel='notice'
+  if(key==='wgSave:1'&&el('wg-link'))panel='invite'
+  if(!panel&&(!wasModal||!here.depth))panel='notice'
+  if(!panel||panel===top)return
+  const replace=(a==='talkMode'&&(top==='converse'||top?.startsWith('talkMode:')))||(a==='lab'&&v==='next')||(top==='nav:More')||(a==='node'&&top?.startsWith('node:'))||
+   (here.depth>0&&(top==='notice'||a==='wgAccept'||key==='wgSave:1'))
+  const stack=replace?here.stack.slice(0,-1):here.stack
+  const friendId=a==='wgFriend'?state.friends[+v]?.id:here.friendId
+  write({...here,stack:[...stack,panel],depth:stack.length+1,friendId,question:s?.i,menuY:0},replace)
+  if(wasModal)popIn()
+ }
+ function suspend(){
+  clearInterval(s.timer)
+  if(s.until&&!s.pausedAt)s.pausedAt=Date.now()
+  if(el('record')&&!s.checked){
+   el('record').innerHTML=icon('mic')+' Tap to speak'
+   el('heard').textContent='Tap to try again.'
+  }
+  slot.set(here.lesson,{data:s,view:el('app').firstElementChild})
+  s=null
+ }
+ function restore(next){
+  const prev=here
+  going=false
+  stopAudio();stopMic();window.closeSelectMenu?.()
+  if(s&&prev.lesson!==next.lesson)suspend()
+  const different=prev.page!==next.page||prev.unit!==next.unit||prev.lesson!==next.lesson
+  const action=next.stack.at(-1)
+  const old=prev.stack.at(-1)
+  here=next
+  closePop()
+  page=next.page
+  state.unit=next.unit
+  labCharacters=next.labCharacters??null;labUnit=next.labUnit??null
+  if(next.lesson&&!s){
+   const held=slot.get(next.lesson)
+   if(held){
+    s=held.data;slot.delete(next.lesson)
+    el('app').replaceChildren(held.view)
+    if(s.until&&!s.ended){s.until+=Date.now()-s.pausedAt;delete s.pausedAt;matchTimer()}
+    document.title='wgatlingo • '+s.title
+   }else{
+    write(base(),true)
+   }
+  }
+  if(!s&&(different||!el('app').firstChild||next.find||prev.find!==next.find||prev.labUnit!==next.labUnit||prev.labCharacters!==next.labCharacters)){
+   render()
+   if(next.find&&el('labCharSearch')){
+    el('labCharSearch').value=next.find;el('labGrid').innerHTML=labTiles(next.find)
+   }
+  }
+  if(different)screenIn(next.idx<prev.idx)
+  if(action&&here.depth){
+   const [a,arg]=action.split(':')
+   // The lesson can advance and friends can be removed while a dialog is in
+   // Forward history. Never display a new question's solution or another friend.
+   const v=a==='wgFriend'?String(state.friends.findIndex(f=>f.id===next.friendId)):arg
+   const validQuestion=s&&!s.ended&&s.i===next.question
+   const staleLesson=(a==='exit'&&(!s||s.ended))||
+    (a==='voiceOptions'&&(!validQuestion||s.checked||s.q.kind!=='speak'||!el('record')))||
+    (a==='explain'&&(!validQuestion||!s.checked))
+   if(action==='notice'||(a==='wgFriend'&&!state.friends[+v])||staleLesson){
+    write({...here,stack:[],depth:0},true)
+   }else{
+    dispatch(a,v)
+    if(next.query&&el('labFind')){el('labFind').value=next.query;labBank()}
+    if(old!==action)popIn()
+   }
+  }
+  if(!s)save()
+  window.scrollTo({top:next.y||0,behavior:'instant'})
+  modal.scrollTop=next.menuY||0
+ }
+ function openUrl(){
+  // Pasting a link into an active tab creates a hash entry with no router
+  // state. Park any lesson before replacing its DOM so Back can resume it.
+  going=false
+  stopAudio();stopMic();window.closeSelectMenu?.()
+  if(s)suspend()
+  closePop()
+  if(location.hash.startsWith('#friend=')){
+   const raw=location.hash.slice(8)
+   page='Friends';render(true);write(base(),true)
+   handleInvite(raw)
+   if(modal.open)write({...here,stack:['notice'],depth:1})
+   return
+  }
+  let segments=[]
+  try{segments=decodeURIComponent(location.hash).replace(/^#\//,'').split('/')}catch{}
+  const name=names.find(n=>n.toLowerCase()===segments[0])
+  page=name||'Learn'
+  if(page==='Learn'&&/^\d+$/.test(segments[1]||'')&&units[+segments[1]-1])state.unit=+segments[1]-1
+  render(true);write(base(),true)
+  for(const slug of segments.slice(page==='Learn'?2:1,4)){
+   const key=decode(slug)
+   if(!key)break
+   act(...key.split(':'))
+  }
+ }
+ function start(){
+  history.scrollRestoration='manual'
+  if(history.state?.wg===3&&!location.hash.startsWith('#friend=')){
+   here=history.state;restore(here)
+  }else openUrl()
+  window.addEventListener('popstate',ev=>{
+   if(ev.state?.wg===3&&!location.hash.startsWith('#friend='))restore(ev.state)
+   else openUrl()
+  })
+  document.addEventListener('input',e=>{
+   if(['labFind','labCharSearch'].includes(e.target.id))remember()
+  })
+  document.addEventListener('change',e=>{
+   if(['labSet','labSubset'].includes(e.target.id))remember()
+  })
+  window.addEventListener('pagehide',remember)
+  modal.addEventListener('cancel',e=>{e.preventDefault();if(!window.closeSelectMenu?.())dismiss()})
+ }
+ return {start,act,dismiss,pathFor}
+})()

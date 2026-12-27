@@ -30,8 +30,9 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
   const fields=['buddy','total','weekly','date',...extras]
   function pack(f){
     const bytes=[]
-    const {look,outfit,bg,specs}=f.fit
-    for(let n of [...f.id.split('-').map(Number),...fields.map(k=>f[k]),look,outfit,bg,specs]){
+    // Older codes contain only the garment. Keep its ID in the low five bits.
+    const {look,outfit,bg,specs,suit}=f.fit
+    for(let n of [...f.id.split('-').map(Number),...fields.map(k=>f[k]),look,outfit+32*suit,bg,specs]){
       while(n>=128){bytes.push(128+n%128);n=Math.floor(n/128)}
       bytes.push(n)
     }
@@ -58,6 +59,8 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     const f={id:[nextInt(),nextInt(),nextInt()].join('-')}
     for(const k of fields)f[k]=nextInt()
     f.fit={look:nextInt(),outfit:nextInt(),bg:nextInt(),specs:nextInt()}
+    f.fit.suit=Math.floor(f.fit.outfit/32)
+    f.fit.outfit%=32
     f.name=decoder.decode(bytes.subarray(pos))
     return readScore(f)
   }
@@ -110,12 +113,8 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     status.textContent='Send it to your friend, then ask for their code.'
   }
 
-  function handleInvite(){
-    if(!location.hash.startsWith('#friend=') || s)return
-    const raw=location.hash.slice(8)
-    try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
-    preview(raw)
-  }
+  // The router removes the invite from the address bar before displaying it.
+  function handleInvite(raw){preview(raw)}
   function preview(text){
     incoming=null
     try{
@@ -136,7 +135,6 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       <p>${old?'Refresh this profile':'Add this friend'} with the score from ${dateLabel(f.date)}?</p>
       ${button(old?'Update score':'Add friend','wgAccept','blue full')}`)
   }
-  window.addEventListener('hashchange',handleInvite)
 
   const partner = () => state.friends.find(f=>weekly(f)>=50)
   function challenge(){
@@ -228,7 +226,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       ${button('Get my code','invite','outline full')}`)
     const input=el('wg-incoming')
     input.focus()
-    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();preview(input.value)}}
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();routes.act('wgPreview')}}
   }
   function friendProfile(i){
     const item=state.friends[i]
@@ -267,22 +265,24 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       ${button('Leaderboard','nav:Leaderboards','outline full')}`
   }
 
-  function buddyPicker(){
-    const current=state.buddy??0
-    return `<div class="line wg-label"><span id="wg-buddy-title">Learning buddy</span>
-      <span id="wg-buddy-name" aria-live="polite">${safe(buddies[current])}</span></div>
-      <div class="wg-avatars" role="radiogroup" aria-labelledby="wg-buddy-title">
-      ${buddies.map((name,i)=>`<label title="${safe(name)}">
-        <input type="radio" name="wg-buddy" value="${i}" ${current===i?'checked':''} aria-label="${safe(name)}">
-        ${avatarFor(i,state.fit)}${icon('check','wg-picked')}</label>`).join('')}
+  function buddyPicker(key='buddy'){
+    const current=state[key]??0, mine=key==='buddy', choices=mine?buddies:coaches
+    return `<div class="line wg-label"><span id="wg-${key}-title">${mine?'Your avatar':'Your coach'}</span>
+      <span id="wg-${key}-name" aria-live="polite">${safe(choices[current])}</span></div>
+      <div class="wg-avatars wg-${key}-choices" role="radiogroup" aria-labelledby="wg-${key}-title">
+      ${choices.map((name,i)=>`<label title="${safe(name)}">
+        <input type="radio" name="wg-${key}" value="${i}" ${current===i?'checked':''} aria-label="${safe(name)}">
+        ${mine?avatarFor(i,state.fit):portrait(i,{},coachChoice(i))}${icon('check','wg-picked')}</label>`).join('')}
       </div>`
   }
   function bindBuddyPicker(){
-    modal.querySelectorAll('[name=wg-buddy]').forEach(input=>input.onchange=()=>{
+    modal.querySelectorAll('[name=wg-buddy],[name=wg-coach]').forEach(input=>input.onchange=()=>{
       const choice=Number(input.value)
-      if(!input.checked || !nat(choice,buddies.length-1))return
-      el('wg-buddy-name').textContent=buddies[choice]
-      state.buddy=choice
+      if(!input.checked || !nat(choice,coaches.length-1))return
+      const key=input.name==='wg-coach'?'coach':'buddy'
+      el(input.name+'-name').textContent=(key==='coach'?coaches:buddies)[choice]
+      state[key]=choice
+      if(key==='coach')el('coach-style').innerHTML=styleControls()
       save()
       if(!s)render()
     })
@@ -293,11 +293,13 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       <small class="wg-note" id="wg-status" role="status">Friends see this name when you share a score link.</small>
       ${button('Save changes','wgSave:'+fromInvite,'green full')}`)
     bindBuddyPicker()
-    el('wg-name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();communityAction('wgSave',fromInvite)}}
+    el('wg-name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();routes.act('wgSave',String(fromInvite))}}
   }
   function settings(){
     const toggles=[['theme','Dark mode'],['py','Pinyin hints'],['mic','Speaking in lessons'],['slow','Slow audio playback'],['sound','Answer sound effects'],['localVoice','On-device recognition']]
     pop(`<h2>Settings & progress</h2>${buddyPicker()}${button("Customize outfit","wardrobe","outline full")}
+      ${buddyPicker('coach')}
+      <section id="coach-style">${styleControls()}</section>
       <label class="line wg-label" for="wg-goal">Daily goal
       <select id="wg-goal" class="wg-field">${goals.map(n=>`<option value="${n}" ${state.goal===n?'selected':''}>${n} XP</option>`).join('')}</select></label>
       ${toggles.map(([k,text])=>`<label class="line wg-setting">${text}<input type="checkbox" role="switch" data-wg="${k}" ${(k==='theme'?state.theme==='dark':state[k])?'checked':''}></label>`).join('')}
@@ -330,6 +332,8 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     for(const k of ['py','sound','mic','slow']){require(flag(src[k]));dest[k]=src[k]}
     require(src.buddy===undefined || nat(src.buddy,buddies.length-1))
     dest.buddy=src.buddy??0
+    dest.coachStyles=coaches.map((_,i)=>nat(src.coachStyles?.[i],2)?src.coachStyles[i]:0)
+    dest.coach=nat(src.coach,coaches.length-1)?src.coach:0
     require(src.fit===undefined || object(src.fit))
     dest.fit=cleanFit(src.fit||{})
     dest.theme=src.theme==='light'?'light':'dark'
@@ -399,12 +403,15 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       case 'wgCode':share(false,element,true);break
       case 'invite':invite();break
       case 'wgCopy':case 'wgShare':share(a==='wgShare',element);break
-      case 'wgAccept':
+      case 'wgAccept':{
         if(!incoming)break
-        state.friends=state.friends.filter(f=>f.id!==incoming.id).concat(incoming)
+        const existing=state.friends.findIndex(f=>f.id===incoming.id)
+        if(existing<0)state.friends.push(incoming)
+        else state.friends[existing]=incoming
         incoming=null;save();navigate('Friends')
         pop(`<h2>Profile saved!</h2><p>Send your friend a score link so they can see you on their leaderboard too.</p>${button('Share my score','invite','blue full')}`)
         break
+      }
       case 'wgFriend':friendProfile(i);break
       case 'wgConfirm':
         pop(`<h2>Remove ${safe(state.friends[i].name)}?</h2><p>You can always add them again with a new code.</p>
