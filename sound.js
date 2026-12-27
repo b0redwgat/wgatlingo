@@ -25,7 +25,7 @@ document.addEventListener('input',event=>{
 })
 function previewAudio(k,b){
  stopAudio()
- if(k==='voiceLevel'&&state.voiceLevel)play(0,state.slow,b)
+ if(k==='voiceLevel'&&state.voiceLevel)play(0,state.slow,b,true)
  else if(k==='effectLevel')chime(true)
  bounce(b)
 }

@@ -53,25 +53,30 @@ const labArtIcons={
  keyboard:svg(rect(1,8,46,32,6,'#22bcad')+rect(1,6,46,30,6,'#42d4c6')+
   [12,20].map(y=>[7,15,23,31,39].map(x=>rect(x-1,y,4.5,4,1,'#fff')).join('')).join('')+rect(13,28,22,3,1,'#fff'))
 }
+function labLabel(mode){
+  if(mode==='pinyin'&&!chinese())return ['Reading','book','Match pronunciations']
+  if(mode==='listen'&&!chinese()&&!courseVoice())return ['Translation','book','Choose a phrase']
+  return labModes[mode]
+}
 function labCard(mode){
- const [label,image,subtitle]=labModes[mode]
+ const [label,image,subtitle]=labLabel(mode)
  const draft=checkpoints.existing(mode,null)
  const n=mode==='mistakes'?labReview().length:0
  const desc=draft?`Resume · ${draft.i+1}/${draft.qs.length}`:mode==='mistakes'?(n?`${n} to review`:'All caught up'):subtitle
  return btn(`<span class="labIcon">${labArtIcons[image]||icon(image)}</span><span><b>${label}</b><small>${desc}</small></span>`,'lab:'+mode,'labCard lab-'+mode+(draft?' labPending':''))
 }
-const labSkills=()=>['speak','listen','pinyin','tones','match','type'].map(labCard).join('')
+const labSkills=()=>['speak','listen','pinyin','tones','match','type'].filter(mode=>chinese()||mode!=='tones'&&(mode!=='pinyin'||activeCourse.reading)).map(labCard).join('')
 const labPersonal=()=>labCard('mistakes')+labCard('mixed')
 function practicePage(){
  return `<div class="line labTitle"><h1>Practice</h1>${link('Word bank','lab:words')}</div>
  <section class="labFeature">
- <div><h2>Conversations</h2><p>Try guided calls, roleplay, stories and AI chat.</p>${button('Explore','converse','labCTA')}</div>
+ <div>${chinese()?`<h2>Conversations</h2><p>Try guided calls, roleplay, stories and AI chat.</p>${button('Explore','converse','labCTA')}`:`<h2>${activeCourse.name}</h2><p>${units[state.unit].title} · 16 words and phrases</p>${button('Review unit','guide:'+state.unit,'labCTA')}`}</div>
  <div class="labArt">${icon('chat')+svg(p(sparkle,'white'),' -9 -9 18 18','labSpark')+mascot()}</div></section>
  <div class="line labHead"><h2>For you</h2></div>
  <div class="labPair" id="labPersonal">${labPersonal()}</div>
  <div class="line labHead"><h2>Skills</h2>${labScope('labSet')}</div>
  <div class="labPair" id="labSkills">${labSkills()}</div>
- <div class="labFooter">${button(icon('hanzi')+' Handwriting','nav:Characters','outline')+button(labArtIcons.tones+' Tone guide','lab:guide','outline')}</div>`
+ ${chinese()?`<div class="labFooter">${button(icon('hanzi')+' Handwriting','nav:Characters','outline')+button(labArtIcons.tones+' Tone guide','lab:guide','outline')}</div>`:''}`
 }
 function labStart(mode){
  const draft=checkpoints.existing(mode,null)
@@ -95,7 +100,7 @@ function labStart(mode){
   list=shuffle(seen.length>=minimum?seen:pool.slice(0,4))
  }
  closePop()
- launch(mode,mode==='tones'?list:list.slice(0,8),labModes[mode][0])
+ launch(mode,mode==='tones'?list:list.slice(0,8),labLabel(mode)[0])
 }
 function labSearch(id,label){
  return `<label class="labSearch">${svg(circle(20,20,12,'none')+stroke('M32 20A12 12 0 1 1 8 20A12 12 0 1 1 32 20M29 29L41 41'))}<input type="search" id="${id}" placeholder="${label}" aria-label="${label}" autocapitalize="off" autocomplete="off"></label>`
@@ -120,7 +125,7 @@ function labBank(){
 }
 function labShowWords(){
  const filters=labFilters('labBankFilter',[['bankAll','All',allWords.length],['bankKnown','Practiced',allWords.filter(w=>state.known[w.id]).length],['bankReview','Mistakes',labReview().length]],'bankAll')
- pop(`<h2>Word bank</h2>${labSearch('labFind','Search Chinese, pinyin or English')}${filters}<div class="line labCountRow"><small id="labCount" aria-live="polite"></small>${link('Tone guide','lab:guide')}</div><div id="labResults"></div>`,true)
+ pop(`<h2>Word bank</h2>${labSearch('labFind',chinese()?'Search Chinese, pinyin or English':'Search '+activeCourse.name+' or English')}${filters}<div class="line labCountRow"><small id="labCount" aria-live="polite"></small>${chinese()?link('Tone guide','lab:guide'):''}</div><div id="labResults"></div>`,true)
  labBank()
  el('labFind').oninput=labBank
 }

@@ -1,5 +1,5 @@
 // Four groups of four phrases in each unit. Pinyin shows the spoken forms of 一 and 不.
-const units = `
+let units = `
 Greetings|Say hello|Check in|Be polite|Say goodbye
 Add 吗 at the end of a statement to make a yes-or-no question. 你好 is a greeting, while 你好吗 asks how someone is doing.
 你好|nǐ hǎo|Hello
@@ -311,10 +311,10 @@ Use 祝 before a person and a wish. For example, 祝你生日快乐 is a way to 
     return {zh,py,en,u,id:u*16+i}
   })}
 })
-const words = units.flatMap(u => u.words)
-const tones = [
+let words = units.flatMap(u => u.words)
+let tones = [
  ['妈','mā','Mother'],['麻','má','Hemp'],['马','mǎ','Horse'],['骂','mà','Scold'],
  ['书','shū','Book'],['熟','shú','Ripe'],['鼠','shǔ','Mouse'],['树','shù','Tree'],
  ['包','bāo','Bag'],['薄','báo','Thin'],['宝','bǎo','Treasure'],['抱','bào','Hug']
 ].map(([zh,py,en],i)=>({zh,py,en,u:0,id:256+i}))
-const allWords = [...words,...tones]
+let allWords = [...words,...tones]

@@ -1,0 +1,81 @@
+.course-flag{width:44px;height:33px;display:block;flex:none;object-fit:cover;border-radius:8px;box-shadow:0 0 0 1px #92aabc33,0 2px 0 #0002}
+.menu .course-flag,.lang-button .course-flag,.stats .course-flag{width:32px;height:24px;border-radius:6px}
+.stats .flag{gap:4px}
+.stats .flag span{display:none}
+.stats .xp-total{color:#ffc800}
+@media(min-width:761px){
+ .stats .home-flag{display:none}
+}
+@media(max-width:760px){
+ .stats .xp-total,.learn .path-language{display:none}
+ .stats .flag{min-width:0}
+ .stats .flag span{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin-left:3px;font-size:15px}
+ .stats{gap:5px}
+}
+@media(max-width:350px){.stats .flag span{display:none}}
+.stats .flag svg,.lang-button svg{width:17px;height:17px;color:var(--muted)}
+.path-language{display:flex;margin:-4px 0 12px}
+.lang-button{display:flex;align-items:center;gap:11px;min-height:42px;font-size:19px;line-height:1.15;font-weight:900;padding:5px 10px;border-radius:12px;transition:background .16s,scale .14s}
+.lang-button:active{scale:.97}
+.lang-button:hover{background:var(--soft)}
+dialog.language-picker{width:min(752px,95vw);padding:0 26px 28px;scroll-padding-top:154px;scrollbar-gutter:stable}
+.language-picker .language-head{position:sticky;top:0;background:var(--surface);z-index:2;padding:25px 26px 16px;margin:0 -26px;border-bottom:2px solid var(--line)}
+.language-picker .close{position:sticky;top:19px;right:auto;display:grid;place-items:center;margin:0 0 -36px auto;width:36px;height:36px;background:var(--soft);z-index:5}
+.language-picker h2{padding-right:38px}
+.language-head p{margin:6px 0 15px;color:var(--caption);font-size:16px}
+.language-head .labSearch{margin:0}
+.language-picker h3{color:var(--muted);margin:22px 0 12px;font-size:14px;letter-spacing:1px;text-transform:uppercase}
+.language-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 12px}
+.language-choice{position:relative;display:flex;align-items:center;gap:13px;text-align:left;min-width:0;padding:16px 13px;min-height:88px;border:2px solid var(--line);box-shadow:0 3px var(--line);border-radius:18px;transition:translate .14s,background .14s,box-shadow .14s,border-color .14s}
+.language-list .language-choice:only-child{grid-column:1/-1;flex-direction:row;justify-content:start;text-align:left;gap:15px;padding:13px 20px;min-height:76px}
+.language-list .language-choice:only-child :is(strong,small){text-align:left}
+.language-list .language-choice:only-child span{flex:1}
+@media(min-width:510px){.language-choice:only-child span{display:grid;grid-template-columns:1fr auto;align-items:center}
+ .language-choice:only-child small+small{grid-column:2;grid-row:1/3;margin:0;font-size:15px}
+}
+.language-choice strong,.language-choice small{display:block;text-align:left;line-height:1.25;overflow-wrap:anywhere}
+.language-choice small{margin-top:3px;color:var(--caption);font-size:14px}
+.language-choice small+small{font-size:13px;margin-top:6px}
+.language-choice[aria-pressed=true]{background:var(--selected);border-color:var(--blue);box-shadow:0 3px var(--blue)}
+.language-choice[aria-pressed=true] strong{color:var(--blue)}
+.language-choice>.ico{position:absolute;top:-7px;right:-5px;color:white;background:#1caaf0;border-radius:100%;width:24px;height:24px;padding:4px}
+@media(hover:hover){.language-choice[aria-pressed=false]:hover{background:var(--soft);border-color:var(--muted);translate:0 -1px}}
+.language-choice:active{translate:0 3px;box-shadow:none}
+.no-languages{text-align:center;padding:24px 0}
+html:not([data-course=zh]) :is(.phrase strong,.hear-phrase strong,.solution strong,.tile,.bubble,#answer){letter-spacing:normal}
+html:not([data-course=zh]) :is(.sample-word,.choice,.daily .line>div,.vocab>div,.message,.message button,.solution span,.tile,.build-prompt,.phrase){min-width:0;max-width:100%;overflow-wrap:anywhere}
+html:not([data-course=zh]) .path .bubble{white-space:normal;width:max-content;max-width:110%;overflow-wrap:anywhere}
+html:not([data-course=zh]) .phrase strong{line-height:1.3}
+html:not([data-course=zh]) .tile.pair{font-size:18px}
+html:not([data-course=zh]) .vocab strong{font-size:20px}
+html:not([data-course=zh]) .daily strong{font-size:20px}
+html:not([data-course=zh]) .labCard:last-child:nth-child(odd){grid-column:1/-1}
+html:not([data-course=zh]) #answer{font-size:19px}
+html:not([data-course=zh]) #answer::placeholder{font-size:16px;letter-spacing:0}
+.listening+.link{display:block;margin:-10px auto 20px}
+@media(max-width:950px){
+ .stats .flag{gap:2px}
+ .stats .flag svg{width:12px}
+ .stats .course-flag{width:28px;height:21px}
+}
+@media(max-width:760px){
+ .path-language{margin:0 0 8px}
+ .lang-button{min-height:36px;font-size:17px}
+ .language-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:510px){
+ dialog.language-picker{padding:0 15px 23px;scrollbar-gutter:auto}
+ .language-picker .language-head{padding:20px 15px 13px;margin:0 -15px}
+ .language-picker .close{top:14px;margin-right:0}
+ .language-picker h2{font-size:22px}
+ .language-picker h3{margin:18px 0 12px}
+ .language-head p{font-size:14px}
+ .language-choice{flex-direction:column;justify-content:center;gap:10px;padding:14px 7px;border-radius:16px}
+ .language-choice small,.language-choice strong{text-align:center}
+ .language-choice strong{font-size:16px}
+ html:not([data-course=zh]) .tile.pair{font-size:15px}
+ html:not([data-course=zh]) .tile:not(.pair){font-size:18px}
+ html:not([data-course=zh]) .message{flex:1}
+ html:not([data-course=zh]) .phraseRow .mascot{max-width:23%}
+ html:not([data-course=zh]) .hear-phrase strong{font-size:19px}
+}

@@ -35,7 +35,7 @@ const localRecognize = (() => {
       for(let j=start;j<end;j++)value+=data.pcm[j]
       samples[i+1600]=value/(end-start)
      }
-     const result=await transcribe(samples,{language:'chinese',task:'transcribe',max_new_tokens:60})
+     const result=await transcribe(samples,{language:data.language,task:'transcribe',max_new_tokens:60})
      self.postMessage({text:result.text.trim()})
     }
    }catch{self.postMessage({failed:true})}
@@ -122,7 +122,7 @@ const localRecognize = (() => {
    const speech=pcm.slice(Math.max(0,first-Math.round(rate*.35)),last+Math.round(rate*.4))
    status('Transcribing on this device…')
    deadline(45000,()=>finish('Transcription took too long. Please try again.'))
-   try{worker.postMessage({type:'speech',rate,pcm:speech},[speech.buffer])}
+   try{worker.postMessage({type:'speech',language:whisperLanguage(),rate,pcm:speech},[speech.buffer])}
    catch{finish('Speech processing stopped. Please try again.')}
   }
   function collect(data){
@@ -187,7 +187,7 @@ const localRecognize = (() => {
     worker.onmessage=({data})=>{
      if(!current())return
      if(data.failed){finish(ready?'Speech processing failed. Try a shorter phrase.':unavailable);return}
-     if(data.progress!=null){status('Loading Mandarin model · '+data.progress+'%');return}
+     if(data.progress!=null){status('Loading speech model · '+data.progress+'%');return}
      if(data.ready){ready=true;record();return}
      if(data.text)finish(null,data.text)
      else finish(quiet)

@@ -4,7 +4,7 @@
 const routes=(()=>{
  const names=navs.map(x=>x[0]).filter(n=>n!=='More')
  const dialogs={
-  settings:'settings',username:'username',coachGallery:'coaches',wardrobe:'wardrobe',course:'units',invite:'share-profile',wgAdd:'add-friend',
+  languages:'languages',settings:'settings',username:'username',coachGallery:'coaches',wardrobe:'wardrobe',course:'units',invite:'share-profile',wgAdd:'add-friend',
   'nav:More':'more',hearts:'hearts',streak:'streak','wgEdit:0':'edit-profile','wgEdit:1':'edit-name',
   'lab:words':'word-bank','lab:guide':'tones',syncRoom:'pair',converse:'conversations',
   'talkMode:0':'calls','talkMode:1':'roleplay','talkMode:2':'stories','talkMode:3':'ai-chat'
@@ -19,13 +19,14 @@ const routes=(()=>{
   return pathFor(r.page,r.unit)+(r.lesson?'/lesson':'')+r.stack.map(k=>'/'+(dialogs[k]||k.replace(':','-'))).join('')
  }
  function decode(slug){
+  if(!chinese()&&/^(tones|conversations|calls|roleplay|stories|ai-chat|labtrace-.)$/.test(slug))return ''
   if(Object.hasOwn(fromSlug,slug))return fromSlug[slug]
-  if(/^guide-(?:[0-9]|1[0-5])$/.test(slug))return slug.replace('-',':')
+  if(/^guide-\d{1,2}$/.test(slug)&&units[+slug.slice(6)])return slug.replace('-',':')
   if(/^node-[0-6]$/.test(slug)&&slug!=='node-3')return slug.replace('-',':')
   if(/^labtrace-.$/u.test(slug)&&Object.hasOwn(strokes,slug.slice(9)))return slug.replace('-',':')
   return ''
  }
- function base(){return {wg:3,page,unit:state.unit,stack:[],lesson:0,depth:0,y:0,menuY:0}}
+ function base(){return {wg:3,language:state.language,page,unit:state.unit,stack:[],lesson:0,depth:0,y:0,menuY:0}}
  function write(r,replace=false){
   const change=replace?'replaceState':'pushState'
   const next={...r,idx:(here?.idx||0)+(replace?0:1)}
@@ -64,7 +65,7 @@ const routes=(()=>{
  function act(a,v,b){
   if(going)return
   const key=a+(v==null?'':':'+v),top=here.stack.at(-1)
-  if(a==='close')return dismiss()
+  if(a==='close'||(a==='language'&&v===state.language))return dismiss()
   if(a==='talkMode'&&b?.closest('.tk-heading')&&here.depth>1)return back()
   // Word bank and tone guide link to one another. Reuse their parent entry.
   if(b&&['lab:guide','lab:words'].includes(key)&&key===here.stack.at(-2))return back()
@@ -75,6 +76,12 @@ const routes=(()=>{
   dispatch(a,v,b)
   if(a!=='node'||v!=='3')actionSound(a,v,b)
   if(key==='wgSave:1'&&modal.open&&el('wg-link')&&here.stack.at(-2)==='invite')return back()
+  if(a==='language'||(a==='wgRestore'&&!modal.open)){
+   slot.clear()
+   write(base(),!!here.depth)
+   screenIn()
+   return
+  }
   if(s&&s!==previous){
    slot.clear()
    const next={...base(),lesson:++id,draft:s.sid}
@@ -128,7 +135,13 @@ const routes=(()=>{
   going=false
   stopAudio();stopMic();window.closeSelectMenu?.()
   if(s&&prev.lesson!==next.lesson)suspend()
-  const different=prev.page!==next.page||prev.unit!==next.unit||prev.lesson!==next.lesson
+  const code=next.language||'zh'
+  const switching=code!==state.language
+  if(switching){
+   slot.clear()
+   switchCourse(code)
+  }
+  const different=switching||prev.page!==next.page||prev.unit!==next.unit||prev.lesson!==next.lesson
   const action=next.stack.at(-1)
   const old=prev.stack.at(-1)
   here=next
@@ -200,9 +213,10 @@ const routes=(()=>{
   let segments=[]
   try{segments=decodeURIComponent(location.hash).replace(/^#\//,'').split('/')}catch{}
   const name=names.find(n=>n.toLowerCase()===segments[0])
-  page=name||'Learn'
+  page=name==='Characters'&&!chinese()?'Learn':name||'Learn'
   if(page==='Learn'&&/^\d+$/.test(segments[1]||'')&&units[+segments[1]-1])state.unit=+segments[1]-1
   render(true);write(base(),true)
+  if(segments[0]==='languages')act('languages')
   for(const slug of segments.slice(page==='Learn'?2:1,4)){
    const key=decode(slug)
    if(!key)break
@@ -211,7 +225,9 @@ const routes=(()=>{
  }
  function start(){
   history.scrollRestoration='manual'
-  if(history.state?.wg===3&&!location.hash.startsWith('#friend=')){
+  if(history.state?.wg===3&&(history.state.language||'zh')!==state.language){
+   page='Learn';render(true);write(base(),true)
+  }else if(history.state?.wg===3&&!location.hash.startsWith('#friend=')){
    here=history.state;restore(here)
   }else openUrl()
   window.addEventListener('popstate',ev=>{

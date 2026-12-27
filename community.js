@@ -10,7 +10,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
   const goals = [10,20,30,50,100]
   const score = () => ({
     id:state.id, name:state.name, buddy:state.buddy??0, total:xp(), weekly:weekXP(), date:today(),fit:cleanFit(state.fit||{}),
-    streak:state.streak, lessons:counts('done'), legendary:Object.values(state.legend).filter(Boolean).length,
+    streak:state.streak, lessons:counts('done'), legendary:sum(allPaths().map(path=>Object.values(path.legend).filter(Boolean).length)),
     perfect:counts('perfect'),written:state.written.length,speak:counts('speak'),listen:counts('listen')
   })
   const extras=['streak','lessons','legendary','perfect','written','speak','listen']
@@ -292,7 +292,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       ${directory.active()?'<small id="directory-status" class="wg-note wg-center" role="status">Public profile · Updates automatically</small>':''}
       ${button('Customize outfit','wardrobe','purple full')}
       <div class="wg-pair">${button('Share profile','invite','outline full')+button('Friends','nav:Friends','outline full')}</div>
-      <div class="wg-grid">${stat('bolt',xp(),'Total XP')+stat('medal',counts('done'),'Lessons')+stat('practice',Object.keys(state.known).length,'Words practiced')+stat('hanzi',state.written.length,'Characters written')}</div>
+      <div class="wg-grid">${stat('bolt',xp(),'Total XP')+stat('medal',counts('done'),'Lessons')+stat('practice',sum(allPaths().map(path=>Object.keys(path.known).length)),'Words practiced')+stat('hanzi',state.written.length,'Characters written')}</div>
       ${streakCard()}<div class="card wg-block"><div class="line"><h2>Achievements</h2><b class="muted">${badges.filter(([,,,n,m])=>n>=m).length} / ${badges.length}</b></div>
       ${badges.map(([ic,title,goal,n,m])=>row(icon(ic),title,goal,n>=m?icon('check','wg-earned'):`<b class="muted">${n}/${m}</b>`)).join('')}</div>
       ${button('Leaderboard','nav:Leaderboards','outline full')}`
@@ -332,14 +332,14 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     el('wg-name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();routes.act('wgSave',String(fromInvite))}}
   }
   function settings(){
-    const toggles=[['theme','Dark mode'],['idleCoach','Idle coach animations'],['py','Pinyin hints'],['mic','Speaking in lessons'],['slow','Slow audio playback'],['localVoice','On-device recognition']]
+    const toggles=[['theme','Dark mode'],['idleCoach','Idle coach animations'],['py',chinese()?'Pinyin hints':'Pronunciation hints'],['mic','Speaking in lessons'],['slow','Slow audio playback'],['localVoice','On-device recognition']].filter(([key])=>key!=='py'||activeCourse.reading)
     pop(`<h2 class="keep-title">Settings & progress</h2>${soundPanel()}${buddyPicker()}${button("Customize outfit","wardrobe","outline full")}
       ${coachSummary()}
       <h3 class="setting-section">Learning preferences</h3>
       <label class="line wg-label" for="wg-goal">Daily goal
       <select id="wg-goal" class="wg-field">${goals.map(n=>`<option value="${n}" ${state.goal===n?'selected':''}>${n} XP</option>`).join('')}</select></label>
       ${toggles.map(([k,text])=>`<label class="line wg-setting">${text}<input type="checkbox" role="switch" data-wg="${k}" ${(k==='theme'?state.theme==='dark':state[k])?'checked':''}></label>`).join('')}
-      <small class="wg-note">On-device recognition downloads about 75 MB on first use and processes speech locally. Otherwise, your browser may send audio to its speech service.</small>
+      <small class="wg-note">${chinese()?'On-device recognition downloads about 75 MB on first use and processes speech locally. Otherwise, your browser may send audio to its speech service.':'Playback uses available device voices. Browser recognition may send audio to a speech service. On-device recognition downloads about 75 MB once and processes speech locally.'}</small>
       <h3 class="setting-section">Back up your progress</h3>
       <small class="wg-note">Lessons save in this browser. Restore a backup to continue on another device. Keep it private, especially if you’ve claimed a username. The file includes your recovery key.</small>
       ${button('Download backup','wgExport','blue full')}
@@ -363,9 +363,11 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     require(object(data) && data.format==='wgatlingo-1' && object(data.profile))
     const src=data.profile,dest=fresh()
     require(validName(src.name) && validId(src.id) && goals.includes(src.goal))
-    require(nat(src.unit,units.length-1) && nat(src.freezes,3) && nat(src.last,today()+2))
+    dest.language=src.language??'zh'
+    require(courses.has(dest.language))
+    require(nat(src.freezes,3) && nat(src.last,today()+2))
     require(nat(src.gems) && nat(src.boost,Date.now()+DAY) && nat(src.streak,100000))
-    for(const k of ['name','id','unit','goal','freezes','last','gems','boost','streak'])dest[k]=src[k]
+    for(const k of ['name','id','goal','freezes','last','gems','boost','streak'])dest[k]=src[k]
     for(const k of ['py','sound','mic','slow']){require(flag(src[k]));dest[k]=src[k]}
     require(src.buddy===undefined || nat(src.buddy,buddies.length-1))
     dest.buddy=src.buddy??0
@@ -376,27 +378,42 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     dest.theme=src.theme==='light'?'light':'dark'
     dest.localVoice=src.localVoice===true
     dest.idleCoach=src.idleCoach===true
-    for(const k of ['lessons','chests','legend','known','days']){
-      require(object(src[k]))
-      for(const [index,value] of Object.entries(src[k])){
-        const max=k==='days'?today()+2:k==='known'?allWords.length-1:units.length-1
-        require(String(+index)===index && nat(+index,max))
-        if(k==='days'){
-          require(object(value) && Array.isArray(value.claims) && value.claims.every(v=>nat(v,2)))
-          const d={claims:[...new Set(value.claims)]}
-          for(const field of ['xp','done','perfect','listen','speak']){
-            require(nat(value[field]));d[field]=value[field]
-          }
-          dest.days[index]=d
-        }else{
+    function pathData(path,course){
+      const clean=newPath()
+      require(object(path)&&nat(path.unit,course.units.length-1))
+      clean.unit=path.unit
+      for(const k of ['lessons','chests','legend','known']){
+        require(object(path[k]))
+        for(const [index,value] of Object.entries(path[k])){
+          const max=k==='known'?course.allWords.length-1:course.units.length-1
+          require(String(+index)===index && nat(+index,max))
           require(k==='lessons'?nat(value,6):k==='known'?nat(value):flag(value))
-          dest[k][index]=value
+          clean[k][index]=value
         }
       }
+      require(Array.isArray(path.errors) && path.errors.every(id=>nat(id,course.allWords.length-1)))
+      clean.errors=[...new Set(path.errors)]
+      clean.drafts=checkpoints.read(path.drafts,course)
+      return clean
     }
-    require(Array.isArray(src.errors) && src.errors.every(id=>nat(id,allWords.length-1)))
+    Object.assign(dest,pathData(src,courses.get(dest.language)))
+    require(src.otherCourses===undefined||object(src.otherCourses))
+    for(const [code,path] of Object.entries(src.otherCourses||{})){
+      require(code!==dest.language&&courses.has(code))
+      dest.otherCourses[code]=pathData(path,courses.get(code))
+    }
+    require(object(src.days))
+    for(const [index,value] of Object.entries(src.days)){
+      require(String(+index)===index && nat(+index,today()+2))
+      require(object(value) && Array.isArray(value.claims) && value.claims.every(v=>nat(v,2)))
+      const d={claims:[...new Set(value.claims)]}
+      for(const field of ['xp','done','perfect','listen','speak']){
+        require(nat(value[field]));d[field]=value[field]
+      }
+      dest.days[index]=d
+    }
     require(Array.isArray(src.written) && src.written.every(c=>typeof c==='string' && Object.hasOwn(strokes,c)))
-    dest.errors=[...new Set(src.errors)];dest.written=[...new Set(src.written)]
+    dest.written=[...new Set(src.written)]
     require(Array.isArray(src.friends))
     dest.friends=src.friends.map(f=>({...readScore(f),...(directory.valid(f.handle)?{handle:f.handle}:{})})).filter(f=>f.id!==dest.id)
     dest.identity=directory.backup(src.identity)
@@ -406,7 +423,6 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     if(nat(src.teamWeek,today()+2))dest.teamWeek=src.teamWeek
     dest.voiceLevel=levelDefault(src.voiceLevel,40)
     dest.effectLevel=src.sound?levelDefault(src.effectLevel,20):0
-    dest.drafts=checkpoints.read(src.drafts)
     return dest
   }
   function download(){
@@ -520,7 +536,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
           wgSnapshot=next
           storageOK=true
         }catch{el('wg-status').textContent='Couldn’t save this backup. Free up browser storage and try again.';break}
-        state=backup;backup=null;keepStreak();save();applyTheme();navigate('Profile');directory.schedule();toast('Backup restored')
+        state=backup;backup=null;useCourse(state.language);labUnit=labCharacters=null;keepStreak();save();applyTheme();navigate('Profile');directory.schedule();toast('Backup restored')
         break
       case 'hearts':
         pop(`<div class="reward">${icon('heart')}</div><h2>Unlimited hearts</h2><p>Your hearts never run out. Review missed phrases whenever you want, and retry any challenge for free.</p>${button('Got it','close','green full')}`)

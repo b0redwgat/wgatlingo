@@ -107,6 +107,7 @@ function learningPool(q){
 }
 function studyNote(list){
  const w=list[0]
+ if(!chinese())return units[w.u].tip
  if(w.id>=words.length)return 'Tone 1 stays high. Tone 2 rises. Tone 3 dips low. Tone 4 falls sharply. Listen to how the same syllable changes meaning.'
  if(w.id===0&&list.length===2)return '你好 is a greeting for any time of day. Listen for 早上 (zǎoshang), “morning”, in the second greeting.'
  if(w.id===2&&list.length===2)return '晚上 (wǎnshang) means “evening”. 大家 (dàjiā) means “everyone”. Both greetings end with 好 (hǎo).'
@@ -114,7 +115,7 @@ function studyNote(list){
 }
 function studyRows(list){
  return list.map(w=>`<div class="study-row">
-  ${btn(icon('speaker')+`<span><strong lang="zh">${w.zh}</strong><b>${w.py}</b><small>${w.en}</small></span>`,'play:'+w.id,'hear-phrase','aria-label="Listen to '+w.zh+', '+w.py+', '+w.en+'"')}
+  ${btn(icon('speaker')+`<span><strong lang="${targetLang()}" dir="auto">${w.zh}</strong>${w.py?'<b>'+w.py+'</b>':''}<small>${w.en}</small></span>`,'play:'+w.id,'hear-phrase','aria-label="Listen to '+w.zh+', '+(w.py?w.py+', ':'')+w.en+'"')}
   ${btn(icon('speaker')+'Slow','slow:'+w.id,'hear-slow','aria-label="Play '+w.zh+' slowly"')}</div>`).join('')
 }
 function studyNeeded(q,draft){
@@ -142,8 +143,8 @@ function showStudy(list,autoplay){
  const title=list.length===1?'Learn the phrase':list[0].id>=words.length?'Listen for the tones':'Learn these phrases'
  const cards=`<main class="study-page"><div class="kicker">${safe(s.title)} · Learn first</div>
   <h1 tabindex="-1">${title}</h1><div class="study-rows">${studyRows(list)}</div>
-  <div class="teacher-note">${mascot()}<p>${s.until?'Match each Chinese phrase to its English meaning. The timer waits until you’re ready.':studyNote(list)}</p></div>
- </main><footer class="answerBar study-bar"><div><span>Tap a phrase to hear it again.</span>${button(s.until?'Start matching':'Try it','studyDone','green')}</div></footer>`
+  <div class="teacher-note">${mascot()}<p>${s.until?'Match each phrase to its English meaning. The timer waits until you’re ready.':studyNote(list)}</p></div>
+ </main><footer class="answerBar study-bar"><div><span>${chinese()||courseVoice()?'Tap a phrase to hear it again.':'Audio needs a '+activeCourse.name+' voice on this device.'}</span>${button(s.until?'Start matching':'Try it','studyDone','green')}</div></footer>`
  screen.insertAdjacentHTML('beforeend',cards)
  $('.study-page h1').focus({preventScroll:true})
  if(autoplay)play(list[0].id,state.slow,$('.hear-phrase'))

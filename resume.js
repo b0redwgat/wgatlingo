@@ -2,32 +2,34 @@
 // No DOM, microphone data, live voice transcript, audio handle or timeout is persisted.
 const checkpoints=(()=>{
  const int=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max
- const ids=(a,max)=>Array.isArray(a)&&a.length<=max&&a.every(i=>int(i,allWords.length-1))
+ const ids=(a,max,limit=allWords.length)=>Array.isArray(a)&&a.length<=max&&a.every(i=>int(i,limit-1))
  const modes=['lesson','legend',...Object.keys(labModes)]
- function valid(d){
+ function valid(d,course=activeCourse){
+  const {units,words,allWords}=course
+  const validIds=(a,max)=>ids(a,max,allWords.length)
   if(!d||!int(d.unit,units.length-1)||!modes.includes(d.mode)||!(d.node===null||[0,1,2,4,5,6].includes(d.node)))return false
   if(typeof d.id!=='string'||!/^\d{1,20}-\d{1,12}$/.test(d.id)||typeof d.title!=='string'||d.title.length>140)return false
   if(!Array.isArray(d.qs)||!d.qs.length||d.qs.length>48||!int(d.i,d.qs.length-1))return false
   if(!int(d.elapsed,Number.MAX_SAFE_INTEGER)||!int(d.score,48)||!int(d.miss,10000)||![10,15,40].includes(d.xp))return false
   // Older mixed and mistakes sessions can use tone words as ordinary prompts.
   const review=d.mode==='mixed'||d.mode==='mistakes'
-  if(!d.qs.every(q=>q&&int(q.id,allWords.length-1)&&Object.hasOwn(questionTitles,q.kind)&&
-     (q.kind==='match'?d.mode==='match'&&ids(q.rows,4)&&q.rows.length>0:d.mode!=='match')&&
+  if(!d.qs.every(q=>q&&(q.kind!=='pinyin'||course.reading)&&int(q.id,allWords.length-1)&&Object.hasOwn(questionTitles,q.kind)&&
+     (q.kind==='match'?d.mode==='match'&&validIds(q.rows,4)&&q.rows.length>0:d.mode!=='match')&&
      (q.kind==='tones'?q.id>=words.length:q.id<words.length||review)))return false
   const q=d.qs[d.i]
   if(q.kind==='match'){
-   if(!int(d.remaining,45000)||!ids(d.right,4)||!ids(d.matched,4)||d.right.length!==q.rows.length||
+   if(!int(d.remaining,45000)||!validIds(d.right,4)||!validIds(d.matched,4)||d.right.length!==q.rows.length||
      !d.right.every(id=>q.rows.includes(id))||!d.matched.every(id=>q.rows.includes(id))||d.checked)return false
   }else if(q.kind==='build'){
-   if(!Array.isArray(d.bank)||d.bank.length>80||!d.bank.every(c=>typeof c==='string'&&/^\p{Script=Han}$/u.test(c))||
+   if(!Array.isArray(d.bank)||d.bank.length>80||!d.bank.every(c=>typeof c==='string'&&c.length<=80&&/^[\p{L}\p{M}\p{N}\p{P}\u200c\u200d]+$/u.test(c))||
       !Array.isArray(d.order)||d.order.length>d.bank.length||!d.order.every(i=>int(i,d.bank.length-1)))return false
   }else if(!['speak','type'].includes(q.kind)){
-   if(!ids(d.options,4)||!d.options.includes(q.id)||(d.choice!==null&&!int(d.choice,d.options.length-1)))return false
+   if(!validIds(d.options,4)||!d.options.includes(q.id)||(d.choice!==null&&!int(d.choice,d.options.length-1)))return false
   }
   return typeof d.text==='string'&&d.text.length<=512
  }
- function read(raw){
-  return Array.isArray(raw)?raw.filter(valid).slice(0,128):[]
+ function read(raw,course=activeCourse){
+  return Array.isArray(raw)?raw.filter(d=>valid(d,course)).slice(0,128):[]
  }
  function lookup(id){return state.drafts?.find(d=>d.id===id)}
  function existing(mode,node){

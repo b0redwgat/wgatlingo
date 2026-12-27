@@ -74,10 +74,12 @@ function dispatch(a,v,b){
   case 'coachGallery':coachGallery();break
   case 'coachStyle':selectCoachStyle(n);break
   case 'close':closePop();stopAudio();stopMic();break
-  case 'play':case 'slow':play(n,a==='slow'||state.slow,b);bounce(b);break
+  case 'play':case 'slow':play(n,a==='slow'||state.slow,b,true);bounce(b);break
   case 'node':node(n);break
   case 'unit':state.unit=n;save();navigate('Learn');break
   case 'course':courseMenu();break
+  case 'languages':languagePicker();break
+  case 'language':switchCourse(v);navigate('Learn');break
   case 'guide':guide(n);break
   case 'hint':
    if(b.querySelector('.translation'))b.querySelector('.translation').remove()
@@ -109,6 +111,8 @@ function dispatch(a,v,b){
     b.blur()
    }
    break
+  case 'readInstead':
+   s.q.kind='reverse';question(true);break
   case 'keyboard':case 'noMic':
    s.q.kind=a==='keyboard'?'type':'build';question(true);break
   case 'place':case 'remove':moveTile(n,a==='place');break

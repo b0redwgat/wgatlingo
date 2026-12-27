@@ -7,6 +7,7 @@ function stopMic(){
 function listenForMandarin(onResults,onError,onStatus){
  stopAudio();stopMic()
  if(state.localVoice){
+  if(!whisperLanguage())return onError('On-device recognition is unavailable for this course. Choose browser recognition in Voice options or use the tiles.')
   const done=fn=>value=>{rec=null;fn(value)}
   rec=localRecognize(done(onResults),done(onError),onStatus)
   return
@@ -19,7 +20,7 @@ function listenForMandarin(onResults,onError,onStatus){
   'no-speech':'I didn’t hear that. Try again or use the keyboard.',
   'network':'Speech recognition could not connect. Check your internet and try again.',
   'audio-capture':'No microphone was available. Check your input device.',
-  'language-not-supported':'Mandarin speech recognition is unavailable on this device.'
+  'language-not-supported':activeCourse.name+' speech recognition is unavailable on this device.'
  }
  let r
  function finish(result,error){
@@ -30,7 +31,7 @@ function listenForMandarin(onResults,onError,onStatus){
   else onError(errors[error]||'Speech recognition stopped. Try again or use the keyboard.')
  }
  try{
-  r=new SR();rec=r;r.lang='zh-CN';r.interimResults=false;r.maxAlternatives=5;r.continuous=false
+  r=new SR();rec=r;r.lang=activeCourse.locale;r.interimResults=false;r.maxAlternatives=5;r.continuous=false
   r.onresult=e=>finish(Array.from(e.results[e.resultIndex||0],x=>x.transcript.trim()).filter(Boolean))
   r.onerror=e=>finish(null,e.error)
   r.onend=()=>finish(null,'no-speech')
@@ -40,10 +41,20 @@ function listenForMandarin(onResults,onError,onStatus){
 }
 const fold=t=>String(t).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]/gu,'')
 function spoken(t){
+ if(!chinese()){
+  const native=String(t).toLocaleLowerCase(activeCourse.locale).normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]/gu,'')
+  return activeCourse.code==='ar'?native.replace(/[\u0640\u064b-\u0652]/g,''):native
+ }
  const variants={'嗎':'吗','謝':'谢','係':'系','對':'对','沒':'没','氣':'气','見':'见','兒':'儿','們':'们','老師':'老师','個':'个','幾':'几','兩':'两','書':'书','錢':'钱','這':'这','說':'说','學':'学','歡':'欢','認':'认','識':'识','興':'兴','聽':'听','時':'时','車':'车','點':'点','飯':'饭','愛':'爱','來':'来','見面':'见面','國':'国','樂':'乐','裡':'里','麼':'么'}
  let result=fold(t)
  for(const [a,b] of Object.entries(variants))result=result.replaceAll(a,b)
  return result.replace(/\d+/g,n=>({10:'十',12:'十二',20:'二十',100:'一百'}[n]||[...n].map(c=>'零一二三四五六七八九'[c]).join(''))).replace(/二(?=个|点|口|杯)/g,'两').replace(/块$/,'块钱')
+}
+function recognizes(text,w){
+ if(spoken(text)===spoken(w.zh))return true
+ if(chinese()||w.id<32||w.id>43)return false
+ const digits=text.replace(/[٠-٩০-৯०-९๐-๙]/g,c=>String(c.charCodeAt(0)%16-(/[০-৯०-९]/.test(c)?6:0)))
+ return spoken(digits)===String([1,2,3,4,5,6,7,8,9,10,20,100][w.id-32])
 }
 function group(u,i){
  const index=[0,1,4,5].indexOf(i)
@@ -64,7 +75,11 @@ function launch(mode,list,title,node=null){
  if(!list.length){toast('Finish a lesson to add words here.');return}
  const voice=state.mic?'speak':'build'
  let qs=[]
- const add=(w,kind)=>qs.push({w,kind})
+ const add=(w,kind)=>{
+  if(kind==='pinyin'&&!w.py)kind='meaning'
+  if(kind==='listen'&&!chinese()&&(!state.voiceLevel||!courseVoice()))kind='reverse'
+  qs.push({w,kind})
+ }
  if(mode==='lesson'){
   list.forEach((w,i)=>{
    add(w,'meaning')
@@ -97,10 +112,10 @@ function matchTimer(){
 }
 function opts(q){
  const base=learningPool(q)
- const seen=new Set([q.w.py])
+ const seen=new Set([q.w.py||q.w.zh])
  return shuffle([q.w,...shuffle(base).filter(w=>{
-  if(seen.has(w.py)||w.en===q.w.en)return false
-  seen.add(w.py);return true
+  if(seen.has(w.py||w.zh)||w.en===q.w.en)return false
+  seen.add(w.py||w.zh);return true
  }).slice(0,q.kind==='tones'?3:2)])
 }
 function lessonProgress(){
@@ -112,21 +127,21 @@ function lessonProgress(){
  track.setAttribute('aria-valuenow',Math.round(value))
  track.firstElementChild.style.width=value+'%'
 }
-const pronounce=(w,show=true)=>`<div class="phrase">${show&&state.py?`<div>${w.py}</div>`:''}<strong lang="zh">${w.zh}</strong></div>`
+const pronounce=(w,show=true)=>`<div class="phrase">${show&&state.py&&w.py?`<div>${w.py}</div>`:''}<strong lang="${targetLang()}" dir="auto">${w.zh}</strong></div>`
 function promptFor(q,draft){
  const w=q.w,mode=q.kind,show=s.mode!=='legend'
  const phrase=pronounce(w,show&&mode!=='pinyin')
  const hint=mode==='meaning'&&show&&s.mode!=='mistakes'
  const intro=`<div class="phraseRow">${mascot()}<div class="message">${playBtn(w.id)}${hint?btn(phrase,'hint','show-hint','aria-label="Show meaning of '+w.zh+'" title="Show meaning"'):phrase}</div></div>`
- const audio=`<div class="listening">${playBtn(w.id,'bigAudio')}${btn(icon('speaker')+' Slow','slow:'+w.id,'slow')}</div>`
+ const audio=`<div class="listening">${playBtn(w.id,'bigAudio')}${btn(icon('speaker')+' Slow','slow:'+w.id,'slow')}</div>${chinese()?'':link('Can’t listen now','readInstead')}`
  const english=`<div class="english">${w.en}</div>`
  if(mode==='match'){
-  const col=(rows,zh)=>rows.map(w=>btn(zh?w.zh:w.en,'pair:'+w.id,'tile pair','lang="'+(zh?'zh':'en')+'" data-side="'+(zh?'zh':'en')+'"')).join('')
+  const col=(rows,zh)=>rows.map(w=>btn(zh?w.zh:w.en,'pair:'+w.id,'tile pair','lang="'+(zh?targetLang():'en')+'" dir="auto" data-side="'+(zh?'zh':'en')+'"')).join('')
   return `<div class="pairGrid"><div>${col(q.rows,true)}</div><div>${col(draft?draft.right.map(id=>allWords[id]):shuffle(q.rows),false)}</div></div>`
  }
  if(mode==='build'){
-  const chars=[...w.zh]
-  const fillers=[...new Set(learningPool(q).map(a=>a.zh).join(''))].filter(c=>!chars.includes(c))
+  const chars=tileParts(w)
+  const fillers=[...new Set(learningPool(q).flatMap(tileParts))].filter(c=>!chars.includes(c))
   const extra=s.mode==='lesson'&&chars.length>1&&(state.known[w.id]||0)<3?0:2
   if(draft&&!draft.checked&&s.mode==='lesson'){
    // Keep already placed tiles in their original order while dropping
@@ -139,10 +154,14 @@ function promptFor(q,draft){
    }
   }
   s.bank=draft?draft.bank:shuffle([...chars,...shuffle(fillers).slice(0,extra)])
-  const prompt=s.mode!=='legend'&&state.py?'<div class="build-prompt">'+playBtn(w.id)+w.py+'</div>':''
-  return english+prompt+'<div id="built" lang="zh" role="group" aria-label="Your answer" aria-live="polite"></div><div id="bank" lang="zh" role="group" aria-label="Available characters"></div>'+link('Use keyboard','keyboard')
+  const prompt=s.mode!=='legend'&&(state.py&&w.py||!chinese()&&courseVoice())?'<div class="build-prompt">'+playBtn(w.id)+(state.py?w.py:'')+'</div>':''
+  return english+prompt+'<div id="built" lang="'+targetLang()+'" dir="'+(['ar','he'].includes(activeCourse.code)?'rtl':'ltr')+'" role="group" aria-label="Your answer" aria-live="polite"></div><div id="bank" lang="'+targetLang()+'" dir="'+(['ar','he'].includes(activeCourse.code)?'rtl':'ltr')+'" role="group" aria-label="Available tiles"></div>'+link('Use keyboard','keyboard')
  }
  if(mode==='type'){
+  if(!chinese()){
+   const label='Type in '+activeCourse.name+(w.py?' or use Latin letters':'')
+   return english+'<input id="answer" enterkeyhint="done" maxlength="512" placeholder="'+label+'" lang="'+targetLang()+'" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+label+'"><div class="hint">Capitalization and punctuation are optional.</div>'
+  }
   return english+`<input id="answer" enterkeyhint="done" maxlength="512" placeholder="Type characters or pinyin" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your Mandarin answer"><div class="hint">Tone marks are optional.</div>`
  }
  if(mode==='speak'){
@@ -166,7 +185,7 @@ function question(retry=false,draft=null){
  stopMic();stopAudio()
  const q=s.q=s.qs[s.i]
  Object.assign(s,{choice:null,order:[],checked:false,correct:false,skipped:false,heard:'',pair:null,pairs:0,opts:null,study:null,upgraded:false})
- const title=questionTitles[q.kind]
+ const title=(!chinese()&&({build:'Write this in '+activeCourse.name,type:'Translate into '+activeCourse.name,pinyin:'Choose the pronunciation'})[q.kind])||questionTitles[q.kind]
  const tag=s.mode==='legend'?'Legendary':q.retry?'Previous mistake':s.title
  const meter=s.mode==='match'?`<b id="time">${Math.ceil((s.until-Date.now())/1000)}s</b>`:s.mode==='legend'?`<b class="heart">${icon('heart')} ${3-s.miss}</b>`:`<b class="heart">${icon('heart')} ∞</b>`
  el('app').innerHTML=`<div class="exercise" data-kind="${q.kind}"><div class="lessonTop">${btn(icon('x'),'exit','exit','aria-label="Exit lesson"')}${bar(s.i,s.qs.length)}${meter}${btn(icon('speaker'),'volume','volume-trigger','aria-label="Adjust volume"')}</div>
@@ -191,7 +210,7 @@ function question(retry=false,draft=null){
  window.scrollTo(0,0)
 }
 function renderBank(){
- const tile=(idx,i,built)=>btn(s.bank[idx],(built?'remove:':'place:')+i,'tile',built?'aria-label="Remove '+s.bank[idx]+'"':s.order.includes(i)?'disabled':'')
+ const tile=(idx,i,built)=>btn(safe(s.bank[idx]),(built?'remove:':'place:')+i,'tile',built?'aria-label="Remove '+safe(s.bank[idx])+'"':s.order.includes(i)?'disabled':'')
  el('built').innerHTML=s.order.map((v,i)=>tile(v,i,true)).join('')
  el('bank').innerHTML=s.bank.map((v,i)=>tile(i,i,false)).join('')
  el('check').disabled=!s.order.length
@@ -229,10 +248,10 @@ function record(){
  el('check').disabled=true
  el('record').classList.add('listeningNow')
  el('record').innerHTML='<span class="waves">'+('<i></i>'.repeat(5))+'</span> Tap to stop'
- el('heard').textContent='Speak in Mandarin now.'
+ el('heard').textContent='Speak in '+activeCourse.name+' now.'
  listenForMandarin(results=>{
   el('record').classList.remove('listeningNow')
-  const found=results.find(t=>spoken(t)===spoken(s.q.w.zh))
+  const found=results.find(t=>recognizes(t,s.q.w))
   s.heard=found||results[0]||''
   if(found){checkAnswer();return}
   el('record').innerHTML=icon('mic')+' Try again'
@@ -249,9 +268,9 @@ function checkAnswer(skip=false,draft=null){
  stopAudio();stopMic()
  const q=s.q,w=q.w,k=q.kind
  let correct=false,answer=''
- if(k==='speak'){answer=s.heard;correct=spoken(answer)===spoken(w.zh)}
- else if(k==='type'){answer=el('answer').value;correct=spoken(answer)===spoken(w.zh)||fold(answer)===fold(w.py)}
- else if(k==='build'){answer=s.order.map(n=>s.bank[n]).join('');correct=answer===w.zh}
+ if(k==='speak'){answer=s.heard;correct=recognizes(answer,w)}
+ else if(k==='type'){answer=el('answer').value;correct=spoken(answer)===spoken(w.zh)||!!w.py&&fold(answer)===fold(w.py)}
+ else if(k==='build'){const tiles=s.order.map(n=>s.bank[n]);answer=tiles.join(/\s/.test(w.zh)?' ':'');correct=tiles.join('')===tileParts(w).join('')}
  else if(s.choice!==null){
   const a=s.opts[s.choice];correct=w.id===a.id;answer=a.zh+' · '+a.en
  }
@@ -294,7 +313,7 @@ function checkAnswer(skip=false,draft=null){
  const title=milestone?s.combo+' in a row!':correct?['Excellent!','Nicely done!','Great job!'][s.i%3]:skip?'Let’s review':'Not quite'
  const info=`<div class="feedback" tabindex="-1">
  <b>${icon(correct?'check':'x')} ${title}</b>
- <div class="solution">${playBtn(w.id)}<span><strong lang="zh">${w.zh}</strong> · ${w.py} · ${w.en}</span></div>
+ <div class="solution">${playBtn(w.id)}<span><strong lang="${targetLang()}" dir="auto">${w.zh}</strong>${w.py?' · '+w.py:''} · ${w.en}</span></div>
  ${link('Explain my answer','explain')}</div>`
  const foot=$('.answerBar')
  foot.classList.add(correct?'great':'wrong')
@@ -316,11 +335,11 @@ function checkAnswer(skip=false,draft=null){
 function explain(){
  const {w,kind}=s.q
  const notes={好:'好 means “good.” In greetings it often follows a time or person.',吗:'吗 turns the statement before it into a yes-or-no question.',呢:'呢 sends a question back to the other person, as in “and you?”',也:'也 means “also.” Place it before the verb or adjective.',的:'的 links an owner or description to a noun.',不:'不 goes before the word it negates.',了:'A final 了 can signal a change or new situation.',想:'想 before a verb means “would like to.”',请:'请 before a request makes it polite.',再:'再 means “again.” 再见 literally suggests meeting again.',我:'我 is “I” or “me.” Mandarin pronouns keep the same form.',你:'你 means “you.” It comes before the verb when it is the subject.',什么:'什么 means “what.” It stays where the answer would go.'}
- const note=Object.keys(notes).reverse().find(key=>w.zh.includes(key))
+ const note=chinese()&&Object.keys(notes).reverse().find(key=>w.zh.includes(key))
  const contrast=!s.correct&&s.choice!==null&&s.opts[s.choice].id!==w.id?s.opts[s.choice]:null
  pop('<h2>Why this answer?</h2>'+wordRow(w)+(contrast?'<h3>Your choice</h3>'+wordRow(contrast):s.answer?'<p>Your answer was “'+safe(s.answer)+'”.</p>':'')+
  '<p>'+(kind==='tones'?['The first tone stays high and level.','The second tone rises.','The third tone dips low and can rise again.','The fourth tone falls sharply.'][w.id%4]:note?notes[note]:w.zh+' is the expression for “'+w.en+'” in this context.')+'</p>'+
- (w.id<256?'<h3>Unit tip</h3><p>'+units[w.u].tip+'</p>':'')+button('Got it','close','green full'))
+ (w.id<words.length?'<h3>Unit tip</h3><p>'+units[w.u].tip+'</p>':'')+button('Got it','close','green full'))
 }
 function next(){
  if(!s||s.ended||!s.checked)return

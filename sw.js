@@ -1,8 +1,9 @@
 // Cache only wgatlingo assets. AI model and microphone services manage their own requests.
-const release='12'
+const release='13'
 const cacheName='wgatlingo-course-v'+release
 const core=['./','wardrobe.js','suits.js','coach-styles.js','wardrobe.css','sync.js','sync.css','index.html','app.js','course.js','events.js','art.js','characters.js','roster.js','directory.js','polish.css','playback.css','navigation.js','resume.js','sound.js','selects.js','selects.css','practice.js','talk.js','community.js','lesson.js','local-speech.js','style.css','theme.css','responsive.css','lesson.css','community.css','talk.css','practice.css','assets/strokes.js','assets/hanzi-writer.min.js','assets/icon.svg','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest','assets/nunito-latin-wght-normal.woff2','assets/nunito-latin-ext-wght-normal.woff2','assets/hanzi.woff2','assets/baloo-2-latin-wght-normal.woff2']
-core.push('teaching.js','teaching.css')
+core.push('teaching.js','teaching.css','languages.js','languages.css','courses-east.js','courses-world.js','courses-west.js')
+core.push(...'cn jp kr in sa ru gr ua il th bd es fr de it br nl se no dk fi ro es-ct ie gb-wls za is tr pl cz hu hr sk id my vn ph ke ee lv lt si al'.split(' ').map(code=>'assets/flags/'+code+'.svg'))
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
  await cache.addAll(core.map(url=>new Request(url,{cache:'reload'})))
