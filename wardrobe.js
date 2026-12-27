@@ -36,75 +36,87 @@ function fitTitle(raw,i=state.buddy){
  return Object.entries(f).filter(([k,n])=>n&&k!=='bg'&&(!f.suit||k==='suit'||k==='specs')).map(([k,n])=>fashion[k][n]).join(' · ')||'Classic'
 }
 function hatArt(n,i){
- const cream='#fff6df',blue='#295fb2',charcoal='#32384b'
- // These bands follow each forehead, including Togif's flatter top panel.
+ const cream='#fff4cd',blue='#2057b8',midnight='#262444'
  if(n===3){
   const [edge,top,root]=[[33,10,21],[35,15,25],[47,35,43],[37,20,29],[39,24,33]][i]
-  const ear=p('M-9 2C-22 -25 -22 -44 -13 -47C-1 -51 8 -29 10 -5Q2 3 -9 2','#fffaf3')+
-   stroke('M-12 -36Q-7 -27 -2 -8','#ffa7bb',8)
-  const band=`M15 ${edge}Q30 ${top} 60 ${top}T105 ${edge}`
-  return paired(g(`translate(33 ${root})`,ear))+stroke(band,'#ff85a8',7)+stroke(`M34 ${top+3}Q43 ${top+1} 49 ${top+1}`,'#ffc3d1',2)
+  const left=p('M-4 3C-27 -39 -22 -53 -11 -48Q6 -43 10 1Z','#fff9eb')+stroke('M-10 -34Q-3 -19 1 -4','#ffa1ac',8)
+  const right=p('M-9 2C-10 -54 27 -61 39 -28Q44 -8 29 -10L15 -20L7 3Z','#fff9eb')+
+   stroke('M0 -6Q1 -23 12 -30','#ff9da9',8)+p('M13 -23C18 -10 36 0 39 -18Q26 -10 22 -28Z','#ffdcda')
+  const band=`M13 ${edge}Q30 ${top} 60 ${top}T107 ${edge}`
+  return g(`translate(32 ${root})`,left)+g(`translate(85 ${root})`,right)+stroke(band,'#f2598c',9)+
+   g(`translate(83 ${root-8})`,p('M0 4C-22 -13 -19 15 0 7C19 15 22 -13 0 4','#ff5471')+circle(0,5,5,'#ffafba'))
  }
  if(n===5){
   const [x,y,band]=[
-   [4,57,'M4 53C5 -11 115 -11 116 53'],
-   [4,59,'M4 54C8 -5 112 -5 116 54'],
+   [4,49,'M4 48C5 -14 115 -14 116 48'],
+   [4,56,'M4 54C8 -7 112 -7 116 54'],
    [4,73,'M4 70V57Q4 32 29 32H91Q116 32 116 57V70'],
    [9,53,'M9 55Q9 18 42 18H78Q111 18 111 55'],
    [11,57,'M11 55C14 8 106 8 109 55']
   ][i]
-  const cup=rect(-10,-16,18,32,8,'#a08bfa')+rect(1,-19,10,38,5,'#504884')+
-   stroke('M-5 -7V2','#e4dfff',3)+circle(-5,7,1.6,'#7560c0')
-  return stroke(band,'#5d4bb2',10)+stroke(band,'#ab9bff',6)+paired(g(`translate(${x} ${y})`,cup))
+  const cup=rect(-6,-18,19,38,8,midnight)+rect(-13,-14,18,29,8,'#5061d9')+
+   rect(-13,-14,12,26,6,'#8a89ff')+stroke('M-7 -7V4','#57ffea',4)
+  return stroke(band,'#323669',13)+stroke(band,'#716bfc',7)+paired(g(`translate(${x} ${y})`,cup))
  }
  let hat=''
  switch(n){
  case 1:
-  hat=p('M24 21L17 -5L39 7L60 -15L81 7L103 -5L96 21Z','#ffce48')+
-   [17,60,103].map((x,k)=>circle(x,k===1?-15:-5,4.5,'#ffcf53')).join('')+
-   p('M23 17Q60 12 97 17L96 25Q60 21 24 25Z','#fca124')+
-   p('M60 -4L67 5L60 14L53 5Z','#3386e2')+p('M60 -4L67 5H53Z','#78e7ff')+
-   paired(stroke('M32 12L36 13','#fff3ac',3));break
+  hat=p('M13 -4Q11 -10 17 -8L40 5L57 -15Q60 -19 63 -15L80 5L103 -8Q109 -10 107 -4L99 22Q61 16 21 22Z','#ffbe16')+
+   [16,60,104].map((x,k)=>circle(x,k===1?-15:-6,5,'#ffde43')).join('')+
+   p('M20 16Q60 11 100 16L99 25Q60 20 21 25Z','#f98824')+
+   stroke('M24 15Q60 10 96 15','#ffdf4a',5)+
+   g('translate(60 6) rotate(45)',rect(-8,-8,16,16,4,cream)+rect(-6,-6,12,12,2,'#16aceb')+p('M-5 -5H5L-5 4Z','#82f7ff'))+
+   paired(circle(34,9,4,'#fff1a1'));break
  case 2:
-  hat=circle(60,-11,11,cream)+p('M11 23Q13 -7 60 -7T109 23Z','#9874eb')+
-   paired(stroke('M36 0Q27 9 27 21M49 -2Q44 4 44 17','#805dd3',3))+
-   p('M11 17Q60 9 109 17Q114 18 114 24V28Q114 35 107 34Q60 26 13 34Q6 35 6 28V24Q6 18 11 17Z','#c7b5ff')+
-   rect(51,17,18,11,2.5,cream)+p('M56 25L60 19L64 25Z','#56436c');break
+  hat=oval(64,-10,14,13,'#fff8e2')+p('M8 27Q10 -7 60 -7T112 27Z','#7255e4')+
+   paired(stroke('M37 1Q28 9 28 21M50 -3Q46 4 46 17','#a993ff',5))+
+   stroke('M60 -3V18','#aa89ff',5)+
+   p('M11 14Q60 5 109 14Q116 15 116 22V27Q116 35 109 34Q60 24 11 34Q4 35 4 27V22Q4 15 11 14Z','#aa91ff')+
+   g('translate(68 9) scale(.53)',p(gemstar,'#fff8d9'));break
  case 4:
-  hat=p('M27 -13Q27 -17 32 -17Q60 -21 88 -17Q93 -17 93 -13L89 21H31Z',charcoal)+
-   p('M30 5Q60 1 90 5L89 19H31Z','#ef526a')+rect(41,5,12,10,2,'#ffcc58')+
-   p('M15 18Q60 12 105 18C114 19 113 30 105 29Q60 24 15 29C7 30 6 19 15 18','#4a5269');break
+  hat=p('M22 -14Q20 -20 30 -20Q60 -23 91 -20Q100 -20 98 -14L90 21H30Z',midnight)+
+   p('M30 -18Q39 -20 43 -19L45 11H35Z','#49476c')+
+   p('M27 3Q60 -1 93 3L90 19H30Z','#ff4160')+
+   rect(65,2,18,14,4,'#ffbc2c')+rect(69,5,10,8,2,'#b02a59')+
+   p('M12 17Q60 12 108 17Q122 19 109 29Q60 23 11 29Q-2 19 12 17','#434161')+
+   stroke('M22 21L40 19','#716b95',3);break
  case 6:
-  hat=p('M13 24C15 -7 105 -7 107 24Z','#7ed886')+
-   paired(circle(33,5,12,'#7ed886')+circle(33,5,5,pen)+circle(32,3,1.6,white)+rect(33,14,9,4,2,'#ffae94'))+
-   stroke('M51 12Q60 19 69 12',pen,3)+
-   p('M13 21Q60 15 107 21L115 33Q60 25 5 33Z','#59b46e')+
-   p('M12 24Q60 18 108 24L115 33Q60 25 5 33Z','#72cb7a');break
+  hat=p('M11 24C15 -6 105 -6 109 24Z','#88db36')+
+   paired(circle(32,5,15,'#8cdd3a')+oval(32,4,10,11,white)+oval(34,3,5,7,'#266348')+circle(31,0,2.6,white)+oval(28,18,7,3.5,'#ff9399'))+
+   stroke('M48 12Q60 23 72 12','#1f8445',3.8)+
+   p('M10 25Q60 15 110 25L115 35Q60 26 5 35Z','#249d52')+
+   p('M10 23Q60 13 110 23L118 32Q60 23 2 32Z','#56ca49');break
  case 7:
-  hat=p('M8 32Q10 -5 55 -5Q103 -6 109 29Q61 21 8 32Z',blue)+
-   stroke('M48 -4Q34 3 36 24','#183d7f',2.5)+oval(57,-5,6,3,blue)+
-   p('M8 32Q55 13 105 25Q128 29 122 36Q120 40 105 36Q61 26 8 32','#19478f')+
-   p('M8 32Q54 11 105 22Q124 26 123 33Q120 36 104 32Q56 23 8 32','#3589ef')+
-   stroke('M57 4l3 9 4 -6 4 6 3 -9',white,3);break
+  hat=p('M7 30Q10 -7 55 -7Q106 -7 111 28Q61 20 7 30Z',blue)+
+   p('M35 27Q37 -5 60 -7Q103 -5 106 23Z','#faf4df')+oval(57,-6,7,4,'#eb4556')+
+   p('M8 31Q55 13 105 25Q128 29 122 36Q120 40 105 36Q61 26 8 31','#ac293d')+
+   p('M8 31Q54 11 105 22Q124 26 123 33Q120 36 104 32Q56 23 8 31','#fa4357')+
+   stroke('M61 1L65 13L71 6L76 13L80 1',blue,4);break
  case 8:
-  hat=p('M13 21L22 -2Q61 -9 98 -2L107 21L117 34Q60 26 3 34Z','#373e51')+
-   stroke('M15 19Q60 14 105 19','#191e31',2.5)+stroke('M11 27Q60 21 109 27','#f4dabb',1.8)+
-   rect(53,1,14,11,2.5,'#ff7849')+p('M56 9L60 4L64 9Z',cream);break
+  hat=p('M14 19L23 -3Q60 -10 97 -3L106 19L119 31Q60 25 1 31Z','#2d394e')+
+   p('M14 15Q60 8 106 15L108 23H12Z','#141f35')+
+   p('M10 21Q60 13 110 21L120 33Q60 24 0 33Z','#44526c')+
+   stroke('M10 28Q60 21 110 28','#87a2bc',2)+circle(48,7,5,'#fa7053')+
+   p('M52 11L61 0L68 8L73 4L81 13Z','#85e7d4');break
  case 9:
-  hat=oval(60,-7,36,8,'none','#ffca31',5)+stroke('M34 -12Q42 -14 54 -14','#fff4ab',3)+g('translate(94 -14) scale(.8)',p(sparkle,white));break
+  hat=paired(p('M33 -5Q24 -18 8 -17Q10 0 27 1Q24 10 39 9Z','#fffdf1'))+
+   oval(60,-7,37,9,'none','#f99726',6)+oval(60,-9,37,8,'none','#ffde3e',5)+
+   stroke('M34 -14Q42 -16 54 -16','#fff8b5',3)+g('translate(96 -12)',p(sparkle,white));break
  case 10:
-  hat=g('rotate(-8 60 20)',stroke('M63 0L60 -8','#aa2439',5)+p('M12 29C-9 15 26 -1 62 -1Q122 -2 107 27Q61 19 12 29Z','#e64551')+
-    p('M12 26Q64 15 107 23L105 30Q64 23 14 33Z','#a7243d')+circle(85,13,4,cream));break
+  hat=g('rotate(-8 60 20)',stroke('M63 0L60 -8','#a61b45',6)+p('M8 27C-1 14 22 -3 64 -3Q127 -3 108 26Q61 17 8 27Z','#f6335e')+
+   p('M9 26Q64 14 109 22L105 30Q63 22 14 33Z','#bc1e4e')+
+   p('M82 21Q96 -2 111 3Q108 23 82 21','#ffdc6c')+stroke('M82 21L100 10','#ffc03e',3)+circle(82,19,5,'#f7edbc'));break
  case 11:
-  hat=p('M11 20Q14 -9 60 -9Q106 -9 109 20V29H11Z','#283142')+
-    [24,36,48,60,72,84,96].map(x=>stroke(`M${x} 6V21`,'#485367',3)).join('')+
-    p('M10 16Q60 10 110 16Q114 17 114 22V29Q114 34 109 33Q60 26 11 33Q6 34 6 29V22Q6 17 10 16','#3d495e')+
-    rect(69,17,20,11,2,cream)+stroke('M74 22H84','#243043',2.5);break
+  hat=p('M9 20Q14 -11 60 -11Q106 -11 111 20V29H9Z','#27354d')+
+   [24,36,48,60,72,84,96].map(x=>stroke(`M${x} 7V21`,'#445171',4)).join('')+
+   p('M10 14Q60 7 110 14Q114 15 114 22V29Q114 34 109 33Q60 24 11 33Q6 34 6 29V22Q6 15 10 14','#45556f')+
+   rect(68,13,24,17,4,'#f58c40')+p('M72 26L78 17L81 21L84 17L89 26Z',cream);break
  }
  const wide=[2,6,7,8,10,11].includes(n)
  if(i===2)return g(wide?'translate(-4 16) scale(1.067 1)':'translate(0 22)',hat)
  if(i===3)return g(wide?'translate(-3 2) scale(1.05 1)':'translate(0 6)',hat)
  if(i===4)return g(wide?'translate(6 7) scale(.9)':'translate(4 8) scale(.93)',hat)
+ if(i===0&&wide)return g('translate(0 -3)',hat)
  if(i===1&&wide)return g('translate(0 2)',hat)
  return hat
 }
@@ -143,7 +155,7 @@ function glassesArt(n,i){
  return g(`translate(${x} ${y})`,glasses)
 }
 function sleeveColor(n){
- return [null,'#f9e8cc','#5546a5','#fcfaf5',null,null,'#363b47','#1e705b','#ffb729','#252b3a','#b33845','#f7e6ca'][n]
+ return [null,'#f9e8cc','#403293','#fcfaf5',null,null,'#293547','#00745b','#ffba23','#25243d','#cc204d','#fff3cb'][n]
 }
 // Draw each garment inside the character's exact torso outline.
 function cloth(n){
@@ -157,43 +169,37 @@ function cloth(n){
  const trim=(y,size,color)=>stroke(`M-80 ${y-9}Q0 ${y+9} 80 ${y-9}`,color,size)
  const neck=(color,size=5)=>stroke('M-34 1Q0 34 34 1',color,size)
  switch(n){
- case 1:return panel('#2b5995')+neck('#183e73',9)+neck(base,3)+stroke('M0 18V84','#183e73',6)+buttons(26,snow)+
-   trim(67,8,'#173d73')+trim(67,4,base)+stroke('M-23 29L-19 42L-14 35L-10 42L-7 29',snow,3.5)+stroke('M14 49L22 44',base,4)
- case 2:return shirt+neck('#3d347f',6)+circle(0,40,14,'#e58f37')+circle(-1,38,12.6,'#ffce5a')+
-   g('rotate(-25 0 40)',stroke('M-14 36Q-31 41 -11 44Q0 46 13 44Q31 41 14 36','#ffb4db',3.6))+
-   g('translate(20 25) scale(.65)',p(sparkle,white))+circle(-18,29,2,'#bfbaff')
+ case 1:return panel('#1e5dba')+both(p('M-35 -5L-29 24L-35 77H-88V-5Z',base))+
+   neck('#163e7d',9)+neck(base,4)+stroke('M0 17V78','#103d7a',5)+buttons(26,snow)+
+   trim(64,10,'#153f84')+trim(64,4,base)+stroke('M-23 28L-19 43L-14 36L-10 43L-7 28','#ffca37',4)+
+   g('translate(10 27) scale(.37)',p(gemstar,white))
+ case 2:return shirt+neck('#7661ed',7)+trim(65,6,'#7156ed')+
+   g('rotate(-23 0 39)',circle(0,39,17,'#ff8235')+circle(0,37,15,'#ffc641')+
+   oval(0,39,28,7,'none','#eabadb',5)+p('M-16 35Q0 23 16 35Z','#ffcd41'))+
+   g('translate(20 24)',p(sparkle,white))+g('translate(-21 53) scale(.7)',p(sparkle,'#92dbff'))
  case 3:return shirt+p('M-57 -3H57L0 46Z','#1c4684')+stroke('M-43 1L0 38L43 1',snow,3)+
-   both(p('M0 33L-5 35L-13 56L-3 52L0 45Z','#f04d55'))+rect(-6,29,12,11,4,'#c43449')
- case 4:return both(p('M0 21C-22 7 -27 12 -26 25C-27 38 -22 43 0 29Z','#ed5154')+
+   trim(64,5,'#275991')+both(p('M0 33L-5 35L-13 56L-3 52L0 45Z','#f04d55'))+rect(-6,29,12,11,4,'#c43449')
+ case 4:return both(p('M0 26L-15 18Q-26 23 -17 42L-5 49L3 30Z','#b21a3f')+p('M0 21C-24 5 -31 9 -29 25C-30 40 -23 44 0 29Z','#ff3a62')+
    p('M-4 22L-16 19Q-22 26 -4 28Z','#bb3047'))+rect(-7,18,14,15,5,'#ff795f')
- case 5:return both(stroke('M-29 0L0 39','#186cc0',11)+stroke('M-32 0L-4 37','#4da7ef',3))+
-   circle(0,42,16,'#ec9d22')+circle(0,41,13,'#ffdc4f')+stroke('M-3 39l4 -4v12M-3 47h8','#ba700b',3)+g('translate(11 31) scale(.55)',p(sparkle,white))
- case 6:return shirt+stroke('M-47 4Q0 42 47 4','#222632',9)+stroke('M0 22V82','#8593a8',2)+
+ case 5:return both(stroke('M-29 0L0 39','#1563d3',14)+stroke('M-32 0L-4 37','#4da7ef',3))+
+   circle(0,42,18,'#e88924')+circle(0,40,16,'#ffcc29')+oval(0,40,12,12,'none','#ffed87',3)+stroke('M-3 39l4 -4v12M-3 47h8','#ba700b',3)+g('translate(11 31) scale(.55)',p(sparkle,white))
+ case 6:return shirt+stroke('M-47 4Q0 42 47 4','#141b35',12)+stroke('M-38 7Q0 39 38 7','#42c2cf',5)+stroke('M0 22V82','#79b1c5',3)+
    rect(-3,21,6,9,2,'#c2c9d5')+both(stroke('M-13 21V36',snow,2.5)+circle(-13,36,2.2,snow)+
-   p('M-3 44H-19Q-20 52 -29 56V63H-3Z','#252a38'))+trim(69,6,'#262b36')
- case 7:return shirt+trim(35,13,snow)+trim(59,13,snow)+p('M-36 1L-14 27L0 17L14 27L36 1Z','#ffdfa8')+circle(0,23,2,snow)
- case 8:return shirt+rect(-3,9,6,74,2,'#dc801e')+buttons(27,'#72462f')+
+   p('M-3 44H-19Q-20 52 -29 56V63H-3Z','#121e31'))+trim(69,6,'#146a82')+stroke('M15 35L21 29L27 35','#85f3e7',4)
+ case 7:return shirt+trim(35,15,snow)+trim(59,15,snow)+trim(35,4,'#ffd35b')+trim(59,4,'#ffd35b')+p('M-36 1L-14 27L0 17L14 27L36 1Z','#ffdfa8')+circle(0,23,2,snow)
+ case 8:return shirt+trim(61,6,'#ffef8e')+rect(-3,9,6,74,2,'#dc801e')+buttons(27,'#72462f')+
    both(rect(-25,44,17,10,3,'#dc801e')+rect(-25,42,17,8,2,'#ffdf8a')+circle(-16.5,46,1.6,'#cc7323')+
     p('M-41 0Q-38 15 -16 25L0 16V0Z','#e8881a')+p('M-41 0Q-38 10 -16 20L0 12V0Z','#ffcc4c'))
- case 9:return shirt+p('M-19 5L0 56L19 5Z',snow)+both(p('M-30 6L-19 23L-26 27L0 59L-18 5Z','#515a70')+
-   p('M0 23L-9 19Q-13 25 -9 31L0 27Z',pen))+circle(0,25,3.3,'#414a62')+circle(0,63,2.3,snow)
- case 10:return shirt+neck('#852a3b',9)+neck(snow,4)+
-   [-15,3].map(x=>g(`translate(${x} 0)`,stroke('M0 33H12L5 52',snow,5))).join('')+trim(67,4,snow)
- case 11:return shirt+both(stroke('M-25 -2L-21 35','#306ba9',11))+
+ case 9:return shirt+p('M-19 5L0 56L19 5Z',snow)+both(p('M-30 6L-19 23L-26 27L0 59L-18 5Z','#4d506e')+
+   p('M0 23L-11 18Q-15 25 -11 32L0 27Z','#ee335a'))+circle(0,25,4,'#aa1742')+circle(0,63,2.3,snow)
+ case 10:return shirt+both(p('M-30 -2L-27 64H-36L-49 -2Z','#951345'))+neck('#851139',11)+neck(snow,5)+
+   [-15,3].map(x=>g(`translate(${x} 0)`,stroke('M0 29H12L5 53',snow,6))).join('')+trim(67,4,snow)
+ case 11:return shirt+trim(19,4,'#f5ba55')+both(stroke('M-25 -2L-21 35','#306ba9',13))+
    rect(-29,28,58,50,5,'#306ba9')+p('M-88 35Q0 66 88 35V104H-88Z','#306ba9')+
    both(circle(21,34,4,'#20588a')+circle(21,33,3.2,gold))+
-   p('M-13 41H13V53Q0 64 -13 53Z','#1f527f')+p('M-13 40H13V51Q0 62 -13 51Z','#498ecb')+stroke('M-10 43H10','#9bd0eb',2)
+   p('M-13 41H13V53Q0 64 -13 53Z','#1f527f')+p('M-13 40H13V51Q0 62 -13 51Z','#498ecb')+g('translate(-6 41) scale(.265)',p(gemstar,'#ffe677'))
  default:return ''
  }
-}
-function garment(i,n){
- if(!n)return ''
- const fit=['translate(93 109) scale(.97 1.04)','translate(100 100) scale(1 1.03)','translate(101 120) scale(.94 .82)','translate(100 107) scale(1 1.02)','translate(100 108)']
- const piece=g(fit[i],cloth(n))
- // Follow the curve where the torso flows into the tail.
- if(i===0&&sleeveColor(n))return trimmed('M30 80H141Q160 168 112 195H30Z',piece)
- if(i===4&&sleeveColor(n))return trimmed('M40 80H142Q156 167 124 188H40Z',piece)
- return piece
 }
 function dressed(i,raw){
  const f=cleanFit(raw)
@@ -209,11 +215,11 @@ function portrait(i,f,style=0){
  if(i>=8)return coachPortrait(i,style,f)
  const id='portrait'+(++clipCount)
  const lift=f.look===3?26:f.look?13:0
- const z=(style?.64:i===2?.64:.685)-lift*.002
- const y=(style?6:i===2?6:i===6?-6:1)+lift
+ const z=(style?.64:[.61,.65,.65,.626,.61,.73,.62,.69][i])-lift*.002
+ const y=(style?6:[7,7,5,3,5,0,8,9][i])+lift
  const pose=style?signaturePose(i,style):i<5?mainPose(i,f):guestPose(i,f)
  return svg(`<defs><clipPath id="${id}">${circle(60,60,60,white)}</clipPath></defs><g clip-path="url(#${id})">`+
-  circle(60,60,60,backdrops[f.bg]||'#9fdae5')+g(`translate(${60-100*z} ${y}) scale(${z})`,pose)+'</g>','0 0 120 120','avatar')
+  circle(60,60,60,backdrops[f.bg]||'#9fdae5')+g(`translate(${60-(style?100:[84,94,95,87,89,75,86,86][i])*z} ${y}) scale(${z})`,pose)+'</g>','0 0 120 120','avatar')
 }
 function avatarFor(i,raw){return portrait(buddies[i]?i:0,cleanFit(raw))}
 function avatar(){return avatarFor(state.buddy,state.fit)}
@@ -221,11 +227,11 @@ function avatar(){return avatarFor(state.buddy,state.fit)}
 let trial,category,model
 const tabTitles={buddy:'Avatar',suit:'Suits',look:'Hats',specs:'Glasses',outfit:'Clothes',bg:'Scenes'}
 function swatch(k,n){
- if(k==='buddy')return avatarFor(n,{bg:trial.bg})
+ if(k==='buddy')return coachArt(n,0)
  if(k==='suit')return dressed(model,{...trial,suit:n})
  if(k==='bg')return `<i class="material" style="background:${fitBackground({bg:n})}"></i>`
  if(!n)return svg(oval(24,24,17,17,'none','currentColor',3)+stroke('M12 36L36 12','currentColor',3),'0 0 48 48','bare')
- if(k==='look')return svg(hatArt(n,0),['','7 -35 106 80','-7 -42 134 100','5 -41 110 87','0 -40 120 88','-25 -16 170 105','-13 -33 146 96','-11 -29 152 95','-16 -34 152 99','-5 -47 130 86','-10 -34 140 99','-12 -32 144 94'][n])
+ if(k==='look')return svg(hatArt(n,0),['','2 -35 116 80','-7 -42 134 100','-4 -40 134 90','0 -40 120 88','-25 -16 170 105','-13 -33 146 96','-11 -29 152 95','-16 -34 152 99','-9 -53 138 92','-10 -34 140 99','-12 -32 144 94'][n])
  if(k==='specs')return svg(glassesArt(n,0),'-5 16 130 85')
  const outline='M-22 10L-44 16L-59 33L-43 45L-33 35V72H33V35L43 45L59 33L44 16L22 10Q0 26 -22 10Z'
  const jacket=n===4||n===5?cloth(n):p(outline,sleeveColor(n))+trimmed(outline,cloth(n))

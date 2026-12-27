@@ -56,13 +56,13 @@ dialog:has(.closet){width:min(93vw,810px);max-width:96vw;padding:24px 28px 20px;
 .wearTabs{grid-template-columns:repeat(6,minmax(0,1fr))}
 .wearGrid[data-category=buddy]{grid-template-columns:repeat(4,minmax(0,1fr))}
 .wearGrid[data-category=buddy] button{font-size:13px;min-height:94px;overflow-wrap:anywhere}
-.wearGrid[data-category=buddy] button .avatar:first-child{width:min(64px,100%);height:auto;aspect-ratio:1}
-.wearGrid[data-category=buddy] .avatar *,.costume .suitMotion :is(.breathing,.guestMotion,.headMotion,.paw,.tailMotion){animation:none!important}
+.wearGrid[data-category=buddy] button .mascot:first-child{width:min(64px,100%);height:auto;aspect-ratio:1}
+.wearGrid[data-category=buddy] .mascot *,.costume .suitMotion :is(.breathing,.guestMotion,.headMotion,.paw,.tailMotion){animation:none!important}
 .wearGrid.suit-grid button:is([data-act="wear:9"],[data-act="wear:10"]):not([aria-pressed=true]){background:color-mix(in srgb,#9872ff 9%,var(--surface));border-color:color-mix(in srgb,#9872ff 50%,var(--line));box-shadow:0 2px color-mix(in srgb,#9872ff 50%,var(--line))}
 @media(max-width:735px){
  .wearTabs button{letter-spacing:-.25px;font-size:12px;min-height:36px}
  .wearGrid[data-category=buddy] button{font-size:12px;min-height:78px}
- .wearGrid[data-category=buddy] button .avatar:first-child{width:min(48px,100%)}
+ .wearGrid[data-category=buddy] button .mascot:first-child{width:min(48px,100%)}
 }
 @media(max-width:402px),(max-height:540px) and (max-width:620px){
  .wearTabs button{font-size:11px;padding-inline:0}
@@ -181,9 +181,9 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
 .coach-list label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .coach-list label:has(:checked){background:var(--selected);border-color:var(--blue);box-shadow:0 2px #1282bb;color:var(--blue)}
 .coach-list input:checked~.style-picked{display:block;pointer-events:none;animation:pop .25s ease-out}
-.coach-list .avatar{width:min(100%,62px);height:auto;aspect-ratio:1;pointer-events:none}
+.coach-list .mascot{width:min(100%,62px);height:auto;aspect-ratio:1;pointer-events:none}
 .coach-list strong{max-width:100%;overflow-wrap:anywhere}
-.coach-list .avatar *{animation:none!important}
+.coach-list .mascot *{animation:none!important}
 .coach-gallery #coach-style{border-top:2px solid var(--line);flex-shrink:0}
 .coach-gallery .style-caption{margin:9px 0}
 #coach-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted)}
@@ -198,7 +198,7 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
  .coach-gallery h2{font-size:22px}
  .coach-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
  .coach-list label{font-size:12px}
- .coach-list .avatar{width:min(100%,53px)}
+ .coach-list .mascot{width:min(100%,53px)}
  .gallery-actions{gap:6px;padding-top:13px}
  .gallery-actions button{min-height:40px;min-width:108px}
  #coach-caption{font-size:14px}
@@ -220,7 +220,7 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
  .coach-gallery .coach-list,.coach-gallery #coach-empty{height:auto;min-height:0;grid-column:1;grid-row:3/-1;margin:0 -4px}
  .coach-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
  .coach-list label{font-size:12px;padding:4px 2px}
- .coach-list .avatar{width:min(100%,50px)}
+ .coach-list .mascot{width:min(100%,50px)}
  .coach-gallery #coach-style{grid-column:2;grid-row:2/4;border:0;align-self:center}
  .coach-gallery .style-caption{margin-top:0}
  .coach-gallery .coach-looks{gap:7px}
@@ -255,7 +255,7 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
 @media(min-width:840px) and (min-height:716px){
  .coach-gallery .coach-list{gap:8px;grid-auto-rows:minmax(0,1fr);grid-template-rows:repeat(6,minmax(0,1fr))}
  .coach-gallery .coach-list label{padding:4px 2px;justify-content:center;gap:2px}
- .coach-gallery .coach-list .avatar{width:clamp(43px,calc(15.65dvh - 65px),54px)}
+ .coach-gallery .coach-list:not(.all-looks) .mascot{width:clamp(42px,calc(15.65dvh - 68px),53px)}
 }
 @media(max-width:510px) and (min-height:735px){
  .coach-gallery .coach-looks .mascot{height:clamp(80px,11.5dvh,102px)}
@@ -270,7 +270,11 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
  .mascot .duckBobs{transform-origin:154px 153px;animation:rippleRide 3.5s ease-in-out infinite}
  .mascot .swingLight{transform-origin:26px 98px;animation:swingLight 3.2s ease-in-out infinite}
  .mascot .skiTurn{transform-origin:100px 175px;animation:slalom 4.5s ease-in-out infinite}
- .mascot .dribble{transform-origin:173px 188px;animation:dribble 2.7s infinite}
+ .mascot .spinBall{transform-origin:173px 160px;animation:planeSpin 3.1s linear infinite}
+ .mascot .hoopLeap{transform-origin:92px 159px;animation:hoopLeap 4.2s ease-in-out infinite}
+ .mascot .frontProp{transform-origin:100px 150px;animation:planeSpin 1.7s linear infinite}
+ .mascot .boatRoll{transform-origin:98px 148px;animation:boatRoll 4.1s ease-in-out infinite}
+ .mascot .seaFoam{animation:cloudDrift 4.1s ease-in-out infinite}
  .mascot .spellStar{transform-origin:149px 116px;animation:gleam 2.7s ease-in-out infinite}
  .mascot .booHook{transform-origin:46px 135px;animation:beckon 5.6s ease-in-out infinite}
  .mascot .coastPropeller{transform-origin:184px 157px;animation:planeSpin 1.2s linear infinite}
@@ -294,11 +298,8 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
 @keyframes rippleRide{0%,100%{transform:rotate(4deg)}50%{transform:translate(-5px,-3px) rotate(-5deg)}}
 @keyframes swingLight{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-7deg)}}
 @keyframes slalom{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-2deg)}}
-@keyframes dribble{
- 0%,52%,100%{transform:none}
- 9%,29%{transform:translateY(16px) scale(1.08,.92);animation-timing-function:ease-out}
- 19%,39%{transform:translateY(-8px);animation-timing-function:ease-in}
-}
+@keyframes boatRoll{0%,100%{transform:rotate(-2deg)}50%{transform:translateY(3px) rotate(2deg)}}
+@keyframes hoopLeap{0%,30%,77%,100%{transform:none}38%,71%{transform:scale(1.01,.97)}56%{transform:translateY(-6px)}}
 @keyframes gleam{0%,100%{transform:scale(.65);opacity:.5}50%{transform:scale(1.2);opacity:1}}
 @keyframes beckon{0%,50%,86%,100%{transform:none}62%,76%{transform:rotate(8deg)}70%{transform:rotate(-3deg)}}
 @keyframes planeSpin{to{transform:rotate(360deg)}}
@@ -306,3 +307,74 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
 @keyframes ringBell{0%,26%,60%,100%{transform:none}33%,47%{transform:rotate(6deg)}40%,54%{transform:rotate(-6deg)}}
 @keyframes strum{0%,50%,100%{transform:none}10%,30%{transform:translateY(4px)}20%,40%{transform:translateY(-4px)}}
 @keyframes toBeat{0%,40%,100%{transform:none}10%,30%{transform:translateY(-2px)}20%{transform:translateY(1px)}}
+
+.closet-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding-right:37px;gap:8px;margin-bottom:10px;flex-shrink:0}
+.coach-gallery .closet-heading h2{margin:0;padding:0}
+.browse-kind{display:flex;background:var(--soft);border-radius:13px;padding:4px;gap:2px;flex-shrink:0}
+.browse-kind button{border-radius:10px;padding:7px 13px;font-size:14px;font-weight:900;line-height:1.15;color:var(--muted);transition:background .18s,color .18s}
+.browse-kind [aria-pressed=true]{color:white;background:#138bcb}
+.coach-list.all-looks{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:max-content;align-content:start}
+.coach-gallery .all-looks label{padding:6px 2px;gap:4px}
+.coach-gallery .all-looks .mascot{width:100%;height:86px}
+.coach-gallery .all-looks strong{display:grid;align-items:center;min-height:2.3em}
+.wearGrid[data-category=buddy] button>svg.mascot:first-child{width:100%;height:68px}
+.coach-list .mascot{pointer-events:none}
+.coach-list .mascot>rect:first-child,.wearGrid .mascot>rect:first-child{opacity:.4}
+@media(min-width:840px) and (min-height:551px){
+ .closet-heading{margin-bottom:0;padding-right:43px}
+ .browse-kind button{padding:8px 18px;font-size:15px}
+}
+@media(max-width:539px){
+ .closet-heading{flex-wrap:wrap;padding:0;margin-bottom:9px}
+ .closet-heading h2{flex-basis:100%}
+ .browse-kind{width:100%;gap:6px}
+ .browse-kind button{flex:1;font-size:13px}
+ .coach-list.all-looks{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .coach-gallery .all-looks .mascot{height:72px}
+ .wearGrid[data-category=buddy] button>svg.mascot:first-child{height:53px}
+}
+@media(max-height:550px) and (min-width:540px){
+ .closet-heading{margin:0}
+ .coach-list.all-looks{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .coach-gallery .all-looks .mascot{height:54px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .mascot .surfRise{transform-origin:89px 160px;animation:surfRise 4.2s ease-in-out infinite}
+ .mascot .surfDroplets{transform-origin:91px 184px;animation:surfSplash 4.2s ease-in-out infinite}
+ .mascot .surfFin{transform-origin:102px 125px;animation:finStroke 4.2s ease-in-out infinite}
+ .mascot .diveTail{transform-origin:147px 148px;animation:splashTail 4.2s ease-in-out infinite}
+ .mascot .peekOver{animation:peekOver 5.4s ease-in-out infinite}
+ .mascot .brushCurl{transform-origin:125px 162px;animation:brushCurl 5.4s ease-in-out infinite}
+ .mascot .takeOff{animation:liftBot 3.9s ease-in-out infinite}
+ .mascot .botSalute{transform-origin:147px 119px;animation:beckon 3.9s ease-in-out infinite}
+ .mascot .botSprint{transform-origin:94px 155px;animation:splashTail 3.9s ease-in-out infinite}
+ .mascot .loafRest{transform-origin:104px 175px;animation:loafRest 4.25s ease-in-out infinite}
+ .mascot .citrus{transform-origin:60px 19px;animation:citrus 8.5s ease-in-out infinite}
+ .mascot .skyRide{animation:liftBot 4.6s ease-in-out infinite}
+ .mascot .drakeClouds{animation:cloudDrift 4.6s ease-in-out infinite}
+ .mascot .toboggan{animation:glissade 4.8s ease-in-out infinite}
+ .mascot .kickFeet{transform-origin:164px 121px;animation:paddle 3.2s ease-in-out infinite}
+ .mascot .pipWing{transform-origin:94px 129px;animation:propSway 3.2s ease-in-out infinite}
+ .mascot .wiggleSwim{transform-origin:95px 90px;animation:swim 4.5s ease-in-out infinite}
+ .mascot .waterBubbles{animation:surface 4.5s ease-out infinite}
+ .mascot .booPeek{animation:drawClose 3s ease-in-out infinite}
+ .mascot .suitKitty{transform-origin:43px 152px;animation:beckon 4s ease-in-out infinite}
+ .mascot .suitFlap{transform-origin:45px 145px;animation:paddle 3.6s ease-in-out infinite}
+ .mascot.happy :is(.surfRise,.peekOver,.loafRest,.skyRide,.takeOff,.wiggleSwim,.toboggan){animation:littleJump .54s ease-in-out}
+}
+@keyframes surfRise{0%,100%{transform:translateY(4px) rotate(-2deg)}46%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes surfSplash{0%,97%,100%{opacity:.55;transform:scale(.79,.32)}46%{opacity:1;transform:scale(1.04,1.1)}}
+@keyframes finStroke{0%,100%{transform:rotate(-9deg)}35%,55%{transform:rotate(6deg)}}
+@keyframes splashTail{0%,100%{transform:rotate(-4deg)}27%,75%{transform:rotate(2deg)}45%{transform:rotate(-2deg)}}
+@keyframes peekOver{0%,40%,89%,100%{transform:none}50%,62%{transform:translateY(10px)}72%{transform:translateY(-3px)}}
+@keyframes brushCurl{0%,42%,95%,100%{transform:none}55%,67%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@keyframes liftBot{0%,100%{transform:translateY(4px)}50%{transform:translateY(-6px)}}
+@keyframes loafRest{0%,100%{transform:scale(1,.98)}50%{transform:scale(.99,1.025)}}
+@keyframes citrus{0%,30%,73%,100%{transform:none}40%{transform:rotate(14deg)}55%{transform:rotate(-12deg)}62%{transform:rotate(4deg)}}
+@keyframes cloudDrift{0%,100%{transform:translateX(-3px)}50%{transform:translateX(3px)}}
+@keyframes glissade{0%,100%{transform:translate(2px,0)}35%{transform:translate(-6px,1px)}75%{transform:translate(2px,-1px)}}
+@keyframes paddle{0%,25%,63%,100%{transform:none}34%,54%{transform:rotate(-8deg)}44%{transform:rotate(4deg)}}
+@keyframes swim{0%,100%{transform:translateY(3px) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes surface{0%,100%{opacity:0}0%{transform:translateY(10px)}25%,75%{opacity:1}100%{transform:translateY(-13px)}}
+@keyframes littleJump{0%,100%{transform:none}41%{transform:translateY(-6px)}78%{transform:translateY(2px)}}
+:is(.coach-list,.wearGrid[data-category=buddy]) .mascot *{animation:none!important}

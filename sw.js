@@ -1,5 +1,6 @@
 // Cache only wgatlingo assets. AI model and microphone services manage their own requests.
-const cacheName='wgatlingo-course-v7'
+const release='8'
+const cacheName='wgatlingo-course-v'+release
 const core=['./','wardrobe.js','suits.js','coach-styles.js','wardrobe.css','sync.js','sync.css','index.html','app.js','course.js','events.js','art.js','characters.js','roster.js','directory.js','polish.css','playback.css','navigation.js','resume.js','sound.js','selects.js','selects.css','practice.js','talk.js','community.js','lesson.js','local-speech.js','style.css','theme.css','responsive.css','lesson.css','community.css','talk.css','practice.css','assets/strokes.js','assets/hanzi-writer.min.js','assets/icon.svg','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest','assets/nunito-latin-wght-normal.woff2','assets/nunito-latin-ext-wght-normal.woff2','assets/hanzi.woff2','assets/baloo-2-latin-wght-normal.woff2']
 core.push('teaching.js','teaching.css')
 self.addEventListener('install',e=>e.waitUntil((async()=>{
@@ -25,11 +26,20 @@ self.addEventListener('fetch',e=>{
  const req=e.request
  if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return
  const url=new URL(req.url)
+ const version=url.searchParams.get('v')
  url.search='';url.hash=''
  const file=url.href.slice(self.registration.scope.length)||'./'
  if(!core.includes(file)&&!/^audio\/\d+\.mp3$/.test(file))return
  e.respondWith((async()=>{
   const cache=await caches.open(cacheName)
+  // A new release can go live while an earlier service worker controls this tab.
+  // Refresh the entry document online and keep each JS/CSS release together.
+  if(req.mode==='navigate'||(version&&version!==release)){
+   try{
+    const fresh=await fetch(req,{cache:'no-cache',signal:AbortSignal.timeout(3500)})
+    if(fresh.ok)return fresh
+   }catch{}
+  }
   let response=await cache.match(url.href)
   if(!response){
    response=await fetch(url.href)

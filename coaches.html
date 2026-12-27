@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#131f25">
+<title>Coach gallery · wgatlingo</title>
+<style>
+ body{margin:0;background:#131f25;color:#ecf7ff;font:700 17px/1.4 system-ui;display:grid;min-height:100dvh;place-items:center;text-align:center}
+ strong{display:block;color:#67d900;font-size:30px;margin-bottom:12px;letter-spacing:-1px}
+ a{color:#44c5ff}
+</style>
+<main><strong>wgatlingo</strong><a href="./#/profile/settings/coaches">Open the coach gallery</a></main>
+<script>
+// Older installed versions cache the entry document even when its URL changes.
+// Give this new visit the latest app shell without reloading other open lessons.
+async function updateShell(){
+ const workers=navigator.serviceWorker
+ if(!workers?.controller)return
+ const registration=await workers.getRegistration()
+ if(!registration)return
+ await registration.update()
+ const update=registration.installing||registration.waiting
+ if(!update)return
+ await new Promise(resolve=>{
+  function done(){
+   if(update.state==='activated'||update.state==='redundant')resolve()
+  }
+  update.addEventListener('statechange',done)
+  done()
+ })
+}
+Promise.race([updateShell().catch(()=>{}),new Promise(done=>setTimeout(done,6500))])
+ .then(()=>location.replace(document.querySelector('a').href))
+</script>
+</html>

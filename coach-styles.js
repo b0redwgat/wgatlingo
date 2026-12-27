@@ -34,8 +34,24 @@ function selectCoachStyle(n){
  el('style-name').textContent=titles[n]
  if(el('coach-stage'))el('coach-stage').innerHTML=coachArt(i,n)
  modal.querySelectorAll('.coach-looks button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===n)))
- const pic=modal.querySelector('.wg-coach-choices input:checked+.avatar,.coach-summary .avatar')
- if(pic)pic.outerHTML=portrait(i,{},n)
+ const list=el('coach-results')
+ if(list){
+  if(list.classList.contains('all-looks')){
+   const active=list.querySelector('input[value="'+i+'"][data-look="'+n+'"]')
+   const prev=list.querySelector('input:checked')
+   if(prev)prev.checked=false
+   if(active){
+    active.checked=true
+    active.closest('label').scrollIntoView({block:'nearest'})
+   }
+  }else{
+   const pic=list.querySelector('input:checked+.mascot')
+   if(pic)pic.outerHTML=coachArt(i,n)
+  }
+ }else{
+  const pic=modal.querySelector('.coach-summary .avatar')
+  if(pic)pic.outerHTML=portrait(i,{},n)
+ }
  bounce(modal.querySelector('.coach-looks button[aria-pressed=true] .mascot'))
  if(!s)render()
 }
@@ -190,7 +206,7 @@ function signatureFigure(i,n){
 }
 
 function baoScene(n,head){
- const body=bodyArt(0,{})
+ const body=sealBody()
  if(n===1){
   const blazer=p('M44 155Q44 106 75 99H123Q145 116 141 149L137 172Q112 191 60 181Q43 172 44 155','#23538a')+
    p('M58 110L100 151L134 106Z',snow)+paired(p('M56 113L98 151L68 145L72 134L54 128Z','#397cca'),96)+
@@ -201,8 +217,13 @@ function baoScene(n,head){
    circle(91,151,12,'#934734')+circle(91,150,10,'#ffcc48')+circle(91,150,5,'#ff9432')
   const flipper=p('M45 127Q26 124 29 146Q31 163 54 161L65 135Z','#346cc1')+
    stroke('M41 134L37 154','#ffd148',5)+oval(55,146,14,13,'#bedcf2')+oval(55,143,14,12,white)
-  return scope('tailMotion',playerTail(0))+scope('breathing',body+blazer+head('translate(25 15) rotate(6 60 60) scale(1.11)')+
-   g('translate(11 22) scale(.88)',scope('shipWheel',wheel+paired(flipper,91))))
+  const boat=p('M6 132L100 150L194 132Q179 193 100 193Q21 193 6 132','#e54445')+
+   p('M6 132L100 150L194 132Q186 152 170 165Q104 184 30 165Q16 156 6 132','#fef6dc')+
+   p('M4 126Q100 147 196 126Q198 132 191 137Q96 157 9 137Q4 133 4 126','#faaf2b')+
+   paired(circle(37,153,10,'#5275ae')+circle(37,153,6,'#223d68'),100)
+  const waves=p('M8 170Q27 190 50 177Q76 189 100 176Q123 190 150 177Q178 188 193 168Q191 197 148 191Q126 202 100 192Q76 200 50 191Q15 199 8 170','#23abe9')
+  return scope('boatRoll',blazer+head('translate(31 15) rotate(5 60 60) scale(1.13)')+boat+
+   g('translate(42 50) scale(.64)',scope('shipWheel',wheel+paired(flipper,91))))+scope('seaFoam',waves)
  }
  const scarf=p('M86 116Q100 95 147 95Q175 92 193 70Q198 84 191 99Q176 124 118 113','#da3253')+
   trimmed('M86 116Q100 95 147 95Q175 92 193 70Q198 84 191 99Q176 124 118 113',stroke('M180 79Q183 103 193 104M168 86Q173 109 182 112','#ffe9ca',6))+
@@ -211,10 +232,11 @@ function baoScene(n,head){
  const snowball=circle(34,114,29,'#b9d6ee')+circle(32,110,27,white)+circle(19,113,3.6,'#dbf0ff')+circle(25,120,2.4,'#dbf0ff')
  const hug=p('M84 126Q95 127 92 140Q85 164 48 151C33 144 38 132 49 133Q66 138 76 130Z','#a9cde9')+
   p('M82 123C104 124 81 158 47 145Q29 136 47 131Q67 135 82 123','#f3fbff')
- const back=scope('tailMotion',g('translate(-3 0)',playerTail(0)))
- return back+scope('breathing',body+scarf+head('translate(37 14) rotate(-8 60 50) scale(1.09)')+
-  g('rotate(-18 132 148)',p('M129 124C159 111 168 141 183 141Q189 160 162 159Q136 156 129 124','#c3e2f7'))+
-  scope('snowToss',snowball+hug))
+ const sled=stroke('M5 162Q4 187 42 187H179','#ff5c55',10)+stroke('M56 162V182M144 162V182','#cd254d',9)+
+  rect(28,155,151,16,8,'#9c4534')+rect(28,153,151,10,5,'#ffaf49')
+ return scope('toboggan',g('rotate(-5 100 145)',g('translate(0 -6)',playerTail(0))+g('translate(0 26) scale(1 .71)',body)+sled+scarf+
+  head('translate(39 12) rotate(8 60 50) scale(1.09)')+p('M129 126C149 123 172 138 180 152Q167 165 139 148Q130 141 129 126','#c3e2f7')+
+  scope('snowToss',snowball+hug)))
 }
 
 function mapleScene(n,head){
@@ -230,7 +252,11 @@ function mapleScene(n,head){
    oval(99.5,134,34.5,11,'#fff')+oval(99.5,135,29,8,'#91c63b')+
    p('M99 141Q82 135 89 132Q93 130 99 134Q107 128 111 132Q116 136 99 141','#f5ffcf')+
    p('M97 160Q86 163 85 152Q93 151 97 160M98 160Q99 149 111 150Q109 160 98 160','#25bd87')
-  return ears+legs+scope('breathing',apron+head('translate(32 12) rotate(-5 60 60) scale(1.12)')+scope('teaHug',mug+paws))
+  const counter=rect(8,167,184,17,8,'#ad5939')+rect(4,157,192,14,7,'#ffb66a')
+  const pot=oval(41,145,25,20,'#1e947f')+oval(41,126,17,5,'#64dab2')+circle(41,118,6,'#f9d242')+
+   stroke('M28 151Q10 147 8 128','#1d927d',10)+stroke('M35 143Q39 151 49 141','#a6f5b6',5)
+  return scope('breathing',apron+head('translate(52 13) rotate(9 60 60) scale(1.07)'))+counter+
+   pot+g('translate(39 11) scale(.91)',scope('teaHug',mug+paws))
  }
  const vest=rect(49,98,99,84,30,'#34825e')+p('M58 108L94 147L137 105','#ffbc35')+
   rect(84,121,22,16,7,'#ff863e')+g('rotate(-19 38 116)',rect(21,104,37,57,12,'#326c5d')+rect(17,96,46,22,11,'#66d7a6'))
@@ -239,24 +265,23 @@ function mapleScene(n,head){
   p('M54 143L72 134L83 141L94 159L80 153L54 164M121 137L145 127V161L130 159Z','#8fd67e')+
   stroke('M68 160Q73 167 80 165M89 159L94 153M103 153Q109 162 117 158','#ad7141',3.8)+
   stroke('M120 149L135 137M122 136L134 149','#f35443',5)
- return ears+legs+scope('breathing',vest+head('translate(36 15) rotate(7 60 60) scale(1.09)')+
-  g('rotate(-5 100 155)',map+paired(oval(50,151,12,15,'#613534'),100)))
+ const step=g('rotate(-8 100 167)',legs)
+ const point=stroke('M143 136Q184 127 179 100','#613534',21)+circle(177,99,14,'#613534')+circle(167,99,7,'#613534')
+ return ears+step+scope('breathing',vest+point+head('translate(28 16) rotate(11 60 60) scale(1.08)')+
+  g('translate(-9 30) scale(.84) rotate(9 100 155)',map+oval(51,151,15,17,'#613534')))
 }
 
 function togifScene(n,head){
  if(n===1){
-  const boots=paired(g('rotate(18 73 175)',rect(53,167,37,23,11,'#2077c8')),100)
-  const wing=p('M80 125L16 84Q1 76 2 94L11 122L67 151Z','#1c6299')+
-   p('M80 119L13 82Q1 76 2 92L13 115L67 145Z','#ffba32')+
-   p('M14 91L43 108L50 126L22 111Z','#fff1c2')
-  const jacket=rect(52,107,96,71,26,'#a85633')+stroke('M100 132V176','#723a30',6)+
-   paired(p('M59 118L98 141L83 156L58 132','#ffcb87'),100)+
-   circle(120,157,8,'#ffce43')+circle(120,157,4,'#db6d31')
-  const arms=paired(stroke('M61 135L24 128','#82412e',23)+stroke('M34 121L32 136','#ffe1a5',7)+
-   rect(4,113,26,26,11,'#48b7ff')+rect(15,108,12,14,6,'#61ccff'),100)
-  const scarf=p('M114 117C148 117 156 75 185 74L177 88L192 88Q163 116 120 132','#e53243')+
-   stroke('M60 126Q99 145 142 121','#fb443f',14)
-  return scope('jetFlight',g('rotate(-6 100 120)',paired(wing,100)+boots+arms+jacket+scarf+head('translate(36 25) rotate(5 60 66) scale(1.03 .91)')))
+  const wings=paired(p('M106 138L13 121Q-3 119 9 137L22 154L103 162Z','#f39c21')+
+   p('M104 135L14 118Q-3 117 10 130L26 142L103 154Z','#ffdb47')+
+   p('M21 119L31 145L50 148L40 122Z','#fff4b8'),100)
+  const fuselage=rect(48,110,104,62,27,'#e54941')+
+   oval(100,150,44,35,'#ff6346')+circle(100,150,28,'#a12f38')+circle(100,150,21,'#442e4a')
+  const prop=scope('frontProp',paired(rect(39,143,60,14,7,'#c3eaff')+rect(47,143,8,14,1,white),100))+
+   circle(100,150,13,'#ffac18')+circle(98,148,8,'#ffdc43')
+  const scarf=p('M114 108C148 108 156 73 185 71L177 85L192 85Q159 112 120 122','#f83e49')
+  return scope('jetFlight',g('rotate(-6 100 120)',wings+fuselage+scarf+head('translate(41 26) rotate(3 60 66) scale(.98 .85)')+prop))
  }
  const wheels=paired(rect(16,141,36,49,11,'#172c48')+rect(17,137,34,46,10,'#34496a')+
   stroke('M25 143V167','#506281',6),100)
@@ -265,20 +290,25 @@ function togifScene(n,head){
   oval(103,158,25,19,'#fff4cf')+g('translate(86 140) scale(.72)',bolt)+
   paired(rect(41,145,20,9,4.5,white),100)
  const wheel=stroke('M67 140Q100 104 133 140','#243956',10)+paired(rect(49,123,30,24,10,'#298ee0')+rect(49,121,30,21,9,'#62ccff'),100)
- return scope('roadRide',g('rotate(4 100 149)',wheels+rect(49,99,102,54,22,'#aa233a')+
-  head('translate(27 0) rotate(-8 66 89) scale(1.15 1.04)')+kart+wheel))
+ const flag=g('translate(12 20) scale(.89) rotate(5 167 130)',stroke('M162 45V152','#889bb5',5)+
+  rect(161,43,38,36,5,white)+Array.from({length:9},(_,j)=>j%2?'':rect(161+(j%3)*12.6,43+Math.floor(j/3)*12,12.6,12,1,'#26344e')).join(''))
+ return scope('roadRide',g('rotate(4 100 149)',flag+wheels+rect(49,99,102,54,22,'#aa233a')+
+  head('translate(18 5) rotate(-11 66 89) scale(1.12 1.01)')+kart+wheel))
 }
 
 function beanScene(n,head){
  if(n===1){
-  const robe=rect(40,94,120,86,28,'#6bd5c8')+stroke('M66 111L98 144M132 111L91 155',white,13)+
-   paired(p('M53 116Q25 119 26 152H68V121','#2ab3bd')+oval(50,154,19,13,'#bf7640'),100)
   const pool=oval(100,164,99,26,'#1ca4c2')+oval(100,159,98,23,'#64deee')+
    stroke('M70 158H101M82 170H132M28 163H51','#d0ffff',5)
   const duck=p('M133 150Q121 175 156 173Q178 173 177 150Q173 154 160 154Z','#ffbe1d')+
    circle(144,145,14,'#ffdf37')+rect(123,145,13,7,3.5,'#ff801d')+circle(139,142,3,'#643113')+
    oval(156,162,10,6,'#ffdf37')
-  return scope('breathing',robe+head('translate(31 14) scale(1.15)'))+pool+scope('duckBobs',duck)
+  const tub=p('M12 144H188Q183 186 165 191H35Q15 188 12 144','#c47a45')+
+   [41,67,99,131,157].map(x=>stroke('M'+x+' 165v20','#a25a34',4)).join('')+
+   stroke('M19 171Q100 193 181 171','#804129',6)
+  const fruit=circle(52,138,12,'#ff9c11')+p('M53 128Q41 135 36 118Q46 116 53 128','#62bd55')
+  return tub+g('translate(8 37) scale(.92 .7)',pool)+scope('breathing',head('translate(21 16) rotate(-4 60 60) scale(1.27)'))+
+   g('translate(0 -15)',scope('duckBobs',duck))+fruit+stroke('M74 151H117M36 156H61','#caffff',5)
  }
  const shirt=rect(51,102,98,82,28,'#fd5a50')+p('M60 112L76 143L97 132L121 146L139 112Z','#fff0ac')+
   stroke('M97 132V181','#cb3e42',4)+circle(98,154,3,white)+circle(98,169,3,white)+
@@ -287,8 +317,11 @@ function beanScene(n,head){
   oval(52,131,26,9,'#fff3d2')+oval(52,132,20,5,'#fde09a')+stroke('M59 132L66 116','#ff9b32',6)+
   stroke('M44 132L34 105','#9c5d43',3)+p('M12 116Q19 101 28 96Q42 91 57 101Z','#ff4768')+
   p('M21 113L28 96L43 105Z','#ffeb99')+stroke('M44 163L38 158','#c57e49',5)+oval(31,148,13,12,'#b36c40')
- return toePair('#864327')+scope('breathing',shirt+p('M130 123Q141 116 149 132C159 149 143 166 128 148Q110 129 130 123','#b46b39')+
-  head('translate(40 14) rotate(6 60 60) scale(1.10)')+coco)
+ const raft=oval(104,151,89,37,'#eb444a')+oval(104,145,89,32,'#fff5dc')+
+  paired(p('M16 153Q30 172 60 173L70 147L32 132Z','#fb534e'),104)
+ return scope('boatRoll',raft+g('translate(6 9) rotate(9 100 101)',shirt+
+  head('translate(40 14) rotate(6 60 60) scale(1.10)')+coco)+
+  g('rotate(18 144 164)',oval(155,171,16,22,'#a45931')+oval(123,171,16,22,'#b86a3a')))
 }
 
 function jadeScene(n,head){
@@ -304,7 +337,9 @@ function jadeScene(n,head){
   const lantern=stroke('M26 98V119M26 153V180','#ffbc2d',5)+rect(12,112,28,8,4,'#ffd74a')+rect(13,152,26,9,4,'#ffa824')+
    rect(2,118,48,36,15,'#e7243d')+oval(26,136,14,18,'#ff753c')+g('translate(26 136) scale(1.25)',p(sparkle,'#fff48b'))+
    rect(20,164,12,16,5,'#ff4d46')
-  return tail+toePair('#109779')+scope('breathing',robe+head('translate(38 9) rotate(6 60 60) scale(1.1)')+rod+scope('swingLight',lantern))
+  const ribbons=p('M83 115Q40 125 19 106Q26 148 62 150L100 127L134 150Q185 143 186 115Q146 134 115 110','#b91648')
+  const shoes=g('rotate(23 95 170)',rect(56,162,38,22,10,'#058774'))+g('rotate(-28 128 179)',rect(116,163,38,22,10,'#059776'))
+  return tail+shoes+scope('breathing',ribbons+g('rotate(-12 108 125)',robe)+head('translate(38 11) rotate(13 60 60) scale(1.13)')+rod+scope('swingLight',lantern))
  }
  const cape=p('M60 112Q50 143 5 153Q37 190 87 169L158 153L139 113Z','#6a46c9')+
   rect(51,101,98,72,30,'#4845ab')+stroke('M59 115Q97 154 141 112','#b2a7ff',9)+
@@ -314,46 +349,45 @@ function jadeScene(n,head){
   stroke('M36 153Q53 173 83 176','#fff4ac',7)
  const wand=stroke('M129 152L170 88','#ffab36',7)+g('translate(142 62) rotate(13 24 24) scale(1.13)',p(gemstar,'#ffce36'))+
   g('translate(169 88) scale(1.36)',p(sparkle,'#fffbae'))+oval(144,131,12,12,'#2acc9e')
- return scope('moonFloat',cape+moon+oval(62,151,11,15,'#1fc7a0')+head('translate(25 10) rotate(-6 60 60) scale(1.09)')+wand)
+ return scope('moonFloat',g('rotate(9 98 109)',cape+moon+oval(62,151,11,15,'#1fc7a0')+head('translate(21 12) rotate(-14 60 60) scale(1.13)')+wand))
 }
 
 function pipScene(n,head){
  const coat='#254987'
  const body=rect(46,61,108,115,48,coat)+rect(58,83,84,84,38,white)
- const top=head('translate(31 1) scale(1.15)')
+ const top=head(n===1?'translate(31 5) rotate(4 60 60) scale(1.14)':'translate(34 6) rotate(6 60 60) scale(1.08)')
  if(n===1){
-  const skis=paired(p('M42 150Q46 139 74 141L87 186Q84 198 48 195Q29 194 33 180Z','#ff4343')+
-   p('M43 149Q52 140 73 143L82 178Q85 189 47 188Q37 187 39 176Z','#3f96fc')+
-   stroke('M45 176H76','#acfbff',6)+oval(60,157,21,11,'#ffb833'),100)
+  const skis=paired(g('rotate(17 57 170)',rect(11,158,87,23,11,'#ee3447')+rect(9,154,87,21,10,'#ffba3c')+
+   stroke('M22 164H40','#fff3b8',7)+rect(52,146,32,28,11,'#4871c2')+rect(50,147,34,9,5,'#a2f0ff')),100)
   const wings=paired(stroke('M36 105L6 173','#a4d9fa',6)+stroke('M3 158L19 163','#4e79b5',6)+
    p('M57 88Q44 94 17 112C3 127 19 145 61 123Z',coat),100)
   const jacket=p('M48 91Q96 111 152 94L150 134Q130 174 67 154Q45 139 48 91','#2b90df')+
    stroke('M58 129Q94 157 144 124','#94f5ff',7)
   const scarf=p('M120 104Q161 116 191 86Q194 96 181 105L199 109Q161 137 116 119','#d32e46')+
    stroke('M55 102Q100 136 145 105','#ff474d',19)
-  return scope('skiTurn',g('rotate(-6 100 100)',wings+body+jacket+scarf+top+skis))
+  return scope('skiTurn',g('translate(4 6) scale(.935) rotate(-10 100 100)',wings+body+jacket+scarf+top+skis))
  }
  const jersey=p('M48 102Q100 133 151 103L149 144Q125 185 63 162L48 133Z','#02a79d')+
   stroke('M61 110L98 134L135 111M63 155Q102 178 141 151','#ffd039',6)+
   oval(99,142,6,6,'none',white,4)+oval(99,153,7,6,'none',white,4)
  const ball=circle(173,160,28,'#ef6d25')+circle(170,156,24,'#ff9236')+
   stroke('M148 148Q173 158 197 173M156 181Q164 151 188 137M151 173Q155 153 146 155M201 155Q182 152 178 185','#863738',3.6)
- const arms=p('M66 125Q25 127 8 90Q4 79 17 84Q36 99 64 84ZM140 111Q167 92 194 117Q199 128 173 126Q150 126 143 139Z',coat)
- return g('rotate(-5 100 130)',oval(68,178,24,12,'#ffb419')+oval(130,172,23,11,'#ffb419')+scope('breathing',body+arms+top+jersey))+
-  g('translate(31 22) scale(.83)',scope('dribble',ball))
+ const arms=p('M68 124Q20 153 9 121Q7 116 21 115Q49 109 61 96Z',coat)
+ const jump=p('M133 117Q169 96 165 71Q182 63 186 91Q189 120 148 137','#28548b')
+ return scope('hoopLeap',g('rotate(-7 100 130)',g('rotate(37 75 160)',oval(58,166,24,12,'#ffb419'))+
+  g('rotate(-31 118 171)',oval(129,175,24,12,'#ffb419'))+body+arms+top+jersey+jump)+
+  g('translate(36 -83) scale(.82)',scope('spinBall',ball)))
 }
 
 function mochiScene(n,head){
- const tail=scope('tailMotion',p('M120 140Q161 169 186 120C201 158 164 188 119 181Z','#fa5477')+
-  p('M120 154Q171 179 187 124Q198 188 119 187','#ffa6c3'))
- const top=head(n===1?'translate(10 -3) rotate(-7 90 90) scale(1.46)':'translate(11 2) rotate(4 90 90) scale(1.45)')
+ const top=head(n===1?'translate(18 3) rotate(-14 90 90) scale(1.31)':'translate(4 0) rotate(-6 90 90) scale(1.38)')
  if(n===1){
   const dress=p('M69 100Q78 142 37 159Q55 188 123 176L154 161Q133 147 131 101','#db306c')+
    p('M72 120Q59 147 31 154Q51 179 79 165Q96 187 125 165Q151 176 163 151Q137 144 126 117','#fb5888')+
    paired(p('M99 135Q65 111 72 143Q82 153 99 136','#ffd74a'),100)+circle(100,136,8,'#ffe99b')
   const toes=oval(92,182,14,11,'#ff98ac')+oval(133,173,14,11,'#ff98ac')
   const flower=[0,72,144,216,288].map(a=>g('rotate('+a+' 151 139)',oval(151,126,10,13,'#fff2e5'))).join('')+circle(151,139,11,'#ffb519')
-  return toes+scope('breathing',stroke('M68 119Q32 143 22 116','#ff9bb5',22)+dress+top+
+  return toes+scope('breathing',stroke('M68 119Q32 143 22 116','#ff9bb5',22)+g('rotate(13 100 126)',dress)+top+
    g('rotate(20 149 150)',stroke('M150 142V174','#338979',6)+flower+oval(136,153,13,9,'#ff9bb5')))
  }
  const dress=p('M62 118Q54 151 41 169Q95 193 151 169Q133 132 130 113Z','#8057df')+
@@ -362,13 +396,15 @@ function mochiScene(n,head){
   p('M99 174L59 141C49 131 66 118 79 131Q87 113 100 125V174','#ae81ff')+
   stroke('M78 130L94 160','#d5b3ff',5),100)+circle(100,149,21,'#fcf5ff')+circle(104,143,13,'#d7efff')+
   g('translate(109 138)',p(sparkle,white))+paired(oval(62,150,12,15,'#ff8daf'),100)
- return tail+scope('breathing',dress+top+g('translate(7 22) scale(.93)',shell))
+ const fluke=p('M113 165Q146 173 159 140Q141 113 159 93Q180 104 176 129Q183 115 203 119Q204 154 171 155Q151 200 104 188Z','#21c1ba')+
+  p('M162 146Q165 116 160 110Q171 126 162 146M174 144Q187 133 196 131Q192 143 174 144','#8ef4ef')
+ return scope('wiggleSwim',fluke+dress+top+g('translate(2 18) scale(.94)',shell))
 }
 
 function booScene(n,head){
- const top=head('translate(14 11) scale(1.43)')
+ const top=head(n===1?'translate(15 20) rotate(7 60 60) scale(1.35)':'translate(18 8) rotate(-9 60 60) scale(1.34)')
  if(n===1){
-  const cloak=p('M40 112C51 168 16 152 8 180Q41 191 103 166Q144 188 191 176Q150 142 163 102','#5637a7')+
+  const cloak=p('M5 96Q34 88 89 127Q156 86 193 98C166 122 165 154 196 174Q125 201 103 166Q46 191 4 175Q35 146 5 96','#6742ba')+
    paired(g('translate(34 170) scale(.7)',p(sparkle,'#dda3ff')),100)
   const spellbook=p('M37 143Q62 131 100 152Q133 131 163 143L157 177L100 191L43 177Z','#542987')+
    paired(p('M100 156Q71 138 35 144L44 172Q74 167 100 185Z','#ec9a39')+
@@ -382,7 +418,9 @@ function booScene(n,head){
  const hook=stroke('M45 143Q14 155 17 112','#aa8af0',25)+
   p('M11 97C-7 82 4 60 23 66Q-1 75 17 88Q24 92 24 104H12Z','#cff3ff')+rect(3,100,32,14,7,'#ffc231')
  const hand=p('M138 137Q145 126 175 118Q199 106 197 126Q193 150 155 156Z','#b79aff')
- return scope('guestMotion',top+sash+hand+g('translate(2 0)',scope('booHook',hook)))
+ const coat=p('M38 114L26 173Q106 193 171 173L157 111Z','#1d417a')+
+  p('M69 114L65 175L123 176L129 116Z','#fff3cf')+stroke('M69 163H121M69 174H121','#fc5057',6)
+ return scope('guestMotion',coat+top+g('translate(0 -6)',sash)+g('translate(-7 8)',hand)+g('translate(2 0)',scope('booHook',hook)))
 }
 
 function coachSummary(){
@@ -396,13 +434,15 @@ function coachGallery(){
  const title=j=>coachNames[j]===coaches[j]?coaches[j]:coachNames[j]+' · '+coaches[j]
  const lens=svg(oval(20,20,13,13,'none','currentColor',5)+stroke('M30 30L41 41','currentColor',5))
  pop(`<div class="coach-gallery">
-  <h2>Choose your coach</h2>
+  <div class="closet-heading">
+   <h2>Choose your coach</h2>
+   <div class="browse-kind" role="group" aria-label="Browse by">
+    <button type="button" aria-pressed="true" aria-controls="coach-results">Coaches</button>
+    <button type="button" aria-pressed="false" aria-controls="coach-results">Outfits</button>
+   </div>
+  </div>
   <div class="coach-search">${lens}<input id="coach-filter" class="wg-field" placeholder="Animal, name or style" aria-label="Search coaches by animal, name or style" type="search" autocomplete="off" enterkeyhint="search" aria-controls="coach-results"></div>
   <div id="coach-results" class="coach-list wg-coach-choices" role="radiogroup" aria-label="All coaches">
-  ${coaches.map((name,j)=>`<label title="${safe(title(j))}">
-   <input type="radio" name="wg-coach" aria-label="${safe(name)}" value="${j}" ${i===j?'checked':''}>
-   ${portrait(j,{},coachChoice(j))}<strong>${safe(name)}</strong>${icon('check','style-picked')}
-  </label>`).join('')}
   </div>
   <div id="coach-empty" hidden><strong role="status">No coaches found</strong>${link('Clear search','coachClear')}</div>
   <div id="coach-stage" aria-hidden="true">${coachArt(i,coachChoice(i))}</div>
@@ -411,8 +451,30 @@ function coachGallery(){
  </div>`,true)
  const list=el('coach-results'),filter=el('coach-filter'),empty=el('coach-empty')
  const reveal=trackPickerSize(list,'label:has(:checked)')
- const rows=Array.from(list.querySelectorAll('label'))
- const keys=coaches.map((name,j)=>fold([name,coachNames[j],'Classic',...collections[j]].join(' ')))
+ const browse=[...modal.querySelectorAll('.browse-kind button')]
+ let rows,keys
+ function fill(outfits){
+  list.classList.toggle('all-looks',outfits)
+  list.setAttribute('aria-label',outfits?'All coach outfits':'All coaches')
+  empty.querySelector('strong').textContent=outfits?'No outfits found':'No coaches found'
+  keys=[]
+  list.innerHTML=coaches.map((name,j)=>(outfits?[1,2]:[coachChoice(j)]).map(n=>{
+   const label=outfits?collections[j][n-1]:name
+   const description=outfits?title(j)+' · '+label:title(j)
+   keys.push(fold([name,coachNames[j],...(outfits?[label]:['Classic',...collections[j]])].join(' ')))
+   const selected=state.coach===j&&coachChoice(j)===n
+   return `<label title="${safe(description)}"><input type="radio" name="wg-coach" aria-label="${safe(outfits?description:name)}" value="${j}" data-look="${n}" ${selected?'checked':''}>
+    ${coachArt(j,n)}<strong>${safe(label)}</strong>${icon('check','style-picked')}</label>`
+  }).join('')).join('')
+  rows=Array.from(list.querySelectorAll('label'))
+  filter.oninput()
+ }
+ browse.forEach((button,idx)=>button.onclick=()=>{
+  if(button.getAttribute('aria-pressed')==='true')return
+  browse.forEach((b,j)=>b.setAttribute('aria-pressed',String(idx===j)))
+  fill(idx===1)
+  chime('switch')
+ })
  filter.oninput=()=>{
   const query=filter.value.trim().split(/\s+/).map(fold)
   rows.forEach((row,j)=>{row.hidden=!query.every(term=>keys[j].includes(term))})
@@ -442,6 +504,10 @@ function coachGallery(){
  list.onchange=e=>{
   if(!e.target.checked)return
   state.coach=Number(e.target.value)
+  if(list.classList.contains('all-looks')){
+   const n=Number(e.target.dataset.look)
+   state.coachStyles=coaches.map((_,j)=>j===state.coach?n:coachChoice(j))
+  }
   save()
   el('coach-stage').innerHTML=coachArt(state.coach,coachChoice(state.coach))
   el('coach-style').innerHTML=styleControls()
@@ -450,5 +516,5 @@ function coachGallery(){
   bounce(e.target.nextElementSibling)
   if(!s)render()
  }
- reveal()
+ fill(false)
 }

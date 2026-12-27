@@ -160,4 +160,4 @@ modal.addEventListener('close',()=>{
 })
 keepStreak();save();routes.start()
 if(!storageOK)toast('Storage is disabled. Export your progress in Settings before leaving.')
-if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+if(location.protocol==='https:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})
