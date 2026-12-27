@@ -77,20 +77,31 @@ function launch(mode,list,title,node=null){
  let qs=[]
  const add=(w,kind)=>{
   if(kind==='pinyin'&&!w.py)kind='meaning'
-  if(kind==='listen'&&!chinese()&&(!state.voiceLevel||!courseVoice()))kind='reverse'
+  if(kind==='listen'&&(!state.voiceLevel||!chinese()&&!courseVoice()))kind='reverse'
   qs.push({w,kind})
  }
  if(mode==='lesson'){
   list.forEach((w,i)=>{
-   add(w,'meaning')
+   add(w,i%2?'scene':'meaning')
    if(i===1)add(list[0],'listen')
   })
+  if(frameFor(list[0]))add(list[0],'pattern')
   add(list[2],'reverse');add(list[1],'build');add(list[3],voice)
+ }else if(mode==='frames'){
+  list.forEach(w=>add(w,'pattern'))
+  list.forEach(w=>add(w,'compose'))
+ }else if(mode==='recall'){
+  list.forEach((w,i)=>add(w,i%3===0?'build':i%3===1?'reverse':'meaning'))
  }else if(mode==='match'){
   for(let i=0;i<list.length;i+=4)qs.push({w:list[i],kind:mode,rows:list.slice(i,i+4)})
  }else{
   const cycle=mode==='legend'?['build','listen','reverse','pinyin',voice,'meaning']:['meaning','reverse','listen','build','pinyin',voice]
   list.forEach((w,i)=>add(w,w.id>=words.length?'tones':['mixed','mistakes','legend'].includes(mode)?cycle[i%cycle.length]:mode))
+ }
+ if(mode==='mixed'&&node===6){
+  for(const frame of unitFrames(state.unit)){
+   add(words[frame.id],state.framesDone[frame.id]?'compose':'pattern')
+  }
  }
  s={mode,title,node,pool:labUnit,qs,i:0,score:0,miss:0,start:Date.now(),xp:mode==='legend'?40:node!==null&&current(state.unit)===node?15:10}
  if(mode==='match'){
@@ -130,6 +141,7 @@ function lessonProgress(){
 const pronounce=(w,show=true)=>`<div class="phrase">${show&&state.py&&w.py?`<div>${w.py}</div>`:''}<strong lang="${targetLang()}" dir="auto">${w.zh}</strong></div>`
 function promptFor(q,draft){
  const w=q.w,mode=q.kind,show=s.mode!=='legend'
+ if(frameQuestion(q))return framePrompt(q,draft)
  const phrase=pronounce(w,show&&mode!=='pinyin')
  const hint=mode==='meaning'&&show&&s.mode!=='mistakes'
  const intro=`<div class="phraseRow">${mascot()}<div class="message">${playBtn(w.id)}${hint?btn(phrase,'hint','show-hint','aria-label="Show meaning of '+w.zh+'" title="Show meaning"'):phrase}</div></div>`
@@ -176,15 +188,16 @@ function promptFor(q,draft){
   draft.options=s.opts.map(w=>w.id)
   s.upgraded=true
  }
- const lead=mode==='listen'||mode==='tones'?audio:mode==='reverse'?english:intro
+ const scene=mode==='scene'?`<div class="frame-instruction">${mascot()}<div class="message">${safe(sceneFor(w).prompt)}</div></div>`:''
+ const lead=scene?scene:mode==='listen'||mode==='tones'?audio:mode==='reverse'?english:intro
  const assisted=mode==='listen'&&show&&(s.mode==='lesson'||(state.known[w.id]||0)<3)
  return lead+'<div class="choices">'+s.opts.map((a,i)=>btn(`<small>${i+1}</small><span>${mode==='meaning'?a.en:mode==='pinyin'?a.py:mode==='tones'?a.py+' · Tone '+(1+a.id%4):pronounce(a,show&&(mode!=='listen'||assisted))+(assisted?'<span class="listen-gloss">'+a.en+'</span>':'')}</span>`,'choose:'+i,'choice','aria-pressed="false"')).join('')+'</div>'
 }
-const questionTitles={meaning:'What does this mean?',reverse:'Choose the correct translation',listen:'What do you hear?',pinyin:'Choose the correct pinyin',tones:'Which tone do you hear?',build:'Write this in Chinese',type:'Translate into Mandarin',speak:'Speak this phrase',match:'Tap the matching pairs'}
+const questionTitles={pattern:'Change the blue part',compose:'Build the sentence',scene:'What would you say?',meaning:'What does this mean?',reverse:'Choose the correct translation',listen:'What do you hear?',pinyin:'Choose the correct pinyin',tones:'Which tone do you hear?',build:'Write this in Chinese',type:'Translate into Mandarin',speak:'Speak this phrase',match:'Tap the matching pairs'}
 function question(retry=false,draft=null){
  stopMic();stopAudio()
  const q=s.q=s.qs[s.i]
- Object.assign(s,{choice:null,order:[],checked:false,correct:false,skipped:false,heard:'',pair:null,pairs:0,opts:null,study:null,upgraded:false})
+ Object.assign(s,{choice:null,order:[],checked:false,correct:false,skipped:false,heard:'',pair:null,pairs:0,opts:null,study:null,exampleSeen:!!draft?.exampleSeen,upgraded:false})
  const title=(!chinese()&&({build:'Write this in '+activeCourse.name,type:'Translate into '+activeCourse.name,pinyin:'Choose the pronunciation'})[q.kind])||questionTitles[q.kind]
  const tag=s.mode==='legend'?'Legendary':q.retry?'Previous mistake':s.title
  const meter=s.mode==='match'?`<b id="time">${Math.ceil((s.until-Date.now())/1000)}s</b>`:s.mode==='legend'?`<b class="heart">${icon('heart')} ${3-s.miss}</b>`:`<b class="heart">${icon('heart')} ∞</b>`
@@ -193,7 +206,7 @@ function question(retry=false,draft=null){
  <h1 tabindex="-1">${title}</h1>${promptFor(q,draft)}
  ${s.mode==='legend'||q.kind==='match'?'':btn(icon('book')+' Quick review','reviewPhrases','quick-review')}</main>
  <footer class="answerBar"><div>${q.kind==='match'?'<b>Round '+(s.i+1)+' of '+s.qs.length+'</b><b id="pairs" role="status">0 / '+q.rows.length+' matched</b>':button('Skip','skip','outline')+button('Check','check','green','id="check" disabled')}</div></footer></div>`
- if(q.kind==='build')renderBank()
+ if(q.kind==='build'||frameQuestion(q))renderBank()
  const study=draft?.checked?[]:studyNeeded(q,draft)
  if(q.kind==='type'){
   const input=el('answer')
@@ -210,15 +223,17 @@ function question(retry=false,draft=null){
  window.scrollTo(0,0)
 }
 function renderBank(){
+ if(frameQuestion(s.q))return renderFrame()
  const tile=(idx,i,built)=>btn(safe(s.bank[idx]),(built?'remove:':'place:')+i,'tile',built?'aria-label="Remove '+safe(s.bank[idx])+'"':s.order.includes(i)?'disabled':'')
  el('built').innerHTML=s.order.map((v,i)=>tile(v,i,true)).join('')
  el('bank').innerHTML=s.bank.map((v,i)=>tile(i,i,false)).join('')
  el('check').disabled=!s.order.length
 }
 function remember(w,correct){
+ scheduleRecall(w,correct)
  if(correct){
   state.known[w.id]=(state.known[w.id]||0)+1
-  if(!s.q.retry&&(s.mode==='mistakes'||s.mode==='mixed'||s.mode==='legend'))state.errors=state.errors.filter(n=>n!==w.id)
+  if(!s.q.retry&&(s.mode==='mistakes'||s.mode==='mixed'||s.mode==='recall'||s.mode==='legend'))state.errors=state.errors.filter(n=>n!==w.id)
  }else if(!state.errors.includes(w.id))state.errors.push(w.id)
  save()
 }
@@ -266,9 +281,10 @@ function record(){
 function checkAnswer(skip=false,draft=null){
  if(!s||s.ended||s.study||s.checked||(!skip&&el('check')?.disabled&&s.q.kind!=='speak'))return
  stopAudio();stopMic()
- const q=s.q,w=q.w,k=q.kind
+ const q=s.q,k=q.kind,frame=frameQuestion(q)?frameFor(q.w):null,w=frame?frame.answer:q.w
  let correct=false,answer=''
- if(k==='speak'){answer=s.heard;correct=recognizes(answer,w)}
+ if(frame)({answer,correct}=frameGrade())
+ else if(k==='speak'){answer=s.heard;correct=recognizes(answer,w)}
  else if(k==='type'){answer=el('answer').value;correct=spoken(answer)===spoken(w.zh)||!!w.py&&fold(answer)===fold(w.py)}
  else if(k==='build'){const tiles=s.order.map(n=>s.bank[n]);answer=tiles.join(/\s/.test(w.zh)?' ':'');correct=tiles.join('')===tileParts(w).join('')}
  else if(s.choice!==null){
@@ -286,9 +302,10 @@ function checkAnswer(skip=false,draft=null){
   }else{
    s.combo=0
    s.miss++
-   if(!q.retry&&s.mode!=='legend')s.qs.push({...q,retry:true})
+   if(!q.retry&&s.mode!=='legend')s.qs.splice(s.i+3,0,{...q,retry:true})
   }
-  remember(w,correct)
+  if(frame)state.framesDone[frame.id]=correct
+  else remember(w,correct)
   checkpoints.capture()
   chime(correct&&s.combo%5===0?'reward':correct)
  }
@@ -313,8 +330,9 @@ function checkAnswer(skip=false,draft=null){
  const title=milestone?s.combo+' in a row!':correct?['Excellent!','Nicely done!','Great job!'][s.i%3]:skip?'Let’s review':'Not quite'
  const info=`<div class="feedback" tabindex="-1">
  <b>${icon(correct?'check':'x')} ${title}</b>
- <div class="solution">${playBtn(w.id)}<span><strong lang="${targetLang()}" dir="auto">${w.zh}</strong>${w.py?' · '+w.py:''} · ${w.en}</span></div>
- ${link('Explain my answer','explain')}</div>`
+ <div class="solution">${frame?frameAudio(frame):playBtn(w.id)}<span><strong lang="${targetLang()}" dir="auto">${w.zh}</strong>${w.py?' · '+w.py:''} · ${w.en}</span></div>
+ ${!correct?'<div class="fix-clue">'+safe(frame?frameHint(frame):correctionFor(q))+'</div>':''}
+ ${link(frame?'See the pattern':'Explain my answer','explain')}</div>`
  const foot=$('.answerBar')
  foot.classList.add(correct?'great':'wrong')
  foot.innerHTML=`<div role="status">${info}${button(fail?'See results':'Continue','next',correct?'green':'red')}</div>`
@@ -334,12 +352,15 @@ function checkAnswer(skip=false,draft=null){
 }
 function explain(){
  const {w,kind}=s.q
- const notes={好:'好 means “good.” In greetings it often follows a time or person.',吗:'吗 turns the statement before it into a yes-or-no question.',呢:'呢 sends a question back to the other person, as in “and you?”',也:'也 means “also.” Place it before the verb or adjective.',的:'的 links an owner or description to a noun.',不:'不 goes before the word it negates.',了:'A final 了 can signal a change or new situation.',想:'想 before a verb means “would like to.”',请:'请 before a request makes it polite.',再:'再 means “again.” 再见 literally suggests meeting again.',我:'我 is “I” or “me.” Mandarin pronouns keep the same form.',你:'你 means “you.” It comes before the verb when it is the subject.',什么:'什么 means “what.” It stays where the answer would go.'}
- const note=chinese()&&Object.keys(notes).reverse().find(key=>w.zh.includes(key))
+ if(frameQuestion(s.q)){
+  const f=frameFor(w)
+  pop('<h2 class="keep-title">'+safe(f.goal)+'</h2>'+frameModel(f)+'<div class="frame-solved">'+frameAudio(f)+'<strong dir="auto">'+safe(f.answer.zh)+'</strong><p>'+safe(f.answer.en)+'</p></div>'+button('Got it','close','green full'),true)
+  return
+ }
  const contrast=!s.correct&&s.choice!==null&&s.opts[s.choice].id!==w.id?s.opts[s.choice]:null
  pop('<h2>Why this answer?</h2>'+wordRow(w)+(contrast?'<h3>Your choice</h3>'+wordRow(contrast):s.answer?'<p>Your answer was “'+safe(s.answer)+'”.</p>':'')+
- '<p>'+(kind==='tones'?['The first tone stays high and level.','The second tone rises.','The third tone dips low and can rise again.','The fourth tone falls sharply.'][w.id%4]:note?notes[note]:w.zh+' is the expression for “'+w.en+'” in this context.')+'</p>'+
- (w.id<words.length?'<h3>Unit tip</h3><p>'+units[w.u].tip+'</p>':'')+button('Got it','close','green full'))
+ '<p>'+safe(studyNote([w]))+'</p>'+
+ (kind==='scene'?'<h3>When to say it</h3><p>'+safe(sceneFor(w).prompt)+'</p>':'')+button('Got it','close','green full'))
 }
 function next(){
  if(!s||s.ended||!s.checked)return
@@ -374,6 +395,7 @@ function finishLesson(win){
  ${win?rewards:'<p>You can retry as often as you like.</p>'}
  <div class="totals">${cards.map(([ic,label,val])=>'<div><small>'+label+'</small><b>'+icon(ic)+val+'</b></div>').join('')}</div>
   ${!win?button('Try again','retry','blue full'):''}
+ ${win?lastTry():''}
  ${win&&s.node===6?button('Try Legendary','legend','amber full'):''}
  ${win&&(s.node===6||legendary)&&u<units.length-1?button('Next unit','nextUnit','blue full'):''}${button('Continue','end','green full')}</main>`
  $('.results h1').focus({preventScroll:true})

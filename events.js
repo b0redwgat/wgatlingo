@@ -9,9 +9,10 @@ function bounce(element){
 // Follow the tile between the two rows. Match by bank index even when the
 // same character occurs twice. The destination stays clickable throughout.
 function moveTile(n,placing){
- if(!s||s.checked||s.q.kind!=='build')return
+ if(!s||s.checked||s.q.kind!=='build'&&!frameQuestion(s.q))return
  const id=placing?n:s.order[n]
- if(!s.bank[id]||placing&&s.order.includes(id))return
+ if(s.bank[id]===undefined||placing&&s.order.includes(id))return
+ if(placing&&frameQuestion(s.q)&&s.order.length===(s.q.kind==='pattern'?1:2))s.order.pop()
  const cells=()=>new Map([...document.querySelectorAll('#built .tile,#bank .tile:not(:disabled)')].map(b=>{
   const [a,i]=b.dataset.act.split(':')
   return [a==='place'?+i:s.order[+i],b]
@@ -74,6 +75,7 @@ function dispatch(a,v,b){
   case 'coachGallery':coachGallery();break
   case 'coachStyle':selectCoachStyle(n);break
   case 'close':closePop();stopAudio();stopMic();break
+  case 'sentenceAudio':frameSpeak(v,b);break
   case 'play':case 'slow':play(n,a==='slow'||state.slow,b,true);bounce(b);break
   case 'node':node(n);break
   case 'unit':state.unit=n;save();navigate('Learn');break
@@ -81,6 +83,9 @@ function dispatch(a,v,b){
   case 'languages':languagePicker();break
   case 'language':switchCourse(v);navigate('Learn');break
   case 'guide':guide(n);break
+  case 'unitFrames':
+   labUnit=state.unit===n?null:String(n)
+   labStart('frames');break
   case 'hint':
    if(b.querySelector('.translation'))b.querySelector('.translation').remove()
    else b.insertAdjacentHTML('beforeend','<span class="translation">'+safe(s.q.w.en)+'</span>')
@@ -106,8 +111,8 @@ function dispatch(a,v,b){
     s.choice=n
     document.querySelectorAll('.choice').forEach((el,j)=>{el.classList.toggle('selected',j===n);el.setAttribute('aria-pressed',j===n)})
     el('check').disabled=false;bounce(b.querySelector('small'))
-    if(s.q.kind!=='reverse')chime('pick')
-    if(s.q.kind==='reverse')play(s.opts[n].id)
+    if(!['scene','reverse'].includes(s.q.kind))chime('pick')
+    if(['scene','reverse'].includes(s.q.kind))play(s.opts[n].id)
     b.blur()
    }
    break
@@ -138,7 +143,7 @@ document.addEventListener('click',e=>{
  const [a,v]=b.dataset.act.split(':');routes.act(a,v,b)
 })
 document.addEventListener('keydown',e=>{
- if(!s||modal.open||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
+ if(!s||modal.open||e.target.closest('summary')||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
  if(e.key==='Escape'&&!s.ended){e.preventDefault();routes.act('exit');return}
  if(s.study){
   if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();finishStudy()}

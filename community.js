@@ -393,6 +393,14 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       }
       require(Array.isArray(path.errors) && path.errors.every(id=>nat(id,course.allWords.length-1)))
       clean.errors=[...new Set(path.errors)]
+      for(const [id,entry] of Object.entries(path.reviews||{})){
+        require(String(+id)===id&&nat(+id,course.words.length-1)&&object(entry)&&nat(entry.stage,4)&&nat(entry.due,today()+35))
+        clean.reviews[id]={stage:entry.stage,due:entry.due}
+      }
+      for(const [id,learned] of Object.entries(path.framesDone||{})){
+        require(course.frames.has(+id)&&String(+id)===id&&flag(learned))
+        clean.framesDone[id]=learned
+      }
       clean.drafts=checkpoints.read(path.drafts,course)
       return clean
     }

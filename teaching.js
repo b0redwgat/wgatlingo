@@ -90,7 +90,7 @@ function studyPair(w){
 function studySet(q){
  if(s.mode!=='lesson')return []
  const batch=studyPair(q.w)
- const start=s.i<3?0:2
+ const start=s.qs.slice(0,s.i+1).some(item=>item.w.id%4>=2)?2:0
  // Later prompts, including retries, revisit the full set.
  return batch.slice(0,start+2)
 }
@@ -107,10 +107,10 @@ function learningPool(q){
 }
 function studyNote(list){
  const w=list[0]
- if(!chinese())return units[w.u].tip
+ if(w.id<2)return firstSounds[state.language]
+ if(!chinese())return sceneFor(w).note
  if(w.id>=words.length)return 'Tone 1 stays high. Tone 2 rises. Tone 3 dips low. Tone 4 falls sharply. Listen to how the same syllable changes meaning.'
- if(w.id===0&&list.length===2)return '你好 is a greeting for any time of day. Listen for 早上 (zǎoshang), “morning”, in the second greeting.'
- if(w.id===2&&list.length===2)return '晚上 (wǎnshang) means “evening”. 大家 (dàjiā) means “everyone”. Both greetings end with 好 (hǎo).'
+ if(w.id===2||w.id===3)return '晚上 (wǎnshang) means “evening”. 大家 (dàjiā) means “everyone”. Both greetings end with 好 (hǎo).'
  return lessonNotes[w.u][Math.floor(w.id%16/4)]
 }
 function studyRows(list){
@@ -119,8 +119,13 @@ function studyRows(list){
   ${btn(icon('speaker')+'Slow','slow:'+w.id,'hear-slow','aria-label="Play '+w.zh+' slowly"')}</div>`).join('')
 }
 function studyNeeded(q,draft){
- if(s.checked||s.mode==='legend'||q.retry)return []
- const seen=w=>s.studied?.includes(w.id)||state.known[w.id]>=2&&!state.errors.includes(w.id)
+ if(s.checked||s.mode==='legend'||s.mode==='recall')return []
+ if(frameQuestion(q)){
+  if(s.exampleSeen||draft?.order?.length)return []
+  return q.kind==='pattern'||(!state.framesDone[q.w.id]&&s.mode!=='frames')?[q.w]:[]
+ }
+ if(q.retry)return []
+ const seen=w=>s.studied?.includes(w.id)||s.mode!=='lesson'&&state.known[w.id]>=2&&!state.errors.includes(w.id)
  if(s.mode==='match'){
   if(draft?.matched?.length||draft?.pair||q.rows.every(w=>seen(w)||state.known[w.id]))return []
   return q.rows
@@ -140,19 +145,24 @@ function showStudy(list,autoplay){
  if(s.until)s.studyAt=Date.now()
  const screen=$('.exercise')
  screen.classList.add('learning')
- const title=list.length===1?'Learn the phrase':list[0].id>=words.length?'Listen for the tones':'Learn these phrases'
- const cards=`<main class="study-page"><div class="kicker">${safe(s.title)} · Learn first</div>
-  <h1 tabindex="-1">${title}</h1><div class="study-rows">${studyRows(list)}</div>
-  <div class="teacher-note">${mascot()}<p>${s.until?'Match each phrase to its English meaning. The timer waits until you’re ready.':studyNote(list)}</p></div>
- </main><footer class="answerBar study-bar"><div><span>${chinese()||courseVoice()?'Tap a phrase to hear it again.':'Audio needs a '+activeCourse.name+' voice on this device.'}</span>${button(s.until?'Start matching':'Try it','studyDone','green')}</div></footer>`
+ const frame=frameQuestion(s.q)?frameFor(s.q.w):null
+ const scene=s.mode==='lesson'&&!frame?sceneFor(list[0]):null
+ const title=frame?frame.goal:scene?scene.goal:list.length===1?'Learn the phrase':list[0].id>=words.length?'Listen for the tones':'Learn these phrases'
+ const cards=`<main class="study-page"><div class="kicker">${safe(activeCourse.name)} · ${frame?'How it works':scene?'Learn first':safe(s.title)}</div>
+  <h1 tabindex="-1">${safe(title)}</h1>${frame?frameModel(frame):`
+  <div class="study-rows">${studyRows(list)}</div>
+  <div class="teacher-note">${mascot()}<p>${s.until?'Match each phrase to its English meaning. The timer waits until you’re ready.':safe(studyNote(list))}</p></div>
+  ${scene?sceneDemo(list):''}`}
+ </main><footer class="answerBar study-bar"><div><span>${frame?'The blue part changes. Keep the rest.':chinese()||courseVoice()?'Tap a phrase to hear it again.':'Audio needs a '+activeCourse.name+' voice on this device.'}</span>${button(s.until?'Start matching':'Try it','studyDone','green')}</div></footer>`
  screen.insertAdjacentHTML('beforeend',cards)
  $('.study-page h1').focus({preventScroll:true})
- if(autoplay)play(list[0].id,state.slow,$('.hear-phrase'))
+ if(autoplay&&!frame)play(list[0].id,state.slow,$('.hear-phrase'))
 }
 function finishStudy(){
  if(!s?.study)return
  stopAudio()
- s.studied=[...new Set([...(s.studied||[]),...s.study.map(w=>w.id)])]
+ if(frameQuestion(s.q))s.exampleSeen=true
+ else s.studied=[...new Set([...(s.studied||[]),...s.study.map(w=>w.id)])]
  s.study=null
  if(s.studyAt){s.until+=Date.now()-s.studyAt;delete s.studyAt}
  $('.study-page').remove();$('.study-bar').remove();$('.exercise').classList.remove('learning')
@@ -163,6 +173,43 @@ function finishStudy(){
 }
 function reviewPhrases(){
  if(!s||s.ended||s.mode==='legend'||s.checked||s.study)return
+ if(frameQuestion(s.q)){
+  const f=frameFor(s.q.w)
+  pop('<h2 class="keep-title">'+safe(f.goal)+'</h2>'+frameModel(f)+button('Back to question','close','green full'),true)
+  return
+ }
  const list=s.mode==='lesson'?studySet(s.q):s.q.kind==='tones'?learningPool(s.q):[s.q.w]
- pop(`<h2 class="keep-title">Quick review</h2><div class="study-rows">${studyRows(list)}</div><p>${studyNote(list)}</p>${button('Back to question','close','green full')}`)
+ pop(`<h2 class="keep-title">Quick review</h2><div class="study-rows">${studyRows(list)}</div><p>${safe(studyNote([s.q.w]))}</p>${button('Back to question','close','green full')}`)
+}
+
+function topicPreview(list){
+ const f=frameFor(list[0])
+ return `<p class="topic-purpose">${safe(sceneFor(list[0]).goal)} · ${f?'Practice a sentence in two steps':'Practice two short situations'}</p>
+ <div class="topic-samples">${list.map(w=>btn(icon('speaker')+'<span dir="auto" lang="'+targetLang()+'">'+safe(w.zh)+'</span><small>'+safe(w.en)+'</small>','play:'+w.id,'topic-sample')).join('')}</div>`
+}
+function sceneDemo(list){
+ const w=list.at(-2)||list[0]
+ const example=(chinese()?mandarinExamples:starterExamples)[Math.floor(w.id/2)]
+ if(!example)return ''
+ return `<div class="scene-demo"><small>For example</small><p>${safe(example)}</p>
+  <div>${playBtn(w.id)}<strong lang="${targetLang()}" dir="auto">${safe(w.zh)}</strong> ${w.py?'<span>'+safe(w.py)+'</span>':''}</div></div>`
+}
+function correctionFor(q){
+ const w=q.w,chosen=s.choice===null?null:s.opts?.[s.choice]
+ if(q.kind==='tones')return studyNote([w])
+ if(chosen&&chosen.id!==w.id){
+  if(q.kind==='pinyin')return '“'+chosen.py+'” goes with '+chosen.zh+'. Look at the sounds above and try saying them together.'
+  if(q.kind==='scene'&&w.id===1&&chinese())return '你好 works all day. To greet someone specifically in the morning, put 早上 (morning) before 好.'
+  if(q.kind==='scene'&&w.id===3&&chinese())return '大家 means “everyone”. Put it before 好 to greet the whole group.'
+  if(q.kind==='scene')return '“'+chosen.zh+'” means “'+chosen.en+'”. Here you need “'+w.en+'”.'
+  return '“'+chosen.zh+'” means “'+chosen.en+'”. Compare it with “'+w.zh+'” above.'
+ }
+ if(q.kind==='build'&&s.order.length){
+  const parts=tileParts(w)
+  const at=parts.findIndex((part,i)=>s.bank[s.order[i]]!==part)
+  if(at===0)return 'Start with “'+parts[0]+'”. Try saying it before moving the first tile.'
+  if(at>0)return 'After “'+parts[at-1]+'”, put “'+parts[at]+'”.'
+  return 'You have the whole phrase. Leave off the extra tile.'
+ }
+ return studyNote([w])
 }

@@ -1,5 +1,7 @@
 // Practice sessions use the current course unit unless the learner selects another set.
 const labModes={
+ recall:['Review from memory','clock','Due today'],
+ frames:['Build sentences','chat','Learn a pattern'],
  mixed:['Weak words','practice','Least practiced'],
  mistakes:['Mistakes','target','Personalized review'],
  speak:['Speak','mic','Use your mic'],
@@ -55,7 +57,7 @@ const labArtIcons={
 }
 function labLabel(mode){
   if(mode==='pinyin'&&!chinese())return ['Reading','book','Match pronunciations']
-  if(mode==='listen'&&!chinese()&&!courseVoice())return ['Translation','book','Choose a phrase']
+  if(mode==='listen'&&(!state.voiceLevel||!chinese()&&!courseVoice()))return ['Translation','book','Choose a phrase']
   return labModes[mode]
 }
 function labCard(mode){
@@ -65,7 +67,7 @@ function labCard(mode){
  const desc=draft?`Resume · ${draft.i+1}/${draft.qs.length}`:mode==='mistakes'?(n?`${n} to review`:'All caught up'):subtitle
  return btn(`<span class="labIcon">${labArtIcons[image]||icon(image)}</span><span><b>${label}</b><small>${desc}</small></span>`,'lab:'+mode,'labCard lab-'+mode+(draft?' labPending':''))
 }
-const labSkills=()=>['speak','listen','pinyin','tones','match','type'].filter(mode=>chinese()||mode!=='tones'&&(mode!=='pinyin'||activeCourse.reading)).map(labCard).join('')
+const labSkills=()=>['speak','listen','pinyin','tones','match','type','frames'].filter(mode=>chinese()||mode!=='tones'&&(mode!=='pinyin'||activeCourse.reading)).map(labCard).join('')
 const labPersonal=()=>labCard('mistakes')+labCard('mixed')
 function practicePage(){
  return `<div class="line labTitle"><h1>Practice</h1>${link('Word bank','lab:words')}</div>
@@ -73,7 +75,7 @@ function practicePage(){
  <div>${chinese()?`<h2>Conversations</h2><p>Try guided calls, roleplay, stories and AI chat.</p>${button('Explore','converse','labCTA')}`:`<h2>${activeCourse.name}</h2><p>${units[state.unit].title} · 16 words and phrases</p>${button('Review unit','guide:'+state.unit,'labCTA')}`}</div>
  <div class="labArt">${icon('chat')+svg(p(sparkle,'white'),' -9 -9 18 18','labSpark')+mascot()}</div></section>
  <div class="line labHead"><h2>For you</h2></div>
- <div class="labPair" id="labPersonal">${labPersonal()}</div>
+ ${state.drafts[0]?.mode!=='recall'?recallCard():''}<div class="labPair" id="labPersonal">${labPersonal()}</div>
  <div class="line labHead"><h2>Skills</h2>${labScope('labSet')}</div>
  <div class="labPair" id="labSkills">${labSkills()}</div>
  ${chinese()?`<div class="labFooter">${button(icon('hanzi')+' Handwriting','nav:Characters','outline')+button(labArtIcons.tones+' Tone guide','lab:guide','outline')}</div>`:''}`
@@ -82,7 +84,9 @@ function labStart(mode){
  const draft=checkpoints.existing(mode,null)
  if(draft&&checkpoints.resume(draft.id))return
  let list
- if(mode==='mistakes'){
+ if(mode==='frames')list=framePracticeList()
+ else if(mode==='recall')list=dueWords()
+ else if(mode==='mistakes'){
   list=shuffle(labReview())
   if(!list.length){
    pop(`<div class="labEmpty">${icon('target')}<h2>All caught up!</h2><p>Words you miss in lessons appear here. Keep practicing with your least familiar words.</p>${button('Review weak words','lab:mixed','green full')}</div>`)

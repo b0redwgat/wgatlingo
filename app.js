@@ -136,10 +136,11 @@ function playbackButton(id){
  if(panel.contains(focused)&&focused.matches(action+',.tk-listen'))return focused
  return panel.querySelector(action)||panel.querySelector('.tk-speaking .tk-listen')||panel.querySelector('.tk-prompt .tk-listen')
 }
-function play(id,slow=state.slow,button=playbackButton(id),requested=false){
+function play(id,slow=state.slow,button=playbackButton(id),requested=false,phrase=null){
  stopAudio()
  if(rec)stopMic()
- const clip=chinese()?new Audio('audio/'+id+'.mp3'):new Audio()
+ const bundled=chinese()&&!phrase
+ const clip=bundled?new Audio('audio/'+id+'.mp3'):new Audio()
  player=clip;clip.volume=voiceVolume();clip.muted=!state.voiceLevel;clip.playbackRate=slow?.7:1
  // A delayed event from the previous clip must never clear a newer speaker.
  const started=()=>{if(clip===player&&button?.isConnected)markPlaying(button)}
@@ -161,7 +162,7 @@ function play(id,slow=state.slow,button=playbackButton(id),requested=false){
   markPlaying()
   if(!window.speechSynthesis)return unavailable()
   try{
-   const u=new SpeechSynthesisUtterance(allWords[id].zh);u.lang=activeCourse.locale;u.volume=voiceVolume();u.rate=slow?.62:.9
+   const u=new SpeechSynthesisUtterance(phrase||allWords[id].zh);u.lang=activeCourse.locale;u.volume=voiceVolume();u.rate=slow?.62:.9
    const voice=courseVoice()
    if(!voice&&!chinese())return unavailable()
    if(voice)u.voice=voice
@@ -172,7 +173,7 @@ function play(id,slow=state.slow,button=playbackButton(id),requested=false){
    speechSynthesis.speak(u)
   }catch{unavailable()}
  }
- if(!chinese())return useVoice()
+ if(!bundled)return useVoice()
  clip.onplaying=()=>{if(!usingVoice)started()}
  clip.onpause=clip.onwaiting=()=>{if(clip===player&&!usingVoice)markPlaying()}
  clip.onended=()=>{if(!usingVoice)finished()}
@@ -233,7 +234,7 @@ function banner(u){
 function path(u){
  const at=current(u),phrase=units[u].words[chinese()?[0,12,9,4,0,2,7,12,14,0,6,0,1,14,7,14][u]:0]
  const nodes=['star','star','practice','chest','star','star','trophy']
- return '<div class="path-language">'+languageButton()+'</div>'+banner(u)+checkpoints.card()+`<div class="path ${at>0?'underway':''}" style="--unit:${colors[section(u)-1]}">
+ return '<div class="path-language">'+languageButton()+'</div>'+banner(u)+(checkpoints.card()||recallCard())+`<div class="path ${at>0?'underway':''}" style="--unit:${colors[section(u)-1]}">
  <button class="buddy" data-act="play:${phrase.id}" title="${phrase.py?phrase.py+' · ':''}${phrase.en}" aria-label="Listen to ${phrase.zh}, ${phrase.en}">
   <span class="bubble" lang="${targetLang()}" dir="auto">${icon('speaker')}${phrase.zh}</span>${mascot()}
   <span class="bubble-hint">${state.py&&phrase.py?phrase.py+' · ':''}${phrase.en}</span>
@@ -276,7 +277,7 @@ function courseMenu(){
 }
 const wordRow=w=>`<div class="line vocab"><div><strong lang="${targetLang()}" dir="auto">${w.zh}</strong> <small>${w.py}</small><div>${w.en}</div></div>${playBtn(w.id)}</div>`
 function guide(u){
- pop(`<h2 class="keep-title"><small class="unitname">${unitLabel(u)}</small>${units[u].title}</h2><p>${units[u].tip}</p>${units[u].words.map((w,i)=>(i%4?'':'<h3>'+units[u].topics[i/4]+'</h3>')+wordRow(w)).join('')}`,true)
+ pop(`<h2 class="keep-title"><small class="unitname">${unitLabel(u)}</small>${units[u].title}</h2><p>${units[u].tip}</p>${sentenceGuide(u)}${units[u].words.map((w,i)=>(i%4?'':'<h3>'+units[u].topics[i/4]+'</h3>')+wordRow(w)).join('')}`,true)
 }
 function node(i){
  const saved=checkpoints.existing(i===2||i===6?'mixed':'lesson',i)
@@ -288,7 +289,7 @@ function node(i){
  }
  if(i>at){pop('<div class="reward muted">'+icon('lock')+'</div><h2>'+topics(u)[i]+'</h2><p>Complete '+topics(u)[at]+' to move along the path.</p>'+button('Continue learning','node:'+at,'green full'));return}
  pop(`<small class="unitname">${units[u].title} • Lesson ${i>3?i:i+1} of 6</small><h2>${topics(u)[i]}</h2>
- ${i===2?'<p>Practice the words you find tricky.</p>':i===6?'<p>Review all four topics to finish this unit.</p>':'<div class="preview-words">'+group(u,i).map(w=>btn(icon('speaker')+'<span lang="'+targetLang()+'" dir="auto">'+w.zh+'</span>','play:'+w.id,'sample-word','title="'+(w.py?w.py+' · ':'')+w.en+'" aria-label="Listen to '+w.zh+'"')).join('')+'</div>'}
+ ${i===2?'<p>Practice the words you find tricky.</p>':i===6?'<p>Review all four topics to finish this unit.</p>':topicPreview(group(u,i))}
  ${button((saved?'Resume lesson':done?'Practice':'Start lesson')+' • +'+((done?10:15)*(state.boost>Date.now()?2:1))+' XP','learn:'+i,'green full')}
  ${at===7?button('Legendary • +40 XP','legend','amber full'):''}`)
 }

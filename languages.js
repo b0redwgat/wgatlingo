@@ -58,7 +58,7 @@ function registerCourse(code,name,native,locale,country,text){
 
 // The active course stays at the top level for compatibility with existing saves.
 // Inactive courses own their own lesson IDs. XP, settings, streak and friends are shared.
-const newPath=()=>({unit:0,lessons:{},legend:{},chests:{},errors:[],known:{},drafts:[]})
+const newPath=()=>({unit:0,lessons:{},legend:{},chests:{},errors:[],known:{},reviews:{},framesDone:{},drafts:[]})
 const allPaths=()=>[state,...Object.values(state.otherCourses)]
 function useCourse(code){
  activeCourse=courses.get(code)
@@ -71,7 +71,7 @@ function switchCourse(code){
  const saved=newPath()
  for(const key of Object.keys(saved))saved[key]=state[key]
  state.otherCourses[state.language]=saved
- Object.assign(state,state.otherCourses[code]||newPath())
+ Object.assign(state,newPath(),state.otherCourses[code])
  delete state.otherCourses[code]
  state.language=code
  useCourse(code)

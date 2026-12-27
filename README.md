@@ -12,6 +12,15 @@ The 42 new starter courses each have 36 lessons in six units, 96 words and phras
 
 The original Mandarin Chinese course has 16 units with 96 lessons, 16 repeatable Legendary challenges, 256 words and phrases, 12 tone examples and 326 traceable characters.
 
+## How lessons work
+
+Each topic pairs a model situation with a different situation to respond to. A pronunciation cue introduces the first two greetings in each language. The 273 worked examples highlight which part changes and what the pieces mean. Use **Guidebook → How sentences work** to inspect both versions or **Practice → Build sentences** to try one change and then assemble the sentence from memory.
+
+- Missed questions come back after a short gap. **Quick review** and **Explain my answer** show what a form means in context. Completed lessons offer an optional spoken recall prompt with a hidden answer.
+- **Review from memory** appears when vocabulary is due. Review intervals increase after successful recall on later days, from 1 to 3, 7, 14 and 30 days. Errors bring the next review back to tomorrow. The intervals are app design choices. New review records start as you answer questions in this version.
+
+The design draws on [ACTFL’s guidance on understandable communication](https://www.actfl.org/news/use-of-the-target-language-in-the-classroom) and [the IES practice guide on worked examples, retrieval and spacing](https://ies.ed.gov/ncee/wwc/Docs/PracticeGuide/20072004.pdf). The Mandarin greeting note follows [The Open University’s pronunciation guide](https://www.open.edu/openlearn/mod/oucontent/view.php?id=106435&section=2.1).
+
 ## Start here
 
 - Click **Start** on the path or choose a unit from the colored banner. Learn two phrases at a time with pronunciation, meaning and normal or slow playback. **Try it** starts the questions. **Quick review** brings back the phrases without costing XP. Legendary challenges skip the hints.
@@ -44,7 +53,7 @@ The default microphone mode uses [browser speech recognition](https://developer.
 
 ## Running the site
 
-Serve the project root as static files. For local development, run `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://localhost:8000). There is no build step. Run `node tests/languages.cjs` to check course structure, answer matching, tile generation and flag assets. GitHub Pages serves the root of `main`. Change the cache version in `sw.js` when updating cached assets. The service worker caches the course and recordings played on the site, subject to browser storage limits.
+Serve the project root as static files. For local development, run `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://localhost:8000). There is no build step. Run `node tests/languages.cjs` to check course structure, answer matching, tile generation and flag assets. Run `node tests/teaching.cjs` to check the worked examples, situations and review schedule. GitHub Pages serves the root of `main`. Change the cache version in `sw.js` when updating cached assets. The service worker caches the course and recordings played on the site, subject to browser storage limits.
 
 The optional directory is deployed separately with `wrangler deploy --config server/wrangler.toml`. For a fork, change the allowed origin in `server/directory.mjs` and the endpoint in `directory.js`. Localhost pages can run the course without connecting to the public directory.
 
