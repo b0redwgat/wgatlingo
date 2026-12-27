@@ -1,0 +1,78 @@
+/* Short, ungraded study breaks share the same frame as the exercise. */
+.exercise.learning>.question,.exercise.learning>.answerBar:not(.study-bar){display:none}
+.study-page{width:min(100% - 44px,555px);margin:auto;padding:22px 0 36px}
+.study-page .kicker{color:var(--blue);font-size:14px;margin-bottom:10px}
+.study-page h1{font-size:33px}
+.study-rows{display:grid;gap:16px;margin:26px 0}
+.study-row{display:flex;align-items:center;border-radius:20px;padding:3px 16px 3px 0;border:2px solid var(--line);box-shadow:0 3px var(--line);background:var(--panel);transition:background .16s,border-color .16s,box-shadow .16s}
+.study-row:has(.is-playing){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,var(--surface));box-shadow:0 3px #1594dc}
+.hear-phrase,.hear-slow,.teacher-note,.quick-review,.build-prompt{display:flex;align-items:center;gap:16px}
+.hear-phrase{flex:1;min-width:0;text-align:left;padding:11px 15px;border-radius:16px}
+.hear-phrase>span{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;min-width:0;overflow-wrap:anywhere}
+.hear-phrase strong{font-size:26px;letter-spacing:1px}
+.hear-phrase b{font-size:18px;color:var(--blue);font-weight:800}
+.hear-phrase small{width:100%;color:var(--caption);font-size:17px;margin-top:2px}
+.hear-phrase .ico{width:48px;height:48px;background:#1cb0f6;box-shadow:0 3px #178dcc;color:white;padding:11px;border-radius:15px}
+.hear-phrase:active .ico{box-shadow:none;translate:0 3px}
+.hear-slow{gap:6px;border-radius:12px;background:var(--soft);color:var(--blue);font-size:15px;padding:10px 12px;font-weight:900}
+.hear-slow .ico{width:19px;height:19px}
+.hear-slow:active{scale:.97}
+.hear-slow:hover,.hear-slow.is-playing{background:var(--selected)}
+.teacher-note{gap:18px}
+.teacher-note .mascot{width:96px;max-height:108px}
+.teacher-note p{font-size:17px;margin:0;padding:16px 19px;border-radius:18px;background:var(--soft);color:var(--ink);position:relative;word-break:keep-all;overflow-wrap:anywhere}
+.teacher-note p:before{content:'';position:absolute;width:15px;height:15px;rotate:45deg;top:calc(50% - 8px);left:-7px;background:inherit}
+.study-bar span{color:var(--muted);font-size:16px}
+.quick-review{margin:22px auto 0;min-height:40px;font-size:16px;font-weight:850;gap:7px;color:var(--blue);padding:5px 12px;border-radius:12px}
+.quick-review .ico{width:22px;height:22px;padding:2px;background:#9665e5;border-radius:6px}
+.quick-review:hover{background:var(--soft)}
+.question[data-result] .quick-review{display:none}
+.build-prompt{justify-content:center;color:var(--caption);gap:4px}
+.english:has(+.build-prompt){margin-bottom:2px}
+.listen-gloss{display:block;font-size:15px;color:var(--caption);margin-top:1px}
+.choice.selected .listen-gloss{color:inherit}
+dialog .study-row{padding-right:8px}
+dialog .hear-phrase{gap:10px;padding:7px 9px}
+dialog .hear-phrase .ico{width:34px;height:34px;padding:7px;border-radius:11px}
+dialog .hear-phrase strong{font-size:21px}
+dialog .hear-phrase b,dialog .hear-phrase small{font-size:15px}
+dialog .hear-slow{font-size:13px;padding:8px}
+@media(max-width:600px),(max-height:675px){
+ .study-page{width:calc(100% - 32px);padding:10px 0 21px}
+ .study-page h1{font-size:26px}
+ .study-rows{margin:20px 0;gap:13px}
+ .hear-phrase{gap:10px;padding:8px 10px}
+ .hear-phrase .ico{width:38px;height:38px;padding:9px;border-radius:12px}
+ .hear-phrase strong{font-size:22px}
+ .hear-phrase b,.hear-phrase small{font-size:16px}
+ .study-row{padding-right:10px}
+ .hear-slow{padding:10px;font-size:13px}
+ .hear-slow .ico{width:16px;height:16px}
+ .teacher-note{gap:12px}
+ .teacher-note .mascot{width:70px}
+ .teacher-note p{font-size:15px;padding:11px 13px;line-height:1.4}
+ .quick-review{margin-top:10px}
+ .study-bar span{font-size:14px}
+ .exercise[data-kind=listen] .listening:has(+.choices .listen-gloss){margin:16px 0}
+ .exercise[data-kind=listen] .choice .phrase strong{font-size:19px}
+}
+@media(max-width:440px){
+ .study-bar span{display:none}
+ .study-bar .button{width:100%}
+ .study-page .kicker{font-size:12px}
+}
+@media(max-width:355px),(max-height:620px){
+ .study-page h1{font-size:23px}
+ .study-rows{margin:14px 0}
+ .teacher-note .mascot{width:55px}
+ .teacher-note p{font-size:14px}
+ .hear-slow .ico{display:none}
+ .study-row strong{font-size:20px}
+ .hear-phrase b,.hear-phrase small{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .study-page{animation:arrive .22s ease-out}
+ .study-row{animation:pageIn .22s .03s backwards}
+ .study-row:nth-child(2){animation-delay:.085s}
+ .study-row .is-playing .ico path:last-child{transform-origin:26px 24px;animation:wg-sound-wave .62s ease-in-out infinite}
+}

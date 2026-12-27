@@ -15,7 +15,7 @@ function profile(data){
   if(!Number.isSafeInteger(n)||n<0||n>1e9)return null
   clean[key]=n
  }
- if(clean.weekly>clean.total||clean.buddy>4||clean.date>Math.floor(Date.now()/86400000)+2)return null
+ if(clean.weekly>clean.total||clean.buddy>29||clean.date>Math.floor(Date.now()/86400000)+2)return null
  for(const k of ['suit','outfit','look','bg','specs']){
   const n=data.fit?.[k]
   if(!Number.isInteger(n)||n<0||n>128)return null

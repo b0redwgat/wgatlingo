@@ -26,7 +26,7 @@
  .path{padding-top:78px}
  .bubble{top:-38px;padding:6px 6px 6px 13px}
  .buddy{width:38%;top:188px;left:59%}
- .temple{width:36%;left:6%}
+ .landscape,.temple{width:36%;left:6%}
  .step{height:88px;left:calc(50% - 47px + var(--offset)*.84);margin-bottom:3px}
  .start{top:-56px}
  .node{width:70px;height:58px}

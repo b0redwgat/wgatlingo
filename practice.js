@@ -31,7 +31,7 @@ const labReading=Object.fromEntries(`你nǐ 好hǎo 早zǎo 上shàng 晚wǎn �
 心xīn 床chuáng 牙yá 脸liǎn 课kè 做zuò 澡zǎo 睡shuì 觉jiào 每měi 时shí 候hòu 常cháng 总zǒng 日rì 节jié
 新xīn 年nián 礼lǐ 包bāo 糕gāo 月yuè 饼bǐng 迎yíng 来lái 祝zhù 快kuài 恭gōng 运yùn 麻má 马mǎ 骂mà
 熟shú 鼠shǔ 树shù 薄báo 宝bǎo 抱bào`.split(/\s+/).map(t=>[t[0],t.slice(1)]))
-const labNormalize=text=>text.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f\s'’.-]/g,'')
+const labNormalize=text=>text.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f\s'’.-]/g,'').replace(/([a-z])[1-5]/g,'$1')
 function labScope(kind){
  const value=kind==='labSet'?labUnit:labCharacters
  return `<select id="${kind}" aria-label="Practice unit">
@@ -45,28 +45,37 @@ function labWords(value){
 function labReview(){
  return [...new Set(state.errors)].map(id=>allWords[id]).filter(Boolean)
 }
+const labArtIcons={
+ mic:svg(stroke('M7 21A17 17 0 0 0 41 21M24 39V45M16 45H32','#3fb441',4)+rect(13,1,22,31,11,'#41b92f')+rect(13,1,22,27,11,'#77db36')+stroke('M20 11Q20 8 23 8','#c7f881',4)),
+ speaker:svg(stroke('M6 27V20A18 18 0 0 1 42 20V27','#198ddb',6)+stroke('M6 21A18 18 0 0 1 42 21','#49c7ff',5)+
+  [0,1].map(i=>g(i?'translate(48 0) scale(-1 1)':'',rect(1,21,15,22,6,'#1683ce')+rect(1,20,15,19,6,'#35baff')+rect(11,20,7,23,3.5,'#8de5ff'))).join('')),
+ tones:svg(rect(1,4,46,42,10,'#ed7e1d')+rect(1,2,46,40,10,'#ffa629')+stroke('M10 13H19M29 16L38 10M10 27L14 33L20 25M29 25L38 33','#fff',3.8)),
+ keyboard:svg(rect(1,8,46,32,6,'#22bcad')+rect(1,6,46,30,6,'#42d4c6')+
+  [12,20].map(y=>[7,15,23,31,39].map(x=>rect(x-1,y,4.5,4,1,'#fff')).join('')).join('')+rect(13,28,22,3,1,'#fff'))
+}
 function labCard(mode){
  const [label,image,subtitle]=labModes[mode]
- const n=labReview().length
- const toneArt=svg(stroke('M5 11H19M28 17L42 6M5 30L12 41L19 30M28 30L42 41','#ff9627',5))
- const keys=svg(rect(1,8,46,32,6,'#22bcad')+rect(2,6,44,30,6,'#42d4c6')+
-  [12,20].map(y=>[7,15,23,31,39].map(x=>rect(x-1,y,4.5,4,1,'#fff')).join('')).join('')+rect(13,28,22,3,1,'#fff'))
- const art=image==='tones'?toneArt:image==='keyboard'?keys:icon(image)
- const desc=mode==='mistakes'?(n?`${n} to review`:'All caught up'):subtitle
- return btn(`<span class="labIcon">${art}</span><span><b>${label}</b><small>${desc}</small></span>`,'lab:'+mode,'labCard lab-'+mode)
+ const draft=checkpoints.existing(mode,null)
+ const n=mode==='mistakes'?labReview().length:0
+ const desc=draft?`Resume · ${draft.i+1}/${draft.qs.length}`:mode==='mistakes'?(n?`${n} to review`:'All caught up'):subtitle
+ return btn(`<span class="labIcon">${labArtIcons[image]||icon(image)}</span><span><b>${label}</b><small>${desc}</small></span>`,'lab:'+mode,'labCard lab-'+mode+(draft?' labPending':''))
 }
+const labSkills=()=>['speak','listen','pinyin','tones','match','type'].map(labCard).join('')
+const labPersonal=()=>labCard('mistakes')+labCard('mixed')
 function practicePage(){
  return `<div class="line labTitle"><h1>Practice</h1>${link('Word bank','lab:words')}</div>
  <section class="labFeature">
  <div><h2>Conversations</h2><p>Try guided calls, roleplay, stories and AI chat.</p>${button('Explore','converse','labCTA')}</div>
- <div class="labArt">${icon('chat')+mascot()}</div></section>
+ <div class="labArt">${icon('chat')+svg(p(sparkle,'white'),' -9 -9 18 18','labSpark')+mascot()}</div></section>
  <div class="line labHead"><h2>For you</h2></div>
- <div class="labPair">${labCard('mistakes')+labCard('mixed')}</div>
+ <div class="labPair" id="labPersonal">${labPersonal()}</div>
  <div class="line labHead"><h2>Skills</h2>${labScope('labSet')}</div>
- <div class="labPair">${['speak','listen','pinyin','tones','match','type'].map(labCard).join('')}</div>
- ${button(icon('hanzi')+' Practice handwriting','nav:Characters','outline full labWriting')}`
+ <div class="labPair" id="labSkills">${labSkills()}</div>
+ <div class="labFooter">${button(icon('hanzi')+' Handwriting','nav:Characters','outline')+button(labArtIcons.tones+' Tone guide','lab:guide','outline')}</div>`
 }
 function labStart(mode){
+ const draft=checkpoints.existing(mode,null)
+ if(draft&&checkpoints.resume(draft.id))return
  let list
  if(mode==='mistakes'){
   list=shuffle(labReview())
@@ -76,24 +85,42 @@ function labStart(mode){
   }
  }else if(mode==='mixed'){
   const learned=allWords.filter(w=>state.known[w.id]||state.errors.includes(w.id))
-  const pool=learned.length>=8?learned:[...new Set([...learned,...units[state.unit].words])]
+  const pool=learned.length?learned:units[state.unit].words.slice(0,4)
   list=weak(pool)
  }else if(mode==='tones')list=tones
- else list=shuffle(labWords(labUnit))
+ else{
+  const pool=labWords(labUnit)
+  const seen=pool.filter(w=>state.known[w.id]||state.errors.includes(w.id))
+  const minimum=mode==='match'?4:2
+  list=shuffle(seen.length>=minimum?seen:pool.slice(0,4))
+ }
  closePop()
  launch(mode,mode==='tones'?list:list.slice(0,8),labModes[mode][0])
 }
 function labSearch(id,label){
  return `<label class="labSearch">${svg(circle(20,20,12,'none')+stroke('M32 20A12 12 0 1 1 8 20A12 12 0 1 1 32 20M29 29L41 41'))}<input type="search" id="${id}" placeholder="${label}" aria-label="${label}" autocapitalize="off" autocomplete="off"></label>`
 }
+function labFilters(id,choices,selected){
+ return `<div class="labFilters" id="${id}">${choices.map(([key,name,n])=>btn(name+` <span>${n}</span>`,'lab:'+key,'','aria-pressed="'+(key===selected)+'"')).join('')}</div>`
+}
 function labBank(){
  const normalized=labNormalize(el('labFind').value)
- const list=allWords.filter(w=>[w.zh,w.py,w.en].some(t=>labNormalize(t).includes(normalized)))
- el('labResults').innerHTML=list.length?list.map(w=>wordRow(w)).join(''):'<p>Try a shorter word or a different spelling.</p>'
+ const mode=el('labBankFilter').querySelector('[aria-pressed="true"]').dataset.act
+ const data=allWords.filter(w=>mode==='lab:bankAll'||(mode==='lab:bankKnown'?state.known[w.id]:state.errors.includes(w.id)))
+ const rank=w=>{
+  const variants=[w.zh,w.py,w.en].map(labNormalize)
+  return variants.includes(normalized)?0:variants.some(t=>t.startsWith(normalized))?1:variants.some(t=>t.includes(normalized))?2:3
+ }
+ const list=normalized?data.map(w=>[w,rank(w)]).filter(([,i])=>i<3).sort((a,b)=>a[1]-b[1]).map(([w])=>w):data
+ const empty=!data.length?(mode==='lab:bankKnown'?'Answer a question correctly to add the word here.':'Words you miss during practice will appear here.'):'Try a shorter word or a different spelling.'
+ const results=el('labResults')
+ results.innerHTML=list.length?list.map(w=>wordRow(w)).join(''):'<p>'+empty+'</p>'
+ results.scrollTop=0
  el('labCount').textContent=list.length+' '+(list.length===1?'entry':'entries')
 }
 function labShowWords(){
- pop(`<h2>Word bank</h2>${labSearch('labFind','Search Chinese, pinyin or English')}<div class="line"><small id="labCount" aria-live="polite"></small>${link('Tone guide','lab:guide')}</div><div id="labResults"></div>`,true)
+ const filters=labFilters('labBankFilter',[['bankAll','All',allWords.length],['bankKnown','Practiced',allWords.filter(w=>state.known[w.id]).length],['bankReview','Mistakes',labReview().length]],'bankAll')
+ pop(`<h2>Word bank</h2>${labSearch('labFind','Search Chinese, pinyin or English')}${filters}<div class="line labCountRow"><small id="labCount" aria-live="polite"></small>${link('Tone guide','lab:guide')}</div><div id="labResults"></div>`,true)
  labBank()
  el('labFind').oninput=labBank
 }
@@ -118,27 +145,51 @@ function labPronounce(c){
  if(c==='乐'&&(labCharacters??state.unit)==15)return 'lè'
  return labReading[c]
 }
+let labWrittenMode='charAll'
 function labTiles(filter=''){
  const q=labNormalize(filter)
- const list=labList().filter(c=>!q||q.includes(c)||labNormalize(labPronounce(c)).includes(q))
- if(!list.length)return '<p>No matches here. Try another unit or choose All units.</p>'
- return `<div class="labTiles">${list.map(c=>{
-  const completed=state.written.includes(c)
+ const matches=c=>!q||q.includes(c)||labNormalize(labPronounce(c)).includes(q)
+ const pool=labList().filter(matches)
+ const written=new Set(state.written)
+ const done=pool.filter(c=>written.has(c)),todo=pool.filter(c=>!written.has(c))
+ const list=labWrittenMode==='charAll'?pool:labWrittenMode==='charNew'?todo:done
+ const filters=labFilters('labCharFilter',[['charAll','All',pool.length],['charNew','New',todo.length],['charDone','Written',done.length]],labWrittenMode)
+ if(!list.length){
+  const more=labCharacters!=='all'&&Object.keys(strokes).some(matches)
+  const text=pool.length?(done.length?'You’ve written every matching character.':'Complete a tracing to add a character here.'):more?'No matches in this unit.':'Try a different character or pinyin spelling.'
+  const action=pool.length?link('Show all characters','lab:charAll'):more?link('Search all units','lab:searchAll'):''
+  return filters+`<div class="labEmpty" role="status"><p>${text}</p>${action}</div>`
+ }
+ return filters+`<div class="labTiles">${list.map(c=>{
+  const completed=written.has(c)
   return btn(`<strong lang="zh">${c}</strong><small>${labPronounce(c)}</small>${completed?icon('check'):''}`,'labtrace:'+c,'labTile'+(completed?' traced':''),'aria-label="Write '+c+' '+labPronounce(c)+(completed?', completed':'')+'"')
  }).join('')}</div>`
 }
 function characterPage(){
  const n=state.written.length,total=Object.keys(strokes).length
+ const list=labList(),next=list.find(c=>!state.written.includes(c))
+ const label=next?(list[0]===next?'Start':'Continue'):'Review'
  return `<div class="line labTitle"><h1>Characters</h1>${labScope('labSubset')}</div>
- <section class="labTracker">${icon('hanzi')}<div><b>${n} of ${total} characters written</b>${bar(n,total)}</div></section>
- <p>Choose a character to see its stroke order, then trace it yourself.</p>
+ <section class="labTracker">${icon('hanzi')}<div><b>${n} of ${total} written</b>${bar(n,total)}</div>${button(label,'labtrace:'+(next||list[0]),'labStart')}</section>
+ <p>Watch the stroke order, then trace each character.</p>
  ${labSearch('labCharSearch','Search by character or pinyin')}
  <div id="labGrid">${labTiles()}</div>`
 }
 document.addEventListener('change',e=>{
  const choice=e.target.value===String(state.unit)?null:e.target.value
- if(e.target.id==='labSet')labUnit=choice
- if(e.target.id==='labSubset'){labCharacters=choice;render();el('labSubset').focus({preventScroll:true})}
+ if(e.target.id==='labSet'){
+  labUnit=choice
+  el('labPersonal').innerHTML=labPersonal()
+  el('labSkills').innerHTML=labSkills()
+ }
+ if(e.target.id==='labSubset'){
+  const prev=el('labCharSearch').value
+  labCharacters=choice
+  render()
+  el('labCharSearch').value=prev
+  if(prev)el('labGrid').innerHTML=labTiles(prev)
+  el('labSubset').focus({preventScroll:true})
+ }
 })
 document.addEventListener('input',e=>{
  if(e.target.id==='labCharSearch')el('labGrid').innerHTML=labTiles(e.target.value)
@@ -146,11 +197,33 @@ document.addEventListener('input',e=>{
 // Keep one drawing target because Hanzi Writer registers pointer-up handlers on document.
 const labPad=document.createElement('div')
 let labPen,labChar,labStep,labRun=0
+function labProgress(n){
+ const max=strokes[labChar].strokes.length
+ el('labSteps').innerHTML=Array.from({length:max},(_,i)=>`<i class="${i<n?'done':i===n?'current':''}"></i>`).join('')
+ // Hanzi Writer uses a 1024-unit em with y=900 at the top. Show the start
+ // of the next stroke on the same padded canvas as the rendered character.
+ const first=strokes[labChar].medians[n]?.[0]
+ const dot=el('labDot')
+ dot.hidden=!first
+ if(first){
+  const scale=(labPad.clientWidth-30)/1024
+  dot.style.left=(15+first[0]*scale)+'px'
+  dot.style.top=(15+(900-first[1])*scale)+'px'
+ }
+}
 function labStatus(message){
  if(modal.open&&el('labStatus'))el('labStatus').textContent=message
 }
+function labNextCharacter(){
+ const list=[...document.querySelectorAll('.labTiles .labTile')].map(b=>b.dataset.act.split(':')[1])
+ const start=list.indexOf(labChar)+1
+ const remaining=list.slice(start).concat(list.slice(0,start)).filter(c=>c!==labChar)
+ return remaining.find(c=>!state.written.includes(c))||remaining[0]
+}
 function labWatch(){
  const run=++labRun
+ el('labDot').hidden=true
+ el('labSteps').replaceChildren()
  labStatus('Watch the stroke order')
  el('labControls').innerHTML=button('Trace now','lab:draw','blue full')
  labPen.animateCharacter().then(result=>{
@@ -160,13 +233,16 @@ function labWatch(){
 function labDraw(){
  const run=++labRun,total=strokes[labChar].strokes.length
  labStep=0
+ labProgress(0)
  labStatus('Trace stroke 1 of '+total)
  el('labControls').innerHTML=button('Replay','lab:watch','outline')+button('Hint','lab:hint','blue')
  labPen.quiz({
   showHintAfterMisses:1,leniency:1.25,
-  onMistake:({isBackwards})=>labStatus(isBackwards?'Reverse the direction':'Try that stroke again'),
+  onMistake:({isBackwards})=>labStatus(isBackwards?'Reverse the direction':'Start at the blue dot and try again'),
   onCorrectStroke:({strokeNum,strokesRemaining})=>{
+   if(run!==labRun||!modal.open||!el('labControls'))return
    labStep=strokeNum+1
+   labProgress(labStep)
    if(strokesRemaining)labStatus(`Trace stroke ${labStep+1} of ${total}`)
   },
   onComplete:({character})=>{
@@ -184,12 +260,14 @@ function labDraw(){
    }
    labStatus('Beautifully written!')
    chime(true)
-   el('labControls').innerHTML=button('Again','lab:draw','outline')+button('Next','lab:next','green')
+   el('labControls').innerHTML=button('Again','lab:draw','outline')+(labNextCharacter()?button('Next','lab:next','green'):button('Done','close','green'))
   }
- }).then(()=>{if(run===labRun&&labStep===0)labPen.highlightStroke(0)})
+ }).then(()=>{if(run===labRun&&labStep===0&&modal.open&&el('labControls'))labPen.highlightStroke(0)})
 }
 async function labWrite(c){
  stopAudio()
+ const run=++labRun
+ labPen?.cancelQuiz()
  labChar=c
  const pool=labCharacters==='all'?allWords:labWords(labCharacters)
  const sample=pool.find(w=>w.zh.includes(c))||allWords.find(w=>w.zh.includes(c))
@@ -197,11 +275,12 @@ async function labWrite(c){
  pop(`<section class="labWrite"><h2>Write <span lang="zh">${c}</span> · ${labPronounce(c)}</h2>
  <div class="labExample">${wordRow(sample)}</div>
  <div id="labStatus" role="status">${total} ${total===1?'stroke':'strokes'}</div>
- <div id="labFrame" role="img" aria-label="Drawing area for ${c}"></div>
+ <div id="labFrame" role="img" aria-label="Drawing area for ${c}"><div id="labBoard"><i id="labDot" hidden></i></div></div>
+ <div id="labSteps" aria-hidden="true"></div>
  <div id="labControls"></div></section>`)
  const frame=el('labFrame')
  const size=Math.floor(Math.min(frame.clientWidth,Math.max(166,innerHeight*.38),278))
- frame.append(labPad)
+ el('labBoard').append(labPad)
  const dark=document.documentElement.dataset.theme==='dark'
  const strokeColor=dark?'#e6f2ff':'#41464d',outlineColor=dark?'#435a68':'#dfe5eb'
  if(!labPen){
@@ -215,7 +294,7 @@ async function labWrite(c){
   await labPen.updateColor('strokeColor',strokeColor,{duration:0})
   await labPen.updateColor('outlineColor',outlineColor,{duration:0})
  }
- const run=++labRun
+ if(!modal.open||run!==labRun)return
  await labPen.setCharacter(c)
  if(run===labRun&&modal.open&&el('labControls')){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)labDraw()
@@ -230,15 +309,23 @@ modal.addEventListener('close',()=>{
 function practiceAction(a,v,element){
  if(a==='labtrace')labWrite(v)
  else if(a!=='lab')return false
+ else if(['bankAll','bankKnown','bankReview'].includes(v)){
+  el('labBankFilter').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===element)))
+  labBank()
+ }else if(['charAll','charNew','charDone'].includes(v)){
+  labWrittenMode=v
+  el('labGrid').innerHTML=labTiles(el('labCharSearch').value)
+  el('labCharFilter').querySelector('[aria-pressed="true"]').focus({preventScroll:true})
+ }else if(v==='searchAll'){
+  el('labSubset').value='all'
+  el('labSubset').dispatchEvent(new Event('change',{bubbles:true}))
+  el('labCharSearch').focus({preventScroll:true})
+ }
  else if(v==='watch')labWatch()
  else if(v==='draw')labDraw()
  else if(v==='hint')labPen.highlightStroke(labStep)
- else if(v==='next'){
-  const list=labList()
-  const start=list.indexOf(labChar)+1
-  const remaining=list.slice(start).concat(list.slice(0,start))
-  labWrite(remaining.find(c=>!state.written.includes(c))||remaining[0])
- }else if(v==='words')labShowWords()
+ else if(v==='next')labWrite(labNextCharacter())
+ else if(v==='words')labShowWords()
  else if(v==='guide')labToneGuide()
  else if(Object.hasOwn(labModes,v))labStart(v)
  else return false

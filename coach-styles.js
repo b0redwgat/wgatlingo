@@ -1,4 +1,4 @@
-// Styles are private coaching preferences. They are never attached to a friend code.
+// The teacher's choice is private. An avatar may independently equip either style.
 const collections=[
  ['Sea Captain','Snow Day'],['Teahouse','Trail Scout'],['Aviator','Racer'],['Hot Springs','Island Breeze'],
  ['Lantern Festival','Moonlight'],['Ski Day','Varsity'],['Cherry Blossom','Sea Princess'],['Moon Mage','Pirate'],
@@ -312,11 +312,13 @@ function guestStyle(i,n){
  }else if(n===1){
   const cape=p('M40 135Q99 166 160 135Q168 165 176 179Q139 181 100 157Q61 181 24 179Q32 165 40 135Z','#5837ad')
   const collar=paired(p('M38 127Q62 145 100 151Q99 161 63 164Q48 165 38 127Z','#8c5de5'),100)
-  outfit=cape+collar+circle(100,155,9,'#ffc53a')+circle(100,155,4.5,'#fff6b6')
+  outfit=cape+collar+circle(100,155,10,'#ffc53a')+g('translate(100 155) scale(.86)',p(sparkle,white))+
+   paired(g('translate(48 166) scale(.77)',p(sparkle,'#d6c0fc')),100)
  }else{
-  outfit=p('M34 134Q100 154 166 134L166 148Q100 166 34 148Z','#573c70')+
-   rect(85,139,30,22,6,'#ffcd3b')+rect(91,144,18,12,2,'#573c70')+
-   rect(99,148,12,4,2,'#ffcd3b')
+  outfit=p('M34 139Q100 159 166 139L163 153Q100 174 37 153Z','#573c70')+
+   rect(85,146,30,22,6,'#ffcd3b')+rect(91,151,18,12,2,'#573c70')+
+   rect(99,155,12,4,2,'#ffcd3b')+
+   g('rotate(18 149 150)',rect(139,142,20,17,5,'#bf6939')+rect(138,142,22,8,4,'#e59556')+circle(149,149,2.5,'#ffe689'))
  }
  return outfit+hat
 }
@@ -329,35 +331,60 @@ function coachSummary(){
 }
 function coachGallery(){
  const i=state.coach
+ const title=j=>coachNames[j]===coaches[j]?coaches[j]:coachNames[j]+' · '+coaches[j]
+ const lens=svg(oval(20,20,13,13,'none','currentColor',5)+stroke('M30 30L41 41','currentColor',5))
  pop(`<div class="coach-gallery">
   <h2>Choose your coach</h2>
-  <input id="coach-filter" class="wg-field" placeholder="Search by animal, name or style" aria-label="Search coaches" type="search" autocomplete="off">
-  <div class="coach-list wg-coach-choices" role="radiogroup" aria-label="All coaches">
-  ${coaches.map((name,j)=>`<label>
+  <div class="coach-search">${lens}<input id="coach-filter" class="wg-field" placeholder="Animal, name or style" aria-label="Search coaches by animal, name or style" type="search" autocomplete="off" enterkeyhint="search" aria-controls="coach-results"></div>
+  <div id="coach-results" class="coach-list wg-coach-choices" role="radiogroup" aria-label="All coaches">
+  ${coaches.map((name,j)=>`<label title="${safe(title(j))}">
    <input type="radio" name="wg-coach" aria-label="${safe(name)}" value="${j}" ${i===j?'checked':''}>
    ${portrait(j,{},coachChoice(j))}<strong>${safe(name)}</strong>${icon('check','style-picked')}
   </label>`).join('')}
-  <p id="coach-empty" hidden>No coaches found. Try another name.</p>
   </div>
+  <div id="coach-empty" hidden><strong role="status">No coaches found</strong>${link('Clear search','coachClear')}</div>
   <section id="coach-style">${styleControls()}</section>
-  <div class="gallery-actions"><span id="coach-caption" role="status">${safe(coachName())}</span>${button('Done','close','green')}</div>
+  <div class="gallery-actions"><span id="coach-caption" role="status">${safe(title(i))}</span>${button('Done','close','green')}</div>
  </div>`,true)
- const list=$('.coach-list')
+ const list=el('coach-results'),filter=el('coach-filter'),empty=el('coach-empty')
+ const reveal=trackPickerSize(list,'label:has(:checked)')
  const rows=Array.from(list.querySelectorAll('label'))
- el('coach-filter').oninput=e=>{
-  const value=fold(e.target.value)
-  rows.forEach((label,j)=>{label.hidden=!fold([coaches[j],coachNames[j],...collections[j]].join(' ')).includes(value)})
-  el('coach-empty').hidden=rows.some(label=>!label.hidden)
+ const keys=coaches.map((name,j)=>fold([name,coachNames[j],'Classic',...collections[j]].join(' ')))
+ filter.oninput=()=>{
+  const query=filter.value.trim().split(/\s+/).map(fold)
+  rows.forEach((row,j)=>{row.hidden=!query.every(term=>keys[j].includes(term))})
+  list.hidden=!rows.some(row=>!row.hidden)
+  empty.hidden=!list.hidden
   list.scrollTop=0
+  if(!filter.value.trim())reveal()
+ }
+ filter.onkeydown=e=>{
+  if(e.isComposing)return
+  if(e.key==='Escape'&&filter.value){
+   e.preventDefault()
+   filter.value=''
+   filter.oninput()
+  }else if(e.key==='Enter'){
+   const matches=rows.filter(row=>!row.hidden)
+   if(matches.length===1)matches[0].querySelector('input').click()
+   if(matches.length)filter.blur()
+  }
+ }
+ empty.querySelector('button').onclick=e=>{
+  e.stopPropagation()
+  filter.value=''
+  filter.oninput()
+  filter.focus()
  }
  list.onchange=e=>{
   if(!e.target.checked)return
   state.coach=Number(e.target.value)
   save()
   el('coach-style').innerHTML=styleControls()
-  el('coach-caption').textContent=coachName()
+  el('coach-caption').textContent=title(state.coach)
+  reveal()
   bounce(e.target.nextElementSibling)
   if(!s)render()
  }
- list.scrollTop=Math.max(0,rows[i].offsetTop-(list.clientHeight-rows[i].offsetHeight)/2)
+ reveal()
 }

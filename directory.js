@@ -114,14 +114,51 @@ const directory=(()=>{
   try{
    const newer=await lookup(friend.handle)
    if(newer.id!==friend.id)throw Error('That player changed their username. Ask for their new one.')
-   if(state.friends[i]?.id!==friend.id||wgStale())return
-   if(newer.total>=friend.total)state.friends[i]=newer
+   if(state.friends[i]!==friend||wgStale())return
+   if(newer.total<friend.total||newer.date<friend.date)throw Error('You already have a newer score for this friend.')
+   state.friends[i]=newer
    save();if(!s)render()
    if(status?.isConnected&&modal.open)communityAction('wgFriend',String(i))
    toast('Profile refreshed')
   }catch(e){if(status)status.textContent=e.message}
  }
+ async function refreshAll(button){
+  const list=state.friends.filter(f=>valid(f.handle))
+  if(!list.length||button.disabled)return
+  const status=$('main [data-score-status]')
+  const original=state
+  const results=new Map()
+  button.disabled=true
+  button.setAttribute('aria-busy','true')
+  if(status)status.textContent='Checking scores…'
+  // A contact might be removed or replaced while an earlier fetch is in flight.
+  // Only accept results for the very same saved player.
+  const worker=async()=>{
+   while(list.length&&button.isConnected){
+    const f=list.shift()
+    try{
+     const newer=await lookup(f.handle)
+     if(newer.id===f.id&&newer.total>=f.total&&newer.date>=f.date)results.set(f,newer)
+    }catch{/* Keep the last known score if the directory is unavailable. */}
+   }
+  }
+  await Promise.all(Array.from({length:Math.min(3,list.length)},worker))
+  if(!button.isConnected||state!==original||wgStale())return
+  let count=0,missed=0
+  state.friends=state.friends.map(f=>{
+   if(results.has(f)){count++;return results.get(f)}
+   if(f.handle)missed++
+   return f
+  })
+  save()
+  render()
+  const note=$('main [data-score-status]')
+  if(note)note.textContent=missed?
+   (count?count+' updated. ':'')+'Kept the last score for '+missed+(missed===1?' friend.':' friends.')+' Check your connection or their usernames.':
+   count+(count===1?' friend refreshed':' friends refreshed')+' · '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+  $('main .wg-refresh')?.focus({preventScroll:true})
+ }
  window.addEventListener('online',schedule)
  window.addEventListener('load',schedule)
- return {active,open,change,action,backup,lookup,schedule,valid,normalize,refresh}
+ return {active,open,change,action,backup,lookup,schedule,valid,normalize,refresh,refreshAll}
 })()

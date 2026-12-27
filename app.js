@@ -11,7 +11,7 @@ function shuffle(a){
   return b
 }
 const key='wgatlingo-v1'
-const fresh=()=>({id:crypto.getRandomValues(new Uint32Array(3)).join('-'),name:'Learner',dark:false,buddy:0,coach:0,coachStyles:[],fit:{},theme:'dark',localVoice:false,unit:0,lessons:{},legend:{},chests:{},days:{},streak:0,last:0,freezes:3,gems:0,errors:[],known:{},written:[],boost:0,goal:20,friends:[],py:true,mic:true,sound:true,slow:false})
+const fresh=()=>({id:crypto.getRandomValues(new Uint32Array(3)).join('-'),name:'Learner',dark:false,buddy:0,coach:0,coachStyles:[],fit:{},theme:'dark',localVoice:false,unit:0,lessons:{},legend:{},chests:{},days:{},streak:0,last:0,freezes:3,gems:0,errors:[],known:{},written:[],boost:0,goal:20,friends:[],py:true,mic:true,sound:true,voiceLevel:40,effectLevel:20,drafts:[],slow:false})
 let state=fresh(),storageOK=true
 // Compare the exact last save, including imported profiles. An old tab must
 // never overwrite a newer lesson, even during a delayed pagehide checkpoint.
@@ -74,14 +74,23 @@ const playBtn=(id,cls='')=>btn(icon('speaker'),'play:'+id,'play '+cls,'aria-labe
 const bar=(n,m,inside='')=>`<div class="track"><div style="width:${Math.min(100,n/m*100)}%"></div><span>${inside}</span></div>`
 function toast(msg){
  clearTimeout(toastTimer)
- const a=el('toast');a.textContent=msg;a.classList.add('show')
- toastTimer=setTimeout(()=>a.classList.remove('show'),3200)
+ const a=el('toast')
+ a.textContent=msg
+ if(a.showPopover&&!a.matches(':popover-open'))a.showPopover()
+ a.classList.add('show')
+ toastTimer=setTimeout(()=>{
+  a.classList.remove('show')
+  toastTimer=setTimeout(()=>a.hidePopover?.(),225)
+ },3200)
 }
 function pop(html,wide=false){
  modal.innerHTML=btn(icon('x'),'close','close','aria-label="Close"')+html
  modal.className=wide?'wide':''
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
+ const heading=modal.querySelector('h2')
+ if(heading){heading.id||='panel-title';modal.setAttribute('aria-labelledby',heading.id)}
+ else{modal.removeAttribute('aria-labelledby');modal.setAttribute('aria-label','wgatlingo')}
 }
 function closePop(){
  if(modal.open)modal.close()
@@ -167,9 +176,9 @@ function play(id,slow=state.slow,button=playbackButton(id)){
 const navs=[['Learn','home'],['Characters','hanzi'],['Practice','practice'],['Leaderboards','league'],['Quests','quests'],['Shop','shop'],['Friends','friends'],['Profile','profile'],['More','more']]
 function nav(){
  const items=navs.map(([name,ic])=>{
-  const label=(name==='Profile'?avatar():icon(ic))+'<span>'+name+'</span>'
+  const label=(name==='Profile'?avatar():icon(ic))+'<span>'+name+'</span>'+(name==='Characters'?'<span class="short-label">Hanzi</span>':'')
   const attrs='aria-label="'+name+'" title="'+name+'"'
-  if(name==='More')return btn(label,'nav:More','navitem',attrs)
+  if(name==='More')return btn(label,'nav:More','navitem '+(['Quests','Leaderboards','Shop'].includes(page)?'has-child':''),attrs+' aria-haspopup="dialog"')
   return `<a href="${routes.pathFor(name)}" ${attrs} data-act="nav:${name}" class="navitem ${page===name?'selected':''}" ${page===name?'aria-current="page"':''}>${label}</a>`
  })
  return `<nav aria-label="Main">${btn('wgatlingo','nav:Learn','logo')}<div class="navrow">${items.join('')}</div></nav>`
@@ -182,7 +191,9 @@ const quests=()=>[
 function questList(){
  return quests().map(([ic,title,n,m],i)=>{
   const done=day().claims.includes(i),ready=n>=m&&!done
-  return btn(`${icon(ic)}<div>${title}<div class="line">${bar(n,m,done?'Complete':ready?'Claim reward':Math.min(n,m)+' / '+m)}${done?icon('check'):svg(chest(i+1))}</div></div>`,ready?'claim:'+i:'nav:Quests','quest '+(ready?'ready':''))
+  const task=`${icon(ic)}<div>${title}<div class="line">${bar(n,m,done?'Complete':ready?'Claim reward':Math.min(n,m)+' / '+m)}${done?icon('check'):svg(chest(i+1))}</div></div>`
+  if(!ready&&page==='Quests')return '<div class="quest">'+task+'</div>'
+  return btn(task,ready?'claim:'+i:'nav:Quests','quest '+(ready?'ready':''))
  }).join('')
 }
 function stats(){
@@ -197,7 +208,7 @@ function rail(){
  return `<aside>${stats()}
  ${page!=='Quests'?`<section class="card quests"><div class="line heading"><h2>Daily Quests</h2>${link('View all','nav:Quests')}</div>${questList()}</section>`:''}
  ${page==='Leaderboards'||page==='Friends'?'':friendCard()}
- <section class="card daily"><h2>Word of the day</h2><div class="line"><div><strong lang="zh">${w.zh}</strong><div class="muted">${w.py} · ${w.en}</div></div>${playBtn(w.id)}</div></section>
+ <section class="card daily"><h2>${[...w.zh].length>2?'Phrase':'Word'} of the day</h2><div class="line"><div><strong lang="zh">${w.zh}</strong><div class="muted">${w.py} · ${w.en}</div></div>${playBtn(w.id)}</div></section>
  </aside>`
 }
 const section=u=>Math.floor(u/4)+1
@@ -206,21 +217,28 @@ const topics=u=>[units[u].topics[0],units[u].topics[1],'Personalized practice','
 const colors=['#58cc02','#1cb0f6','#a469ed','#ff8a29']
 const progress=u=>state.lessons[u]||0
 const current=u=>progress(u)<3?progress(u):progress(u)+1
+function unitSteps(u){
+ return `<span class="unit-steps" role="img" aria-label="${progress(u)} of 6 lessons completed">${Array.from({length:6},(_,i)=>'<i class="'+(i<progress(u)?'filled':'')+'"></i>').join('')}</span>`
+}
 function banner(u){
- return `<header class="banner" style="--unit:${colors[section(u)-1]}">${btn(`<small>${unitLabel(u)} ${icon('down')}</small><h1>${units[u].title}</h1>`,'course','course-title')}${button(icon('book')+'<span>Guidebook</span>','guide:'+u,'guide','aria-label="Guidebook"')}</header>`
+ return `<header class="banner" style="--unit:${colors[section(u)-1]}">${btn(`<small>${unitLabel(u)} ${icon('down')}</small><h1>${units[u].title}</h1>${unitSteps(u)}`,'course','course-title')}${button(icon('book')+'<span>Guidebook</span>','guide:'+u,'guide','aria-label="Guidebook"')}</header>`
 }
 function path(u){
- const at=current(u)
+ const at=current(u),phrase=units[u].words[[0,12,9,4,0,2,7,12,14,0,6,0,1,14,7,14][u]]
  const nodes=['star','star','practice','chest','star','star','trophy']
- return banner(u)+checkpoints.card()+`<div class="path" style="--unit:${colors[section(u)-1]}">
- <div class="buddy">${btn('你好！','play:0','bubble','aria-label="Listen to 你好"')}${mascot()}</div>
- ${temple()}
+ return banner(u)+checkpoints.card()+`<div class="path ${at>0?'underway':''}" style="--unit:${colors[section(u)-1]}">
+ <button class="buddy" data-act="play:${phrase.id}" title="${phrase.py} · ${phrase.en}" aria-label="Listen to ${phrase.zh}, ${phrase.en}">
+  <span class="bubble" lang="zh">${icon('speaker')}${phrase.zh}</span>${mascot()}
+  <span class="bubble-hint">${state.py?phrase.py+' · ':''}${phrase.en}</span>
+ </button>
+ ${landmark(u)}
  ${nodes.map((name,i)=>{
   const now=at===i,done=i<at,box=i===3,claimed=state.chests[u],color=state.legend[u]?'legend':now?'now':done?'done':'locked'
+  const label=box?(claimed?'Treasure collected':done?'Open chest for 20 gems':'Treasure chest – locked'):topics(u)[i]+(now?' – start':done?' – completed':' – locked')
   const symbol=name==='practice'?svg(stroke('M11 24H37M11 14V34M37 14V34M5 20V28M43 20V28','currentColor',6),'0 0 48 48','ico weight'):icon(done&&!box&&i!==6?'check':name)
-  return `<div class="step ${color}" style="--offset:${[0,-65,-94,-63,0,65,94][i]}px">
+  return `<div class="step ${color} ${box&&done&&!claimed?'to-claim':''}" style="--offset:${[0,-65,-94,-63,0,65,94][i]}px">
   ${now?btn('Start','node:'+i,'start'):''}
-  ${btn(box?svg(chest(claimed?2:0))+(claimed?icon('check'):''):symbol,'node:'+i,box?'box':'node','title="'+topics(u)[i]+'" aria-label="'+topics(u)[i]+(now?' – start':done?' – completed':' – locked')+'"')}
+  ${btn(box?svg(chest(claimed?2:0))+(claimed?icon('check'):''):symbol,'node:'+i,box?'box':'node','title="'+label+'" aria-label="'+label+'"')}
   </div>`
  }).join('')}</div>`+
  (at===7?button(icon('trophy')+(state.legend[u]?'Legendary • Play again':'Go Legendary • +40 XP'),'legend','amber full'):'')+
@@ -240,13 +258,17 @@ function navigate(name){
  closePop();page=name;render(true)
 }
 function courseMenu(){
- pop('<h2>Mandarin Chinese</h2><p>Choose any unit to start or review.</p>'+units.map((v,i)=>
+ const completed=sum(units.map((_,u)=>progress(u)))
+ pop(`<h2 class="keep-title">Mandarin Chinese</h2>
+ <div class="course-overview"><div class="line"><strong>Course progress</strong><small>${completed} / ${units.length*6} lessons</small></div>${bar(completed,units.length*6)}</div>`+units.map((v,i)=>
  (i%4===0?'<h3>Section '+section(i)+' · '+['First steps','Everyday life','In conversation','Out in the world'][section(i)-1]+'</h3>':'')+
- btn(`<b>${i%4+1}</b> ${v.title} <span>${state.legend[i]?'Legendary':progress(i)+' / 6'}</span>`,'unit:'+i,'courseRow '+(state.unit===i?'active':''))).join(''))
+ btn(`<b>${i%4+1}</b> ${v.title} <span>${state.legend[i]?icon('league')+' Legendary':progress(i)===6?icon('check'):progress(i)+' / 6'}</span>`,'unit:'+i,'courseRow '+(state.unit===i?'active':''))).join(''))
+ const target=modal.querySelector('.active')
+ if(target&&target.offsetTop+target.offsetHeight>modal.clientHeight-24)modal.scrollTop=target.offsetTop-modal.clientHeight*.42
 }
 const wordRow=w=>`<div class="line vocab"><div><strong lang="zh">${w.zh}</strong> <small>${w.py}</small><div>${w.en}</div></div>${playBtn(w.id)}</div>`
 function guide(u){
- pop(`<small class="unitname">${unitLabel(u)}</small><h2>${units[u].title}</h2><p>${units[u].tip}</p>${units[u].words.map((w,i)=>(i%4?'':'<h3>'+units[u].topics[i/4]+'</h3>')+wordRow(w)).join('')}`,true)
+ pop(`<h2 class="keep-title"><small class="unitname">${unitLabel(u)}</small>${units[u].title}</h2><p>${units[u].tip}</p>${units[u].words.map((w,i)=>(i%4?'':'<h3>'+units[u].topics[i/4]+'</h3>')+wordRow(w)).join('')}`,true)
 }
 function node(i){
  const saved=checkpoints.existing(i===2||i===6?'mixed':'lesson',i)
@@ -258,8 +280,8 @@ function node(i){
  }
  if(i>at){pop('<div class="reward muted">'+icon('lock')+'</div><h2>'+topics(u)[i]+'</h2><p>Complete '+topics(u)[at]+' to move along the path.</p>'+button('Continue learning','node:'+at,'green full'));return}
  pop(`<small class="unitname">${units[u].title} • Lesson ${i>3?i:i+1} of 6</small><h2>${topics(u)[i]}</h2>
- <p>${i===2?'Practice words you find tricky.':i===6?'Review all four topics to finish this unit.':group(u,i).map(w=>w.zh).join(' · ')}</p>
- ${button((saved?'Resume lesson':done?'Practice':'Start lesson')+' • +'+(done?10:15)+' XP','learn:'+i,'green full')}
+ ${i===2?'<p>Practice the words you find tricky.</p>':i===6?'<p>Review all four topics to finish this unit.</p>':'<div class="preview-words">'+group(u,i).map(w=>btn(icon('speaker')+'<span lang="zh">'+w.zh+'</span>','play:'+w.id,'sample-word','title="'+w.py+' · '+w.en+'" aria-label="Listen to '+w.zh+'"')).join('')+'</div>'}
+ ${button((saved?'Resume lesson':done?'Practice':'Start lesson')+' • +'+((done?10:15)*(state.boost>Date.now()?2:1))+' XP','learn:'+i,'green full')}
  ${at===7?button('Legendary • +40 XP','legend','amber full'):''}`)
 }
 

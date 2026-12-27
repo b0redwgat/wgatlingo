@@ -1,6 +1,6 @@
 // Keep original indices stable for old backups and shared profiles.
 const fashion={
- suit:['No suit','Ducky','Dino','Mecha','Box cat','Bubble tea','Bamboo','Bao bun','Orbit pilot'],
+ suit:['No suit','Ducky','Dino','Mecha','Box cat','Bubble tea','Bamboo','Bao bun','Orbit pilot','Signature 1','Signature 2'],
  look:['Classic','Crown','Pom beanie','Bunny ears','Top hat','Headphones','Frog hat','Ball cap','Bucket hat','Halo','Beret','Knit cap'],
  specs:['None','Shades','Rounds','Hearts','Readers','Pixels','Ski goggles','Tinted'],
  outfit:['Classic','Varsity','Orbit','Sailor','Bow tie','Gold medal','Zip hoodie','Rugby','Raincoat','Tuxedo','Jersey','Overalls'],
@@ -30,8 +30,9 @@ function fitBackground(raw){
   'linear-gradient(#ffffff40 1.8px,transparent 2px) center / 28px 28px,linear-gradient(90deg,#ffffff40 1.8px,transparent 2px) center / 28px 28px'
  ][bg]+' , '+base
 }
-function fitTitle(raw){
+function fitTitle(raw,i=state.buddy){
  const f=cleanFit(raw)
+ if(f.suit>=9)return collections[i][f.suit-9]
  return Object.entries(f).filter(([k,n])=>n&&k!=='bg'&&(!f.suit||k==='suit'||k==='specs')).map(([k,n])=>fashion[k][n]).join(' · ')||'Classic'
 }
 function hatArt(n,i){
@@ -196,11 +197,25 @@ function garment(i,n){
 }
 function dressed(i,raw){
  const f=cleanFit(raw)
- return f.suit?costumed(i,f):figure(i,f)
+ if(f.suit>=9)return coachArt(i,f.suit-8)
+ if(f.suit)return costumed(i,f)
+ if(i<5)return figure(i,f)
+ if(i<8)return guestCoach(i,0,f)
+ return svg(ground+rosterArt(i,0,f),avatarFrame(f.look),'mascot figure-'+i)
 }
 function portrait(i,f,style=0){
- if(i>=8)return coachPortrait(i,style)
+ if(f.suit>=9)return portrait(i,{bg:f.bg},f.suit-8)
  if(f.suit)return suitedPortrait(i,f)
+ if(i>=8)return coachPortrait(i,style,f)
+ if(i>=5&&f.bg!==undefined){
+  const id='portrait'+(++clipCount)
+  const top=[7,-4,13][i-5],scale=[1.15,1.5,1.5][i-5]
+  const z=(f.look===3?.54:f.look?.59:.68)
+  const y=f.look===3?30:f.look?21:8
+  const head=g('translate(100 '+top+') scale('+scale+') translate(-60 0)',characterFace(i,{},style))
+  return svg(`<defs><clipPath id="${id}">${circle(60,60,60,white)}</clipPath></defs><g clip-path="url(#${id})">`+
+   circle(60,60,60,backdrops[f.bg])+g('translate('+(60-100*z)+' '+y+') scale('+z+')',head+guestGear(i,f))+'</g>','0 0 120 120','avatar')
+ }
  const id='portrait'+(++clipCount)
  const lift=f.look===3?16:f.look===4||f.look===2||f.look===1||f.look===9?10:0
  const zoom=i===2?.675:style?.80:lift?.76:.88
@@ -212,8 +227,9 @@ function avatarFor(i,raw){return portrait(buddies[i]?i:0,cleanFit(raw))}
 function avatar(){return avatarFor(state.buddy,state.fit)}
 
 let trial,category,model
-const tabTitles={suit:'Suits',look:'Hats',specs:'Glasses',outfit:'Clothes',bg:'Scenes'}
+const tabTitles={buddy:'Avatar',suit:'Suits',look:'Hats',specs:'Glasses',outfit:'Clothes',bg:'Scenes'}
 function swatch(k,n){
+ if(k==='buddy')return avatarFor(n,{bg:trial.bg})
  if(k==='suit')return dressed(model,{...trial,suit:n})
  if(k==='bg')return `<i class="material" style="background:${fitBackground({bg:n})}"></i>`
  if(!n)return svg(oval(24,24,17,17,'none','currentColor',3)+stroke('M12 36L36 12','currentColor',3),'0 0 48 48','bare')
@@ -223,53 +239,119 @@ function swatch(k,n){
  const jacket=n===4||n===5?cloth(n):p(outline,sleeveColor(n))+trimmed(outline,cloth(n))
  return svg(jacket,n===4?'-42 -4 84 58':n===5?'-50 -2 100 68':'-66 -2 132 87')
 }
-function showTrial(){
+function showTrial(direction=0){
  const hero=$('.fitting')
  hero.style.background=fitBackground(trial)
  hero.innerHTML=dressed(model,trial)
  el('fit-name').textContent=buddies[model]
- el('fit-options').textContent=fitTitle(trial)
+ el('fit-options').textContent=fitTitle(trial,model)
+ if(direction&&!preferStill.matches){
+  hero.firstElementChild.animate([
+   {translate:Math.sign(direction)*22+'px 0',opacity:.55},
+   {translate:'0 0',opacity:1}
+  ],{duration:210,easing:'cubic-bezier(.2,.75,.27,1)'})
+ }
+}
+// Keep the current row in frame after rotating a phone or resizing the dialog.
+function trackPickerSize(panel,item){
+ const reveal=()=>{
+  const row=panel.querySelector(item)
+  if(!row||!row.offsetHeight||!panel.clientHeight)return
+  if(row.offsetTop<panel.scrollTop+4)panel.scrollTop=row.offsetTop-7
+  else if(row.offsetTop+row.offsetHeight+6>panel.scrollTop+panel.clientHeight){
+   panel.scrollTop=row.offsetTop+row.offsetHeight+6-panel.clientHeight
+  }
+ }
+ if(!window.ResizeObserver)return reveal
+ const watcher=new ResizeObserver(()=>{
+  if(!panel.isConnected||!modal.open){watcher.disconnect();return}
+  reveal()
+ })
+ watcher.observe(panel)
+ return reveal
 }
 function rack(){
- $('.wearGrid').classList.toggle('suit-grid',category==='suit')
- const replacing=trial.suit&&['outfit','look'].includes(category)
- el('fit-tip').textContent=replacing?'Choosing a piece takes off your suit.':''
-
+ const grid=$('.wearGrid')
+ grid.classList.toggle('suit-grid',category==='suit')
+ grid.dataset.category=category
+ grid.setAttribute('aria-label',tabTitles[category])
+ const replacing=trial.suit&&(['outfit','look'].includes(category)||(trial.suit>=9&&category==='specs'))
+ el('fit-tip').textContent=replacing?'This will replace your suit.':category==='buddy'?'Choose your avatar. Your coach stays the same.':''
  $('.wearTabs').innerHTML=Object.entries(tabTitles).map(([k,name])=>btn(name,'wearTab:'+k,category===k?'on':'','aria-pressed="'+(category===k)+'"')).join('')
- $('.wearGrid').innerHTML=fashion[category].map((label,i)=>btn(swatch(category,i)+`<span>${label}</span>${icon('check','worn')}`,'wear:'+i,'','aria-pressed="'+(!replacing&&trial[category]===i)+'"')).join('')
- $('.wearGrid').scrollTop=0
+ const items=category==='buddy'?buddies:category==='suit'?[...fashion.suit.slice(0,9),...collections[model]]:fashion[category]
+ const order=category==='suit'?[0,9,10,1,2,3,4,5,6,7,8]:items.map((_,i)=>i)
+ grid.innerHTML=order.map(i=>btn(swatch(category,i)+`<span>${items[i]}</span>${icon('check','worn')}`,'wear:'+i,'','aria-pressed="'+(!replacing&&(category==='buddy'?model:trial[category])===i)+'"')).join('')
+ grid.scrollTop=0
+ const active=grid.querySelector('[aria-pressed=true]')
+ if(active)grid.scrollTop=Math.max(0,active.offsetTop+active.offsetHeight+6-grid.clientHeight)
+}
+function changeModel(direction){
+ model=(model+direction+buddies.length)%buddies.length
+ showTrial(direction)
+ // Keep the scroller and focused tile intact as the model changes.
+ if(category==='suit')$('.wearGrid').querySelectorAll('button').forEach(tile=>{
+  const i=Number(tile.dataset.act.split(':')[1])
+  tile.querySelector('.mascot').outerHTML=swatch('suit',i)
+  if(i>=9)tile.querySelector('span').textContent=collections[model][i-9]
+ })
+ if(category==='buddy')markWear(model,true)
+}
+function markWear(n,reveal=false){
+ document.querySelectorAll('.wearGrid button').forEach(tile=>{
+  const active=tile.dataset.act==='wear:'+n
+  tile.setAttribute('aria-pressed',String(active))
+  if(active&&reveal)tile.scrollIntoView({block:'nearest',inline:'nearest'})
+ })
 }
 function closet(){
- pop(`<section class="closet">
-  <h2>Wardrobe</h2>
+ pop(`<section class="closet" aria-labelledby="closet-title">
+  <h2 id="closet-title">Wardrobe</h2>
   <div class="closet-layout">
    <div class="fit-preview">
     <div class="fitting"></div>
     <div class="fit-selector">
      ${btn(icon('arrow'),'tryBuddy:-1','fit-prev','aria-label="Previous avatar"')}
-     <strong id="fit-name"></strong>
+     <strong id="fit-name" aria-live="polite"></strong>
      ${btn(icon('arrow'),'tryBuddy:1','fit-next','aria-label="Next avatar"')}
     </div>
     <small id="fit-options" aria-live="polite"></small>
    </div>
-   <div class="collection"><div class="wearTabs"></div><small id="fit-tip" role="status"></small><div class="wearGrid"></div></div>
+   <div class="collection"><div class="wearTabs" role="group" aria-label="Categories"></div><small id="fit-tip" role="status"></small><div class="wearGrid" role="group"></div></div>
   </div>
   <div class="closet-actions">${link('Reset','wearReset')}${button('Equip outfit','wearEquip','green')}</div>
  </section>`,true)
  showTrial();rack()
+ trackPickerSize($('.wearGrid'),'button[aria-pressed=true]')
+ const hero=$('.fitting')
+ let start
+ hero.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  start=e
+  hero.setPointerCapture(e.pointerId)
+ }
+ hero.onlostpointercapture=()=>{start=null}
+ hero.onpointerup=e=>{
+  if(start?.pointerId!==e.pointerId)return
+  const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY
+  if(Math.abs(dx)>Math.max(32,Math.abs(dy)*1.5)){changeModel(dx<0?1:-1);chime('switch')}
+  else if(Math.hypot(dx,dy)<8)bounce(hero.firstElementChild)
+  start=null
+ }
 }
 function wardrobeAction(a,v){
  if(a==='wardrobe'){trial=cleanFit(state.fit);category='suit';model=state.buddy;closet()}
  else if(a==='wearTab'){
+  if(category===v)return true
   const focus=document.activeElement?.matches('.wearTabs button:focus-visible')
   category=v;rack()
-  if(focus)$('.wearTabs .on').focus()
+  if(focus)$('.wearTabs .on').focus({preventScroll:true})
  }else if(a==='wear'){
-  if(['look','outfit'].includes(category)){trial.suit=0;el('fit-tip').textContent=''}
+  if(category==='buddy'){changeModel(+v-model);return true}
+  if(['look','outfit'].includes(category)||(category==='specs'&&trial.suit>=9))trial.suit=0
   trial[category]=+v
-  document.querySelectorAll('.wearGrid button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===+v)))
+  markWear(+v)
   showTrial();bounce($('.fitting .mascot'))
- }else if(a==='tryBuddy'){model=(model+Number(v)+buddies.length)%buddies.length;showTrial();if(category==='suit')rack()}
+ }else if(a==='tryBuddy')changeModel(Number(v))
  else if(a==='wearReset'){trial=cleanFit({});model=state.buddy;showTrial();rack()}
  else if(a==='wearEquip'){state.buddy=model;state.fit=cleanFit(trial);save();closePop();render();chime('equip');toast('Outfit equipped!')}
  else return false

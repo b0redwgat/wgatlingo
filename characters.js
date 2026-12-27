@@ -1,6 +1,6 @@
-// Coaches have their own selector and illustration. Only player portraits read the wardrobe.
-const buddies=['Seal','Red panda','Togif','Capybara','Dragon']
-const coaches=[...buddies,'Penguin','Axolotl','Ghost',...extendedRoster.map(row=>row[0])]
+// Avatar and teacher share artwork, but never their saved outfits.
+const coaches=['Seal','Red panda','Togif','Capybara','Dragon','Penguin','Axolotl','Ghost',...extendedRoster.map(row=>row[0])]
+const buddies=coaches
 const coachNames=['Bao','Maple','Togif','Bean','Jade','Pip','Mochi','Boo',...extendedRoster.map(row=>row[1])]
 const coachName=()=>coachNames[state.coach]||'Bao'
 const pen='#202333',snow='#fffcf2'
@@ -213,8 +213,10 @@ function ghostHead(){
  return p('M9 56C9 23 29 4 60 4S111 23 111 56V87Q111 100 99 100Q92 100 86 94Q79 88 73 94Q60 107 47 94Q41 88 34 94Q28 100 21 100Q9 100 9 87Z',face)+
   eyes(paired(eye))+paired(oval(29,68,8,4,'#b092ff'))+lips(smile)
 }
-function guestCoach(i,style=0){
+function guestCoach(i,style=0,f={}){
  const outfit=style?guestStyle(i,style):''
+ const gear=guestGear(i,f)
+ const shirt=(shape,t)=>f.outfit?trimmed(shape,g(t,cloth(f.outfit))):''
  let art
  if(i===5){
   const coat='#28548b'
@@ -223,7 +225,8 @@ function guestCoach(i,style=0){
    p('M132 110C158 105 186 125 186 144C184 159 154 144 134 135Z',coat)
   const body=p('M45 86C45 125 36 181 100 185C164 181 155 125 155 86Z',coat)
   const belly=p('M60 108C51 144 56 178 100 178S149 144 140 108Z','#fffef8')
-  art=feet+scope('breathing',arms+body+g('translate(31 7) scale(1.15)',penguinHead()+reaction(5))+belly+outfit)
+  const clothes=shirt('M45 102Q100 126 155 102C157 146 148 185 100 185S43 146 45 102Z','translate(100 104) scale(1.08 1)')
+  art=feet+scope('breathing',arms+body+g('translate(31 7) scale(1.15)',penguinHead()+reaction(5))+belly+clothes+outfit+gear)
  }else if(i===6){
   const pink='#ffbacd'
   const tail=p('M122 160Q154 166 169 143Q178 129 190 134Q198 168 152 180L118 181Z','#ff728c')+
@@ -231,12 +234,25 @@ function guestCoach(i,style=0){
   const legs=paired(oval(74,184,18,11,'#ff92ae'),100)
   const body=p('M68 101Q33 182 100 184Q167 182 132 101Z',pink)+oval(100,151,27,29,'#ffedf1')
   const arms=paired(g('rotate(-34 69 140)',rect(57,119,23,42,12,'#ff96af')),100)
-  art=scope('tailMotion',tail)+legs+scope('breathing',body+arms+g('translate(10 -4) scale(1.5)',axolotlHead()+reaction(6))+outfit)
+  const clothes=shirt('M60 127Q100 143 140 127Q153 184 100 184Q47 184 60 127Z','translate(100 122) scale(.86 .79)')
+  art=scope('tailMotion',tail)+legs+scope('breathing',body+clothes+arms+g('translate(10 -4) scale(1.5)',axolotlHead()+reaction(6))+outfit+gear)
  }else{
   const arms=paired(p('M33 119Q20 115 15 106C10 98 2 101 2 110Q2 134 29 143C46 149 50 124 33 119Z','#bca9ff'),100)
-  art=g('translate(10 13) scale(1.5)',ghostHead()+reaction(7))+arms+outfit
+  const clothes=shirt('M24 132Q100 159 176 132Q173 178 143 175Q102 188 56 175Q27 177 24 132Z','translate(100 132) scale(1.2 .65)')
+  art=g('translate(10 13) scale(1.5)',ghostHead()+reaction(7))+clothes+arms+outfit+gear
  }
- return svg(ground+scope('guestMotion',art),'-5 -4 210 210','mascot figure-'+i)
+ return svg(ground+scope('guestMotion',art),avatarFrame(f.look),'mascot figure-'+i)
+}
+
+function avatarFrame(hat){
+ const extra=hat===3?40:[1,2,4,9].includes(hat)?29:hat?14:0
+ return '-6 '+(-6-extra)+' 212 '+(212+extra)
+}
+function guestGear(i,f){
+ const hatScale=[1.15,1.25,1.37][i-5],top=[12,26,18][i-5]
+ const hat=f.look?g('translate(100 '+top+') scale('+hatScale+') translate(-60 0)',hatArt(f.look,0)):''
+ const [y,scale]=[[76,.92],[84,1.26],[87,1.15]][i-5]
+ return hat+(f.specs?g('translate(100 '+y+') scale('+scale+') translate(-60 -49)',glassesArt(f.specs,0)):'')
 }
 
 function mascot(){

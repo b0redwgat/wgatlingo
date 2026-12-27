@@ -1,13 +1,24 @@
 // Cache only wgatlingo assets. AI model and microphone services manage their own requests.
-const cacheName='wgatlingo-course-v5'
+const cacheName='wgatlingo-course-v6'
 const core=['./','wardrobe.js','suits.js','coach-styles.js','wardrobe.css','sync.js','sync.css','index.html','app.js','course.js','events.js','art.js','characters.js','roster.js','directory.js','polish.css','playback.css','navigation.js','resume.js','sound.js','selects.js','selects.css','practice.js','talk.js','community.js','lesson.js','local-speech.js','style.css','theme.css','responsive.css','lesson.css','community.css','talk.css','practice.css','assets/strokes.js','assets/hanzi-writer.min.js','assets/icon.svg','assets/icon-192.png','assets/icon-512.png','manifest.webmanifest','assets/nunito-latin-wght-normal.woff2','assets/nunito-latin-ext-wght-normal.woff2','assets/hanzi.woff2','assets/baloo-2-latin-wght-normal.woff2']
+core.push('teaching.js','teaching.css')
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName)
  await cache.addAll(core.map(url=>new Request(url,{cache:'reload'})))
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- for(const key of await caches.keys())if(key.startsWith('wgatlingo-course-')&&key!==cacheName)await caches.delete(key)
+ const cache=await caches.open(cacheName)
+ for(const key of await caches.keys())if(key.startsWith('wgatlingo-course-')&&key!==cacheName){
+  // Keep recordings that were already available offline across app upgrades.
+  const previous=await caches.open(key)
+  for(const req of await previous.keys()){
+   if(!req.url.startsWith(self.registration.scope)||!/^audio\/\d+\.mp3$/.test(req.url.slice(self.registration.scope.length)))continue
+   const clip=await previous.match(req)
+   if(clip?.status===200)await cache.put(req,clip).catch(()=>{})
+  }
+  await caches.delete(key)
+ }
  await self.clients.claim()
 })()))
 self.addEventListener('fetch',e=>{

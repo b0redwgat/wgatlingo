@@ -40,11 +40,11 @@ const checkpoints=(()=>{
  function capture(){
   if(!s||s.ended||!s.q||!el('app').querySelector('.exercise'))return
   if(!s.sid)s.sid=Date.now()+'-'+crypto.getRandomValues(new Uint32Array(1))[0]
-  const now=s.pausedAt||Date.now()
+ const now=s.pausedAt||Date.now()
   const d={
    id:s.sid,unit:state.unit,pool:s.pool??null,mode:s.mode,node:s.node,title:s.title,xp:s.xp,
    qs:s.qs.map(q=>({id:q.w.id,kind:q.kind,retry:!!q.retry,rows:q.rows?.map(w=>w.id)})),
-   score:s.score,combo:s.combo||0,miss:s.miss,i:s.i,elapsed:Math.max(0,now-s.start),checked:s.checked,
+   score:s.score,combo:s.combo||0,miss:s.miss,i:s.i,elapsed:Math.max(0,now-s.start),checked:s.checked,studied:s.studied||[],
    correct:!!s.correct,skipped:!!s.skipped,options:s.opts?.map(w=>w.id),choice:s.choice,
    text:el('answer')?.value.slice(0,512)||'',bank:s.q.kind==='build'?s.bank:undefined,order:s.order
   }
@@ -52,7 +52,7 @@ const checkpoints=(()=>{
    const buttons=[...document.querySelectorAll('.pair[data-side="en"]')]
    d.right=buttons.map(b=>Number(b.dataset.act.slice(5)))
    d.matched=d.right.filter((id,i)=>buttons[i].disabled)
-   d.remaining=Math.min(45000,Math.max(0,s.until-now))
+   d.remaining=Math.min(45000,Math.max(0,s.until-(s.studyAt||now)))
    if(s.pair)d.pair=s.pair.dataset.side+'-'+s.pair.dataset.act
   }
   forget()
@@ -69,6 +69,7 @@ const checkpoints=(()=>{
   const pool=d.pool==='all'||units[d.pool]?.words&&typeof d.pool==='string'?d.pool:null
   s={sid:d.id,pool,qs,i:d.i,title:d.title,mode:d.mode,node:d.node,xp:d.xp,score:d.score,miss:d.miss,start:Date.now()-d.elapsed}
   s.combo=int(d.combo,d.score)?d.combo:0
+  s.studied=ids(d.studied,allWords.length)?d.studied.slice():[]
   if(s.mode==='match'){s.until=Date.now()+d.remaining;matchTimer()}
   question(true,d)
   return true

@@ -1,5 +1,29 @@
+// Center each guest's face on the hood's eye line, leaving room for the muzzle.
+// Each row gives the eye center, half the pupil distance and vertical scale.
+const suitAnchors=[
+ [100,76,25,.95],[100,84,34,.79],[100,87,31,.81],
+ [100,73,33,.82],[100,86,29,.82],[100,79,30,.77],[100,77,31,.78],
+ [89,92,37,.72],[100,79,35,.77],[100,79,31,.8],[100,75,31,.79],
+ [100,76,32,.82],[100,79,33,.82],[100,91,31,.87],[100,80,32,.82],
+ [100,59,37,.76],[100,73,34,.8],[100,86,32,.79],[100,75,32,.84],
+ [100,75,27,.9],[100,76,33,.82],[100,76,28,.85],[100,74,33,.86],
+ [100,78,33,.82],[100,73,32,.87]
+]
+function suitGuest(i,specs){
+ const [x,y,gap,h]=suitAnchors[i-5]
+ const tones=['#28548b','#ffbacd','#d9ceff','#e6a568','#213559','#4ab9ef','#85d74b','#7c91f2','#af7cf2','#ff624e','#3f3a5b',
+  '#f98937','#8593ac','#fff4f9','#e99b57','#6cd75c','#ffdd44','#f2ad70','#fffefa','#ffbd49','#fe913d','#91b4ea','#ff8a3e','#fff4d8','#acbfd0']
+ const base=i<8?g(['translate(31 7) scale(1.15)','translate(10 -4) scale(1.5)','translate(10 13) scale(1.5)'][i-5],
+  [penguinHead,axolotlHead,ghostHead][i-5]()):rosterArt(i,0,{hood:true})
+ const face=g('translate(100 102) scale('+(26/gap)+' '+h+') translate('+(-x)+' '+(-y)+')',base)
+ const gear=specs?g('translate(40 53)',glassesArt(specs,0)):''
+ const back=rect(42,64,116,90,0,tones[i-5])
+ const front=specs&&![2,4].includes(specs)?scope('covered',face):face
+ return trimmed('M85 65H115Q155 65 155 105V113Q155 153 115 153H85Q45 153 45 113V105Q45 65 85 65Z',back+front+gear)
+}
 // Every hood uses the same opening. Keep face details and glasses together.
 function windowFace(i,specs){
+ if(i>=5)return suitGuest(i,specs)
  const id='window'+(++clipCount)
  const mask=rect(45,65,110,88,40,white)
  const frames=['translate(40 56)','translate(40 52)','translate(32.1 38) scale(.97 1)','translate(37 46) scale(1.05 1.09)','translate(40 48) scale(1 .98)']
@@ -37,7 +61,7 @@ function bubbleTea(face){
   rect(18,40,164,14,7,'#efcb98')+rect(14,35,172,15,7.5,'#fff6df')
  const pearls=[[55,181,9],[75,175,10],[98,178,10],[121,175,10],[144,181,9],
   [65,198,10],[88,199,10],[112,199,10],[135,198,10]]
-  .map(([x,y,r])=>circle(x,y,r,pearl)+circle(x-3,y-3,2.3,'#aa7181')).join('')
+  .map(([x,y,r],j)=>scope('teaPearl pearl'+(j%3),circle(x,y,r,pearl)+circle(x-3,y-3,2.3,'#aa7181'))).join('')
  const feet=paired(rect(57,197,34,28,13,pearl),100)
  const arms=paired(p('M44 134C28 134 11 148 9 165Q8 183 25 173L45 156Z','#51ba96'),100)
  const glass=trimmed(body,p('M24 47H176V153Q150 165 103 158Q64 152 24 162Z',milky)+
@@ -137,7 +161,7 @@ function starPilot(face){
  const fog='#d8ddf2',shade='#a8acd8',violet='#8064cf',lilac='#b09af5',iris='#574994',sun='#ffd558'
  const both=part=>paired(part,100)
  const rockets=rect(18,128,164,37,12,iris)+both(
-  p('M8 175Q6 194 18 207Q30 194 28 175Z','#ff9345')+p('M12 181Q11 192 18 199Q25 192 24 181Z',sun)+
+  scope('suitFlame',p('M8 175Q6 194 18 207Q30 194 28 175Z','#ff9345')+p('M12 181Q11 192 18 199Q25 192 24 181Z',sun))+
   rect(3,118,32,59,14,shade)+rect(3,118,23,54,12,fog)+rect(4,168,28,14,5,iris)+rect(3,153,32,10,2,lilac))
  const boots=both(rect(59,189,36,35,14,shade)+rect(53,204,42,20,9,violet)+rect(53,201,42,17,8,white))
  const arms=both(g('rotate(15 50 174)',rect(37,145,28,60,14,fog)+rect(37,145,24,51,12,white)+
@@ -196,5 +220,5 @@ function pandaCub(face){
   p('M166 145Q180 127 198 142Q183 155 166 145','#92db3b')+
   p('M163 150Q169 129 158 123Q150 136 163 150','#4ea929')
  const paw=p('M157 151C179 166 157 192 139 194C119 197 114 175 131 168Q149 165 157 151Z',charcoal)
- return feet+body+arm+ears+hood+eyes+nose+rim+face+bamboo+paw
+ return feet+body+arm+ears+hood+eyes+nose+rim+face+scope('suitBamboo',bamboo)+paw
 }

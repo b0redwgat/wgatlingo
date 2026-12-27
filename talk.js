@@ -110,78 +110,85 @@ const talkAction = (() => {
   session=null
  }
  modal.addEventListener('close',()=>{if(!modal.open)clear()})
- const top=(title,kicker,back='converse')=>`<div class="tk-heading">${btn(icon('arrow'),back,'tk-back','aria-label="Back to conversations"')}<div><small>${kicker}</small><h2>${title}</h2></div></div>`
+ const top=(title,kicker,back='converse')=>`<div class="tk-heading">${btn(icon('arrow'),back,'tk-back','aria-label="Back to conversations"')}<div><small>${kicker}</small><h2>${title}</h2></div>${session?.mode<3?btn(session.slow?'0.7×':'1×','talkSpeed','tk-speed','aria-label="Slow playback" title="Slow playback" aria-pressed="'+session.slow+'"'):''}</div>`
  function show(html){
   pop(`<div class="tk">${html}</div>`,true)
+  modal.scrollTop=0
  }
  function hub(mode=0){
   clear()
   const tabs=['Call','Roleplay','Stories','AI chat']
-  const intro=['Practice a guided voice call with '+coachName()+'. Speak, type, or choose a reply.','Play a part in a short scene. Your choices change what happens next.','Listen to short conversations and answer three questions in each story.']
+  const intro=['Call '+coachName()+' for guided practice. '+(state.mic?'Speak, type, or choose a reply.':'Type or choose a reply.'),'Play a part in a short scene. Your choices change what happens next.','Listen to a short conversation, then answer one question per part.']
   const list=mode===2?stories:scenes
   show(`<h2>Conversations</h2>
    <div class="tk-tabs">${tabs.map((name,i)=>btn(name,'talkMode:'+i,'','aria-pressed="'+(mode===i)+'"')).join('')}</div>`+
    (mode===3?aiInfo():`<p>${intro[mode]}</p><div class="tk-list">${list.map((item,i)=>{
      if(mode===0&&i>2||mode===1&&i<3)return ''
-     return btn(`${mode===0?coachAvatar():icon(['book','target','chat','shop','gems','quests','flag'][i])}<span><b>${item.title}</b><small>${item.tag}</small></span>${icon('arrow')}`,(mode===2?'talkStory:':'talkStart:')+i)
+     const symbol=mode===2?['book','chat','shop','heart'][i]:['book','heart','clock','shop','gems','quests','flag'][i]
+     return btn(`${icon(symbol)}<span><b>${item.title}</b><small>${item.tag}</small></span>${icon('arrow')}`,(mode===2?'talkStory:':'talkStart:')+i)
     }).join('')}</div>`))
  }
  const asList=id=>Array.isArray(id)?id:[id]
  const phrase=(id,english=false)=>`<b lang="zh-CN">${words[id].zh}</b>${state.py?' <small>'+words[id].py+'</small>':''}${english?'<div>'+words[id].en+'</div>':''}`
- function playback(ids,slow=state.slow,offset=0){
+ function playback(ids,slow=session.slow??state.slow,offset=0,button=null){
   if(session.mic)microphone(false)
   silence()
   const t=session, token=audioRun
   function next(i){
    if(!valid(t)||token!==audioRun)return
    if(i>=ids.length)return
-   const node=modal.querySelector('[data-line="'+(i+offset)+'"]')||modal.querySelector('.tk-stage')
+   const node=modal.querySelector('[data-line="'+(i+offset)+'"]')||(button?.closest('.tk-answer')?null:modal.querySelector('.tk-stage'))
    node?.classList.add('tk-speaking')
-   play(ids[i],slow)
-   let done=false
-   const finished=()=>{
-    if(done||token!==audioRun)return
-    done=true
+   play(ids[i],slow,button||node?.querySelector('.tk-listen')||modal.querySelector('.tk-prompt .tk-listen'))
+   // The shared player keeps its audio handle until the recording or system
+   // voice finishes. Wait for either path before advancing a multi-line scene.
+   const clip=player
+   const advance=()=>{
+    if(token!==audioRun||!valid(t))return
+    if(clip&&player===clip){timer=setTimeout(advance,70);return}
     node?.classList.remove('tk-speaking')
-    timer=setTimeout(()=>next(i+1),280)
+    if(!player&&i+1<ids.length)timer=setTimeout(()=>next(i+1),240)
    }
-   player?.addEventListener('ended',finished,{once:true})
-   player?.addEventListener('error',finished,{once:true})
+   advance()
   }
   next(0)
  }
  const listenButton=(id,action='talkHear:'+id)=>btn(icon('speaker'),action,'tk-listen','aria-label="Play Mandarin"')
  const stage=()=>`<div class="tk-stage"><span>${session.mode===3?'AI • '+coachName():coachName()}</span>${mascot()}<i></i><i></i><i></i><i></i><i></i></div>`
- const transcript=()=>`<div class="tk-log">${session.lines.map((row,i)=>`<div class="tk-line ${row.mine?'tk-own':''}"><div><small>${row.name}</small>${row.id!=null?phrase(row.id,true):'<b lang="zh-CN">'+safe(row.text)+'</b>'}</div>${listenButton(null,'talkReplay:'+i)}</div>`).join('')}</div>`
+ const transcript=()=>`<div class="tk-log">${session.lines.map((row,i)=>`<div data-line="${i}" class="tk-line ${row.mine?'tk-own':''}"><div><small>${row.name}</small>${row.id!=null?phrase(row.id,true):'<b lang="zh-CN">'+safe(row.text)+'</b>'}</div>${listenButton(null,'talkReplay:'+i)}</div>`).join('')}</div>`
  const line=(id,mine=false,name=mine?'You':coachName())=>({id,mine,name})
  function start(mode,id){
   clear()
-  session={mode,id,item:mode===2?stories[id]:scenes[id],at:0,lines:[],misses:0,spoken:0}
+  session={mode,id,item:mode===2?stories[id]:scenes[id],at:0,lines:[],misses:0,spoken:0,typing:!state.mic,slow:!!state.slow}
   if(mode===2)chapter()
   else turn()
  }
  const input=()=>`<div class="tk-input"><input id="tk-message" aria-label="Your reply" maxlength="120" autocomplete="off" placeholder="${session.mode===3?'Type a message':'Hanzi or pinyin'}">${button('Send','talkSend','blue')}</div>`
- const controls=()=>`<div class="tk-controls">${state.mic?button(icon('mic')+' Speak','talkMic','blue','id="tk-mic"'):''}${session.mode===3?'':btn('Type reply','talkType','link','id="tk-type"')}</div>
- <div id="tk-input" ${session.mode!==3&&state.mic?'hidden':''}>${input()}</div>
+ const controls=()=>`${state.mic?`<div class="tk-controls">${button(icon('mic')+' Speak','talkMic','blue','id="tk-mic"')}${session.mode===3?'':btn(session.typing?'Hide input':'Type reply','talkType','link','id="tk-type" aria-controls="tk-input" aria-expanded="'+session.typing+'"')}</div>`:''}
+ <div id="tk-input" ${session.mode!==3&&!session.typing?'hidden':''}>${input()}</div>
  <div id="tk-feedback" role="status"></div>
  ${state.mic?'<small class="tk-note">'+(state.localVoice?'Speech recognition runs on your device.':'Your browser may send speech to its recognition service.')+'</small>':''}`
  function turn(){
   const t=session, [prompt,cue,replies,distractor,gloss,slow]=t.item.steps[t.at]
+  const keepTyping=t.typing&&document.activeElement?.id==='tk-message'
   t.prompt=asList(prompt)
+  if(slow)t.slow=true
   t.prompt.forEach(id=>t.lines.push(line(id)))
   t.replies=replies
   const choices=Object.keys(replies||{}).map(Number)
   if(t.mode===1&&replies)choices.push(distractor)
   const answerList=shuffle(choices).map(id=>`<div class="tk-answer">${btn(phrase(id,t.mode===0),'talkReply:'+id)}${listenButton(id)}</div>`).join('')
   const last=t.lines.at(-t.prompt.length-1)
-  show(top(t.item.title,label[t.mode],'talkMode:'+t.mode)+
+  const count=t.lines.filter(row=>row.mine).length
+  show(top(t.item.title,label[t.mode]+(replies?' · Turn '+(count+1):' · Review'),'talkMode:'+t.mode)+
    (t.mode===0?stage():'')+
    (last?`<div class="tk-prev">You · ${phrase(last.id)}</div>`:'')+
-   `<div class="tk-prompt">${t.mode===1?coachAvatar():''}<div>${t.prompt.map(id=>phrase(id)).join(' / ')}<details><summary>Translation</summary>${gloss||t.prompt.map(id=>words[id].en).join(' · ')}</details></div>${listenButton(null,'talkRepeat')}</div>`+
+   `<div class="tk-prompt">${t.mode===1?coachAvatar():''}<div>${t.prompt.map(id=>phrase(id)).join(' / ')}<details class="tk-gloss" ${t.translated?'open':''}><summary>Translation</summary>${gloss||t.prompt.map(id=>words[id].en).join(' · ')}</details></div>${listenButton(null,'talkRepeat')}</div>`+
    (replies?`<h3>${cue}</h3>
-   ${t.mode===0?'<details class="tk-hints"><summary>Show possible replies</summary>'+answerList+'</details>':answerList}
+   ${t.mode===0?'<details class="tk-hints" '+(t.hints?'open':'')+'><summary>Possible replies</summary>'+answerList+'</details>':answerList}
    ${controls()}`:button('Finish & review','talkFinish','green full')))
-  playback(t.prompt,slow||state.slow)
+  if(keepTyping)el('tk-message')?.focus({preventScroll:true})
+  playback(t.prompt)
  }
  const normal=value=>/[\u4e00-\u9fff]/.test(value)?spoken(value):fold(value).replace(/[1-5]/g,'')
  function feedback(message){
@@ -214,9 +221,13 @@ const talkAction = (() => {
   if(!Object.hasOwn(t.replies,id)){
    const example=words[Object.keys(t.replies)[0]]
    if(el('tk-mic'))resetButton()
+   const answer=modal.querySelector('[data-act="talkReply:'+id+'"]')
+   if(answer){answer.disabled=true;answer.parentElement.classList.add('tk-missed')}
    miss(words[id].zh+' means “'+words[id].en+'”. Try “'+example.en+'” in Mandarin.')
    return
   }
+  t.hints=!!modal.querySelector('.tk-hints[open]')
+  t.translated=!!modal.querySelector('.tk-gloss[open]')
   t.lines.push(line(id,true))
   t.at=t.replies[id]
   turn()
@@ -225,9 +236,23 @@ const talkAction = (() => {
   const b=el('tk-mic')
   if(b){b.classList.remove('tk-hot');b.innerHTML=icon('mic')+' Speak'}
  }
+ function setTyping(on){
+  session.typing=on
+  el('tk-input').hidden=!on
+  const toggle=el('tk-type')
+  if(toggle){
+   toggle.textContent=on?'Hide input':'Type reply'
+   toggle.setAttribute('aria-expanded',String(on))
+  }
+ }
  function microphone(enabled=true){
   const t=session
   if(!t||t.waiting)return
+  // Stop should finish the take so short utterances can still be recognized.
+  // Switching to a different input method cancels it instead.
+  if(t.mic&&enabled&&rec?.stop){
+   try{rec.stop();return}catch{}
+  }
   if(t.mic||!enabled){cancelMic();resetButton();feedback('');return}
   silence()
   t.mic=true
@@ -245,7 +270,7 @@ const talkAction = (() => {
   }
   listenForMandarin(
    results=>finish(()=>submit(results,true)),
-   msg=>finish(()=>{el('tk-input').hidden=false;feedback(msg+' You can also type your reply.')}),feedback
+   msg=>finish(()=>{setTyping(true);feedback(msg+' You can also type your reply.')}),msg=>{if(token===micRun&&valid(t))feedback(msg)}
   )
  }
  function chapter(){
@@ -255,7 +280,7 @@ const talkAction = (() => {
   t.solved=false
   show(top(t.item.title,'Story • Part '+(t.at+1)+' of 3','talkMode:2')+
    `<div class="tk-story">${ids.map((id,i)=>`<div data-line="${i}" class="tk-line ${i%2?'tk-own':''}"><div><small>${t.item.names[i%2]}</small>${phrase(id)}</div>${listenButton(id,'talkSingle:'+i)}</div>`).join('')}</div>
-    ${link('Replay scene','talkRepeat')}
+    <div class="tk-sceneTools">${link('Replay scene','talkRepeat')+link('Translate','talkTranslate')}</div>
     <h3>${question}</h3><div id="tk-answers">${shuffle([0,1,2]).map(i=>btn(answers[i],'talkAnswer:'+i,'tk-storychoice')).join('')}</div>
     <div role="status" id="tk-feedback"></div>`)
   playback(ids)
@@ -266,12 +291,12 @@ const talkAction = (() => {
   silence()
   if(i!==0){
    element.disabled=true
-   miss('Listen once more. Focus on the words in the question.')
+   miss('Try again. Replay a line or tap Translate for help.')
    return
   }
   t.solved=true
   chime()
-  el('tk-answers').innerHTML=`<div class="tk-correct">${icon('check')} ${t.item.chapters[t.at][3]}</div>`+
+  el('tk-answers').innerHTML=`<div class="tk-correct">${icon('check')}<div><b>${t.item.chapters[t.at][2][0]}</b><br>${t.item.chapters[t.at][3]}</div></div>`+
    (t.at===2?button('Finish & review','talkFinish','green full'):button('Continue','talkNext','green full'))
   feedback('')
   el('tk-answers').lastElementChild.scrollIntoView({block:'nearest'})
@@ -295,7 +320,9 @@ const talkAction = (() => {
    chime()
    render()
   }
-  show(`<div class="tk-end">${icon(achieved?'medal':'chat')}<h2>${achieved?'Great work!':'Call ended'}</h2>${prize?'<b>+'+prize+' XP • +5 gems</b>':''}</div>
+  const replies=t.lines.filter(row=>row.mine).length
+  const summary=t.mode===2?'3 parts complete':replies+(replies===1?' reply':' replies')+(t.spoken?' · '+t.spoken+' spoken':'')
+  show(`<div class="tk-end">${icon(achieved?'medal':'chat')}<h2>${achieved?'Great work!':'Call ended'}</h2><p>${summary}</p>${prize?'<b>+'+prize+' XP • +5 gems</b>':''}</div>
    <h3>${t.mode===2?'Story':'Conversation'} transcript</h3>${transcript()}
    ${button('Done','close','green full')}
    <div class="tk-bottom">${link('Save transcript','talkSave')}${link('More practice','converse')}</div>`)
@@ -409,8 +436,8 @@ const talkAction = (() => {
   }
   worker.postMessage([{role:'system',content:'你是小熊猫宝宝，正在和一个初学中文的朋友聊天。用简单的简体中文直接回应，最多两句短句。每次问一个简短的相关问题。不要写动作，不要用英文。'},...recent])
  }
- function replay(row){
-  if(row.id!=null){playback([row.id]);return}
+ function replay(row,index=0){
+  if(row.id!=null){playback([row.id],session.slow??state.slow,index);return}
   if(session.mic)microphone(false)
   silence()
   const voice=window.speechSynthesis?.getVoices().find(v=>/^(zh[-_]?(CN|Hans)|cmn)/i.test(v.lang))
@@ -424,7 +451,7 @@ const talkAction = (() => {
    return
   }
   const u=new SpeechSynthesisUtterance(row.text)
-  const node=modal.querySelector('.tk-stage')
+  const node=modal.querySelector('[data-line="'+index+'"]')||modal.querySelector('.tk-stage')
   u.voice=voice;u.volume=voiceVolume();u.lang='zh-CN';u.rate=state.slow?.68:.88
   u.onstart=()=>node?.classList.add('tk-speaking')
   u.onend=u.onerror=()=>node?.classList.remove('tk-speaking')
@@ -448,13 +475,28 @@ const talkAction = (() => {
    case 'talkNext':if(t.solved){t.at++;chapter()}break
    case 'talkAnswer':answer(n,element);break
    case 'talkReply':reply(n);break
-   case 'talkType':microphone(false);el('tk-input').hidden=false;el('tk-message').focus();break
+   case 'talkType':microphone(false);setTyping(!t.typing);if(t.typing)el('tk-message').focus();break
    case 'talkSend':cancelMic();resetButton();submit([el('tk-message').value]);break
    case 'talkMic':microphone();break
-   case 'talkRepeat':playback(t.prompt,true);break
-   case 'talkHear':playback([n]);break
-   case 'talkSingle':playback([t.prompt[n]],state.slow,n);break
-   case 'talkReplay':replay(t.lines[n]);break
+   case 'talkSpeed':
+    t.slow=!t.slow
+    element.setAttribute('aria-pressed',String(t.slow))
+    element.textContent=t.slow?'0.7×':'1×'
+    playback(t.prompt)
+    break
+   case 'talkTranslate':{
+    const on=!modal.querySelector('.tk-translation')
+    element.textContent=on?'Hide English':'Translate'
+    modal.querySelectorAll('.tk-story .tk-line>div').forEach((el,i)=>{
+     if(on)el.insertAdjacentHTML('beforeend','<div class="tk-translation">'+words[t.prompt[i]].en+'</div>')
+     else el.querySelector('.tk-translation')?.remove()
+    })
+    break
+   }
+   case 'talkRepeat':playback(t.prompt);break
+   case 'talkHear':playback([n],t.slow,0,element);break
+   case 'talkSingle':playback([t.prompt[n]],t.slow,n);break
+   case 'talkReplay':replay(t.lines[n],n);break
    case 'talkFinish':finish();break
    case 'talkSave':saveTranscript();break
    case 'talkLoad':loadAI();break

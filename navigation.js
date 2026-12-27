@@ -45,7 +45,10 @@ const routes=(()=>{
  }
  function popIn(){
   if(preferStill.matches)return
-  for(const item of modal.children)if(!item.matches('.close'))item.animate([{opacity:.5,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'})
+  // Opening the dialog already has its own transition. Only animate an
+  // in-place change of contents once, without moving fixed/sticky controls.
+  if(modal.getAnimations().some(a=>a.animationName==='dialogIn'))return
+  modal.animate([{opacity:.75,translate:'0 4px'},{opacity:1,translate:'0 0'}],{duration:155,easing:'ease-out'})
  }
  function back(levels=1){
   if(going)return
@@ -70,6 +73,7 @@ const routes=(()=>{
   const moves=['nav','unit','learn','legend','end','nextUnit','lab','labtrace','talkStart','talkMode','talkStory','wgFriend']
   if((!wasModal&&!s)||moves.includes(a)||Object.hasOwn(dialogs,key)||['exit','explain','voiceOptions','volume'].includes(a))remember()
   dispatch(a,v,b)
+  if(a!=='node'||v!=='3')actionSound(a,v,b)
   if(key==='wgSave:1'&&modal.open&&el('wg-link')&&here.stack.at(-2)==='invite')return back()
   if(s&&s!==previous){
    slot.clear()
@@ -111,7 +115,7 @@ const routes=(()=>{
  function suspend(){
   checkpoints.capture()
   clearInterval(s.timer)
-  if(s.until&&!s.pausedAt)s.pausedAt=Date.now()
+  if(s.until&&!s.pausedAt)s.pausedAt=s.studyAt||Date.now()
   if(el('record')&&!s.checked){
    el('record').innerHTML=icon('mic')+' Tap to speak'
    el('heard').textContent='Tap to try again.'
@@ -137,7 +141,7 @@ const routes=(()=>{
    if(held&&(held.data.ended||checkpoints.lookup(held.data.sid))){
     s=held.data;slot.delete(next.lesson)
     el('app').replaceChildren(held.view)
-    if(s.until&&!s.ended){s.until+=Date.now()-s.pausedAt;delete s.pausedAt;matchTimer()}
+    if(s.until&&!s.ended){s.until+=Date.now()-s.pausedAt;if(s.study)s.studyAt=Date.now();delete s.pausedAt;matchTimer()}
     document.title='wgatlingo • '+s.title
    }else if(next.draft&&checkpoints.resume(next.draft)){
     id=Math.max(id,next.lesson)
@@ -172,6 +176,11 @@ const routes=(()=>{
   }
   if(!s)save()
   window.scrollTo({top:next.y||0,behavior:'instant'})
+  if(prev.lesson&&!s&&page==='Learn'&&!modal.open){
+   const target=$('.resume-lesson')||$('.now')||$('.learn .amber')
+   const pos=target?.getBoundingClientRect()
+   if(pos&&(pos.bottom>innerHeight-90||pos.top<110))target.scrollIntoView({block:'center'})
+  }
   modal.scrollTop=next.menuY||0
  }
  function openUrl(){

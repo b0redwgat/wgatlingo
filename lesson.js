@@ -86,73 +86,112 @@ function launch(mode,list,title,node=null){
 }
 function matchTimer(){
   s.timer=setInterval(()=>{
-   if(!s?.until||s.pausedAt)return
+   if(!s?.until||s.pausedAt||s.study)return
    const left=Math.max(0,Math.ceil((s.until-Date.now())/1000))
-   if(el('time'))el('time').textContent=left+'s'
+   if(el('time')){
+    el('time').textContent=left+'s'
+    el('time').classList.toggle('urgent',left<=10)
+   }
    if(!left)finishLesson(false)
   },200)
 }
 function opts(q){
- const base=q.kind==='tones'?tones.slice(Math.floor((q.w.id-256)/4)*4,Math.floor((q.w.id-256)/4)*4+4):units[q.w.u].words
+ const base=learningPool(q)
  const seen=new Set([q.w.py])
  return shuffle([q.w,...shuffle(base).filter(w=>{
   if(seen.has(w.py)||w.en===q.w.en)return false
   seen.add(w.py);return true
  }).slice(0,q.kind==='tones'?3:2)])
 }
+function lessonProgress(){
+ const track=$('.lessonTop .track')
+ const count=s.mode==='match'?s.i+s.pairs/s.q.rows.length:s.i+Number(s.checked)
+ const value=Math.min(100,count/s.qs.length*100)
+ track.setAttribute('role','progressbar')
+ track.setAttribute('aria-label','Lesson progress')
+ track.setAttribute('aria-valuenow',Math.round(value))
+ track.firstElementChild.style.width=value+'%'
+}
 const pronounce=(w,show=true)=>`<div class="phrase">${show&&state.py?`<div>${w.py}</div>`:''}<strong lang="zh">${w.zh}</strong></div>`
 function promptFor(q,draft){
  const w=q.w,mode=q.kind,show=s.mode!=='legend'
  const phrase=pronounce(w,show&&mode!=='pinyin')
  const hint=mode==='meaning'&&show&&s.mode!=='mistakes'
- const intro=`<div class="phraseRow">${mascot()}<div class="message">${playBtn(w.id)}${hint?btn(phrase,'hint','show-hint','aria-label="Show meaning" title="Show meaning"'):phrase}</div></div>`
+ const intro=`<div class="phraseRow">${mascot()}<div class="message">${playBtn(w.id)}${hint?btn(phrase,'hint','show-hint','aria-label="Show meaning of '+w.zh+'" title="Show meaning"'):phrase}</div></div>`
  const audio=`<div class="listening">${playBtn(w.id,'bigAudio')}${btn(icon('speaker')+' Slow','slow:'+w.id,'slow')}</div>`
  const english=`<div class="english">${w.en}</div>`
  if(mode==='match'){
-  const col=(rows,zh)=>rows.map(w=>btn(zh?w.zh:w.en,'pair:'+w.id,'tile pair','data-side="'+(zh?'zh':'en')+'"')).join('')
+  const col=(rows,zh)=>rows.map(w=>btn(zh?w.zh:w.en,'pair:'+w.id,'tile pair','lang="'+(zh?'zh':'en')+'" data-side="'+(zh?'zh':'en')+'"')).join('')
   return `<div class="pairGrid"><div>${col(q.rows,true)}</div><div>${col(draft?draft.right.map(id=>allWords[id]):shuffle(q.rows),false)}</div></div>`
  }
  if(mode==='build'){
   const chars=[...w.zh]
-  const fillers=[...new Set(units[w.u].words.map(a=>a.zh).join(''))].filter(c=>!chars.includes(c))
-  s.bank=draft?draft.bank:shuffle([...chars,...shuffle(fillers).slice(0,2)])
-  return english+'<div id="built"></div><div id="bank"></div>'+link('Use keyboard','keyboard')
+  const fillers=[...new Set(learningPool(q).map(a=>a.zh).join(''))].filter(c=>!chars.includes(c))
+  const extra=s.mode==='lesson'&&chars.length>1&&(state.known[w.id]||0)<3?0:2
+  if(draft&&!draft.checked&&s.mode==='lesson'){
+   // Keep already placed tiles in their original order while dropping
+   // distractors pulled from later units by older versions.
+   const keep=draft.bank.map((c,i)=>chars.includes(c)||fillers.includes(c)||draft.order.includes(i))
+   if(keep.includes(false)){
+    draft.order=draft.order.map(i=>keep.slice(0,i).filter(Boolean).length)
+    draft.bank=draft.bank.filter((c,i)=>keep[i])
+    s.upgraded=true
+   }
+  }
+  s.bank=draft?draft.bank:shuffle([...chars,...shuffle(fillers).slice(0,extra)])
+  const prompt=s.mode!=='legend'&&state.py?'<div class="build-prompt">'+playBtn(w.id)+w.py+'</div>':''
+  return english+prompt+'<div id="built" lang="zh" role="group" aria-label="Your answer" aria-live="polite"></div><div id="bank" lang="zh" role="group" aria-label="Available characters"></div>'+link('Use keyboard','keyboard')
  }
  if(mode==='type'){
-  return english+`<input id="answer" maxlength="512" placeholder="Type characters or pinyin" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your Mandarin answer"><div class="hint">Tone marks are optional.</div>`
+  return english+`<input id="answer" enterkeyhint="done" maxlength="512" placeholder="Type characters or pinyin" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your Mandarin answer"><div class="hint">Tone marks are optional.</div>`
  }
  if(mode==='speak'){
   return intro+`<p class="spokenMeaning">${w.en}</p>${button(icon('mic')+' Tap to speak','record','blue full','id="record"')}<p id="heard" role="status">${state.localVoice?'Voice recognition runs on this device.':'Your browser may send audio to its speech service. We don’t save recordings.'}</p><div class="line">${link('Can’t speak now','noMic')}${link('Voice options','voiceOptions')}</div>`
  }
- s.opts=draft?draft.options.map(id=>allWords[id]):opts(q)
+ const saved=draft?.options?.map(id=>allWords[id])
+ const safeOptions=!saved||draft.checked||s.mode!=='lesson'||saved.every(a=>studySet(q).includes(a))
+ s.opts=saved&&safeOptions?saved:opts(q)
+ if(saved&&!safeOptions){
+  const which=s.opts.indexOf(saved[draft.choice])
+  draft.choice=which<0?null:which
+  draft.options=s.opts.map(w=>w.id)
+  s.upgraded=true
+ }
  const lead=mode==='listen'||mode==='tones'?audio:mode==='reverse'?english:intro
- return lead+'<div class="choices">'+s.opts.map((a,i)=>btn(`<small>${i+1}</small><span>${mode==='meaning'?a.en:mode==='pinyin'?a.py:mode==='tones'?a.py+' · Tone '+(1+a.id%4):pronounce(a,show&&mode!=='listen')}</span>`,'choose:'+i,'choice')).join('')+'</div>'
+ const assisted=mode==='listen'&&show&&(s.mode==='lesson'||(state.known[w.id]||0)<3)
+ return lead+'<div class="choices">'+s.opts.map((a,i)=>btn(`<small>${i+1}</small><span>${mode==='meaning'?a.en:mode==='pinyin'?a.py:mode==='tones'?a.py+' · Tone '+(1+a.id%4):pronounce(a,show&&(mode!=='listen'||assisted))+(assisted?'<span class="listen-gloss">'+a.en+'</span>':'')}</span>`,'choose:'+i,'choice','aria-pressed="false"')).join('')+'</div>'
 }
 const questionTitles={meaning:'What does this mean?',reverse:'Choose the correct translation',listen:'What do you hear?',pinyin:'Choose the correct pinyin',tones:'Which tone do you hear?',build:'Write this in Chinese',type:'Translate into Mandarin',speak:'Speak this phrase',match:'Tap the matching pairs'}
 function question(retry=false,draft=null){
  stopMic();stopAudio()
  const q=s.q=s.qs[s.i]
- Object.assign(s,{choice:null,order:[],checked:false,correct:false,skipped:false,heard:'',pair:null,pairs:0,opts:null})
+ Object.assign(s,{choice:null,order:[],checked:false,correct:false,skipped:false,heard:'',pair:null,pairs:0,opts:null,study:null,upgraded:false})
  const title=questionTitles[q.kind]
  const tag=s.mode==='legend'?'Legendary':q.retry?'Previous mistake':s.title
  const meter=s.mode==='match'?`<b id="time">${Math.ceil((s.until-Date.now())/1000)}s</b>`:s.mode==='legend'?`<b class="heart">${icon('heart')} ${3-s.miss}</b>`:`<b class="heart">${icon('heart')} ∞</b>`
- el('app').innerHTML=`<div class="exercise"><div class="lessonTop">${btn(icon('x'),'exit','exit','aria-label="Exit lesson"')}${bar(s.i,s.qs.length)}${meter}${btn(icon('speaker'),'volume','volume-trigger','aria-label="Adjust volume"')}</div>
+ el('app').innerHTML=`<div class="exercise" data-kind="${q.kind}"><div class="lessonTop">${btn(icon('x'),'exit','exit','aria-label="Exit lesson"')}${bar(s.i,s.qs.length)}${meter}${btn(icon('speaker'),'volume','volume-trigger','aria-label="Adjust volume"')}</div>
  <main class="question"><div class="meta"><span class="kicker">${safe(tag)}</span><span>${s.i+1} / ${s.qs.length}</span></div>
- <h1>${title}</h1>${promptFor(q,draft)}</main>
+ <h1 tabindex="-1">${title}</h1>${promptFor(q,draft)}
+ ${s.mode==='legend'||q.kind==='match'?'':btn(icon('book')+' Quick review','reviewPhrases','quick-review')}</main>
  <footer class="answerBar"><div>${q.kind==='match'?'<b>Round '+(s.i+1)+' of '+s.qs.length+'</b><b id="pairs" role="status">0 / '+q.rows.length+' matched</b>':button('Skip','skip','outline')+button('Check','check','green','id="check" disabled')}</div></footer></div>`
  if(q.kind==='build')renderBank()
+ const study=draft?.checked?[]:studyNeeded(q,draft)
  if(q.kind==='type'){
   const input=el('answer')
   input.oninput=()=>{if(!s.checked){el('check').disabled=!fold(input.value);checkpoints.capture()}}
-  input.focus({preventScroll:true})
+  if(!study.length)input.focus({preventScroll:true})
  }
+ if(q.kind!=='type'&&!study.length)$('.question h1').focus({preventScroll:true})
  if(draft)checkpoints.fill(draft)
  else checkpoints.capture()
- if(['meaning','speak','listen','tones'].includes(q.kind)&&!retry)play(q.w.id)
+ lessonProgress()
+ if(study.length)showStudy(study,!retry)
+ else if(['meaning','speak','listen','tones'].includes(q.kind)&&!retry)play(q.w.id)
+ if(s.upgraded)checkpoints.capture()
  window.scrollTo(0,0)
 }
 function renderBank(){
- const tile=(idx,i,built)=>btn(s.bank[idx],(built?'remove:':'place:')+i,'tile',!built&&s.order.includes(i)?'disabled':'')
+ const tile=(idx,i,built)=>btn(s.bank[idx],(built?'remove:':'place:')+i,'tile',built?'aria-label="Remove '+s.bank[idx]+'"':s.order.includes(i)?'disabled':'')
  el('built').innerHTML=s.order.map((v,i)=>tile(v,i,true)).join('')
  el('bank').innerHTML=s.bank.map((v,i)=>tile(i,i,false)).join('')
  el('check').disabled=!s.order.length
@@ -168,7 +207,8 @@ function pairs(v,b){
  if(b.disabled)return
  const old=s.pair
  if(old)old.classList.remove('selected')
- if(!old||old.dataset.side===b.dataset.side){s.pair=b;b.classList.add('selected');return}
+ if(old===b){s.pair=null;return}
+ if(!old||old.dataset.side===b.dataset.side){s.pair=b;b.classList.add('selected');chime('pick');return}
  s.pair=null
  const match=old.dataset.act===b.dataset.act
  chime(match?'pair':false)
@@ -176,9 +216,11 @@ function pairs(v,b){
   s.miss++;remember(allWords[+v],false);remember(allWords[+old.dataset.act.split(':')[1]],false)
   for(const x of [b,old]){x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),350)}
  }else{
-  b.disabled=old.disabled=true;remember(allWords[+v],true);s.pairs++
-   el('pairs').textContent=s.pairs+' / '+s.q.rows.length+' matched'
-   bounce(el('pairs'))
+  for(const card of [b,old]){card.classList.remove('shake');card.disabled=true}
+  remember(allWords[+v],true);s.pairs++
+  el('pairs').textContent=s.pairs+' / '+s.q.rows.length+' matched'
+  bounce(el('pairs'))
+  lessonProgress()
   if(s.pairs===s.q.rows.length){s.score++;s.i++;if(s.i===s.qs.length)finishLesson(true);else question()}
  }
 }
@@ -203,7 +245,7 @@ function record(){
  },message=>{el('heard').textContent=message})
 }
 function checkAnswer(skip=false,draft=null){
- if(!s||s.checked||(!skip&&el('check')?.disabled&&s.q.kind!=='speak'))return
+ if(!s||s.ended||s.study||s.checked||(!skip&&el('check')?.disabled&&s.q.kind!=='speak'))return
  stopAudio();stopMic()
  const q=s.q,w=q.w,k=q.kind
  let correct=false,answer=''
@@ -212,7 +254,6 @@ function checkAnswer(skip=false,draft=null){
  else if(k==='build'){answer=s.order.map(n=>s.bank[n]).join('');correct=answer===w.zh}
  else if(s.choice!==null){
   const a=s.opts[s.choice];correct=w.id===a.id;answer=a.zh+' · '+a.en
-  document.querySelectorAll('.choice').forEach((b,i)=>b.classList.toggle('correct',s.opts[i].id===w.id))
  }
  if(skip)correct=false
  if(draft)correct=!!draft.correct
@@ -232,10 +273,29 @@ function checkAnswer(skip=false,draft=null){
   checkpoints.capture()
   chime(correct&&s.combo%5===0?'reward':correct)
  }
+ const question=$('.question')
+ question.dataset.result=correct?'right':'miss'
+ question.querySelectorAll('.choice').forEach((b,i)=>{
+  const right=s.opts[i].id===w.id
+  b.classList.toggle('correct',right)
+  if(right||i===s.choice){
+   b.querySelector('small').innerHTML=icon(right?'check':'x')
+   b.setAttribute('aria-label',(right?'Correct answer. ':'Your answer. ')+b.textContent)
+  }
+ })
+ if(k==='speak'){
+  el('record').classList.remove('listeningNow')
+  el('record').innerHTML=icon(correct?'check':'mic')+(correct?'Well said!':skip?'Skipped':'Try again next time')
+  el('heard').textContent=s.heard?'Heard “'+s.heard+'”':''
+ }
+ if(s.mode==='legend')$('.lessonTop .heart').innerHTML=icon('heart')+' '+Math.max(0,3-s.miss)
  const fail=s.mode==='legend'&&s.miss>=3
  const milestone=correct&&(s.combo===3||s.combo%5===0)
- const title=milestone?s.combo+' in a row!':correct?['Excellent!','Nicely done!','Great job!'][s.i%3]:skip?'Let’s review':'Almost there!'
- const info=`<div class="feedback"><b>${icon(correct?'check':'x')} ${title}</b><div>${k==='speak'&&s.heard?'Heard “'+safe(s.heard)+'”':w.zh} · ${w.py} · ${w.en}</div>${link('Explain my answer','explain')}</div>`
+ const title=milestone?s.combo+' in a row!':correct?['Excellent!','Nicely done!','Great job!'][s.i%3]:skip?'Let’s review':'Not quite'
+ const info=`<div class="feedback" tabindex="-1">
+ <b>${icon(correct?'check':'x')} ${title}</b>
+ <div class="solution">${playBtn(w.id)}<span><strong lang="zh">${w.zh}</strong> · ${w.py} · ${w.en}</span></div>
+ ${link('Explain my answer','explain')}</div>`
  const foot=$('.answerBar')
  foot.classList.add(correct?'great':'wrong')
  foot.innerHTML=`<div role="status">${info}${button(fail?'See results':'Continue','next',correct?'green':'red')}</div>`
@@ -246,24 +306,24 @@ function checkAnswer(skip=false,draft=null){
   $('.phraseRow .mascot')?.classList.add('happy')
  }
  else {
-  $('.choice.selected')?.classList.add('shake')
+  if(!draft&&!skip)question.querySelector('.choice.selected:not(.correct),#built,#answer')?.classList.add('shake')
   $('.phraseRow .mascot')?.classList.add('thinking')
  }
- $('.question').querySelectorAll('button:not(.play):not(.slow),input').forEach(b=>b.disabled=true)
- document.activeElement?.blur()
- $('.lessonTop .track>div').style.width=(s.i+1)/s.qs.length*100+'%'
+ question.querySelectorAll('button:not(.play):not(.slow),input').forEach(b=>b.disabled=true)
+ $('.feedback').focus({preventScroll:true})
+ lessonProgress()
 }
 function explain(){
  const {w,kind}=s.q
  const notes={好:'好 means “good.” In greetings it often follows a time or person.',吗:'吗 turns the statement before it into a yes-or-no question.',呢:'呢 sends a question back to the other person, as in “and you?”',也:'也 means “also.” Place it before the verb or adjective.',的:'的 links an owner or description to a noun.',不:'不 goes before the word it negates.',了:'A final 了 can signal a change or new situation.',想:'想 before a verb means “would like to.”',请:'请 before a request makes it polite.',再:'再 means “again.” 再见 literally suggests meeting again.',我:'我 is “I” or “me.” Mandarin pronouns keep the same form.',你:'你 means “you.” It comes before the verb when it is the subject.',什么:'什么 means “what.” It stays where the answer would go.'}
  const note=Object.keys(notes).reverse().find(key=>w.zh.includes(key))
- const contrast=!s.correct&&s.choice!==null?s.opts[s.choice]:null
+ const contrast=!s.correct&&s.choice!==null&&s.opts[s.choice].id!==w.id?s.opts[s.choice]:null
  pop('<h2>Why this answer?</h2>'+wordRow(w)+(contrast?'<h3>Your choice</h3>'+wordRow(contrast):s.answer?'<p>Your answer was “'+safe(s.answer)+'”.</p>':'')+
  '<p>'+(kind==='tones'?['The first tone stays high and level.','The second tone rises.','The third tone dips low and can rise again.','The fourth tone falls sharply.'][w.id%4]:note?notes[note]:w.zh+' is the expression for “'+w.en+'” in this context.')+'</p>'+
  (w.id<256?'<h3>Unit tip</h3><p>'+units[w.u].tip+'</p>':'')+button('Got it','close','green full'))
 }
 function next(){
- if(!s.checked)return
+ if(!s||s.ended||!s.checked)return
  if(s.mode==='legend'&&s.miss>=3){finishLesson(false);return}
  if(++s.i===s.qs.length){finishLesson(true);return}
  question()
@@ -281,14 +341,24 @@ function finishLesson(win){
  }
  if(!win)save()
  const title=win?(legendary?'Legendary!':clean?'Perfect lesson!':'Lesson complete!'):legendary?'Try Legendary again':'Time’s up!'
- const accuracy=Math.round(s.score/Math.max(1,s.score+s.miss)*100)
- const elapsed=Math.round((Date.now()-s.start)/1000)
-  el('app').innerHTML=`<main class="results"><div class="celebration ${win?'won':'try-again'}">${mascot()}</div><h1>${title}</h1><p>${win?state.streak+' day streak · +5 gems':'You can retry as often as you like.'}</p>
- <div class="totals">${[['bolt',amount+' XP'],['target',accuracy+'%'],['clock',elapsed+'s']].map(([ic,val])=>'<div>'+icon(ic)+val+'</div>').join('')}</div>
- ${!win?button('Try again','retry','blue full'):''}
+ // Matching stores completed rounds in score. Report precision per pair.
+ const hits=s.mode==='match'?sum(s.qs.slice(0,s.i).map(q=>q.rows.length))+(s.i<s.qs.length?s.pairs:0):s.score
+ const accuracy=Math.round(hits/Math.max(1,hits+s.miss)*100)
+ const seconds=Math.round((Date.now()-s.start)/1000)
+ const duration=seconds<60?seconds+'s':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+ const cards=[['bolt','XP earned',amount+' XP'],['target','Accuracy',accuracy+'%'],['clock','Time',duration]]
+ const sparks=win?svg([[18,32,1],[32,65,.65],[148,26,.8],[160,75,1.15],[145,98,.55]].map(([x,y,k],i)=>g(`translate(${x} ${y}) scale(${k})`,p(sparkle,i%2?'#ffbf19':'#ffda54'))).join(''),'0 0 180 112','lesson-sparks'):''
+ const rewards=`<p class="earnings"><span>${icon('flame')}${state.streak} day streak</span><span>${icon('gems')}+5 gems</span></p>`
+ el('app').innerHTML=`<main class="results">
+ <div class="celebration ${win?'won':'try-again'}">${sparks}${mascot()}</div>
+ <h1 tabindex="-1">${title}</h1>
+ ${win?rewards:'<p>You can retry as often as you like.</p>'}
+ <div class="totals">${cards.map(([ic,label,val])=>'<div><small>'+label+'</small><b>'+icon(ic)+val+'</b></div>').join('')}</div>
+  ${!win?button('Try again','retry','blue full'):''}
  ${win&&s.node===6?button('Try Legendary','legend','amber full'):''}
  ${win&&(s.node===6||legendary)&&u<units.length-1?button('Next unit','nextUnit','blue full'):''}${button('Continue','end','green full')}</main>`
- if(win)celebrate($('.celebration'),42)
+ $('.results h1').focus({preventScroll:true})
+ if(win){chime('finish');celebrate($('.celebration'),42)}
  window.scrollTo(0,0)
 }
 function endSession(){

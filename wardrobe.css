@@ -1,23 +1,25 @@
-dialog:has(.closet){width:min(93vw,810px);padding:24px 28px 20px;max-height:94dvh;overflow:hidden}
+dialog:has(.closet){width:min(93vw,810px);max-width:96vw;padding:24px 28px 20px;max-height:94dvh;overflow:hidden}
 .closet{display:flex;flex-direction:column;gap:20px;max-height:calc(94dvh - 44px)}
 .closet-layout{display:grid;grid-template-columns: minmax(220px,0.81fr) 1.2fr;gap:25px;min-height:0}
 .closet h2{font-size:26px}
 .fit-preview,.collection{display:flex;flex-direction:column;min-height:0;min-width:0}
-.fitting{display:grid;place-items:center;position:relative;flex:1;overflow:hidden;min-height:80px;border-radius:17px}
+.fitting{display:grid;place-items:center;position:relative;flex:1;overflow:hidden;min-height:80px;border-radius:17px;touch-action:pan-y pinch-zoom;user-select:none;cursor:grab}
+.fitting:active{cursor:grabbing}
 .fitting .mascot{height:91%;width:90%;position:absolute}
 .wg-stage .mascot>rect:first-child,.fitting .mascot>rect:first-child{fill:#1c304a26!important}
 .fit-selector{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:12px 0 4px}
 .fit-selector strong{font-size:20px}
-.fit-selector button{background:var(--soft);border:2px solid var(--line);display:grid;place-items:center;border-radius:12px;width:39px;height:37px}
+.fit-selector button{background:var(--soft);border:2px solid var(--line);display:grid;place-items:center;border-radius:12px;width:44px;height:40px}
 .fit-selector button:active{transform:translateY(2px)}
 .fit-selector .ico{width:21px;height:21px}
-.fit-selector .fit-next{transform:rotate(180deg)}
+.fit-selector .fit-next svg{rotate:180deg}
+@media(hover:hover){.fit-selector button:hover{background:var(--selected);color:var(--blue)}}
 #fit-options{text-align:center;font-size:14px;line-height:1.4;color:var(--muted);min-height:38px}
 .wearTabs,.wearGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .wearTabs{gap:3px;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:15px}
 .wearTabs button{padding:10px 2px;border-radius:10px;font-size:15px;font-weight:900}
 .wearTabs .on{background:#139ce0;color:white}
-.wearGrid{align-content:start;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:3px 3px 5px;gap:12px 10px}
+.wearGrid{position:relative;align-content:start;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:5px 5px 7px;scroll-padding:7px;gap:12px 10px}
 .wearGrid button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 2px 8px;gap:6px;min-height:94px;font-size:13px;font-weight:850;line-height:1.12;border:2px solid var(--line);box-shadow:0 2px var(--line);border-radius:14px;transition:transform .15s,border-color .15s}
 @media(hover:hover){.wearGrid button:hover{transform:translateY(-2px);background:var(--soft)}}
 .wearGrid button:active{transform:translateY(2px)}
@@ -25,49 +27,81 @@ dialog:has(.closet){width:min(93vw,810px);padding:24px 28px 20px;max-height:94dv
 .wearGrid svg,.wearGrid i{display:block;height:48px;width:66px;max-width:90%}
 .wearGrid .material{border-radius:10px;width:53px}
 .wearGrid .bare{width:32px;color:var(--muted)}
+[data-theme=dark] .wearGrid:is([data-category=look],[data-category=specs],[data-category=outfit]) button>svg:first-child:not(.bare){filter:drop-shadow(0 1px 0 #cdeaff90) drop-shadow(0 -1px 0 #cdeaff55)}
 .wearGrid .worn{position:absolute;top:-4px;right:-4px;width:19px;height:19px;padding:4px;border-radius:50%;color:white;background:#159fe9;display:none}
 .wearGrid button[aria-pressed=true] .worn{display:block}
 .closet-actions{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:2px solid var(--line);padding-top:15px}
 .closet-actions .button{min-width:185px}
 .closet-actions .link{padding:10px;color:var(--muted)}
 @media(max-width:735px){
- dialog:has(.closet){padding:17px 16px;width:min(95vw,475px);max-height:96dvh}
- .closet{gap:12px;height:min(765px,96dvh - 34px);max-height:calc(96dvh - 34px)}
+ dialog:has(.closet){padding:17px 14px;width:min(95vw,475px);max-height:96dvh}
+ .closet{gap:10px;height:min(786px,96dvh - 34px);max-height:calc(96dvh - 34px)}
  .closet-layout{display:flex;flex-direction:column;flex:1;gap:11px}
  .closet h2{font-size:22px}
- .fitting{flex:none;height:clamp(100px,24dvh,215px)}
+ .fitting{flex:none;height:clamp(108px,34dvh - 96px,208px)}
  .fit-selector{margin:6px 0 0}.fit-selector strong{font-size:18px}
- .fit-selector button{height:31px;width:36px}
+ .fit-selector button{height:36px;width:44px}
  #fit-options{display:none}
  .fit-preview{flex-shrink:0}
  .wearGrid{gap:10px 8px;}
  .wearTabs{margin-bottom:9px}
- .wearGrid button{font-size:12px;min-height:83px;padding:8px 1px}
+ .wearGrid button{font-size:12px;min-height:79px;padding:6px 1px}
  .wearGrid svg,.wearGrid i{width:56px;height:42px}
+ .wearGrid[data-category=specs] button>svg:first-child:not(.bare){width:78px;height:47px}
  .wearTabs button{font-size:13px;padding-block:8px}
  .closet-actions{padding-top:10px}
  .closet-actions .button{flex:1;min-width:130px;padding:10px;font-size:14px;min-height:42px}
 }
+
+.wearTabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.wearGrid[data-category=buddy]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wearGrid[data-category=buddy] button{font-size:13px;min-height:94px;overflow-wrap:anywhere}
+.wearGrid[data-category=buddy] button .avatar:first-child{width:min(64px,100%);height:auto;aspect-ratio:1}
+.wearGrid[data-category=buddy] .avatar *,.costume .suitMotion :is(.breathing,.guestMotion,.headMotion,.paw,.tailMotion){animation:none!important}
+.wearGrid.suit-grid button:is([data-act="wear:9"],[data-act="wear:10"]):not([aria-pressed=true]){background:color-mix(in srgb,#9872ff 9%,var(--surface));border-color:color-mix(in srgb,#9872ff 50%,var(--line));box-shadow:0 2px color-mix(in srgb,#9872ff 50%,var(--line))}
+@media(max-width:735px){
+ .wearTabs button{letter-spacing:-.25px;font-size:12px;min-height:36px}
+ .wearGrid[data-category=buddy] button{font-size:12px;min-height:78px}
+ .wearGrid[data-category=buddy] button .avatar:first-child{width:min(48px,100%)}
+}
+@media(max-width:402px),(max-height:540px) and (max-width:620px){
+ .wearTabs button{font-size:11px;padding-inline:0}
+}
+@media(max-width:350px){
+ .wearTabs{margin-inline:-5px}
+ .wearTabs button{font-size:10.5px}
+ .wearGrid[data-category=buddy]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media(max-width:365px){.wearTabs button,.wearGrid button{font-size:11px}.wearGrid button{overflow-wrap:anywhere}}
-@media(max-height:490px){
- .closet h2{font-size:19px}.closet{gap:8px}
- .closet-layout{display:grid;grid-template-columns: 32% 1fr;gap:10px}
+@media(max-height:540px) and (min-width:540px){
+ dialog:has(.closet){width:min(96vw,810px);padding:14px 18px}
+ .closet h2{font-size:20px}.closet{gap:9px;height:calc(94dvh - 28px);max-height:calc(94dvh - 28px)}
+ .closet-layout{display:grid;grid-template-columns: 34% minmax(0,1fr);gap:16px}
  .fitting{height:auto;min-height:0;flex:1}
- .wearGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
- .wearTabs button{font-size:11px}
+ .fit-selector{margin:5px 0 0}
+ .fit-selector strong{font-size:16px}
+ .fit-selector button{height:34px;width:38px}
+ .closet-actions{padding-top:8px}
+ .closet-actions .button{min-height:38px;font-size:14px}
+ .wearTabs{margin-bottom:7px}
+ .wearTabs button{padding:7px 1px}
  #fit-options{display:none}
+}
+@media(max-height:500px) and (max-width:539px){
+ dialog:has(.closet){overflow:auto}
+ .closet{min-height:430px}
 }
 .buddy .mascot{max-height:197px}
 #wg-coach-name{color:var(--blue);font-size:15px}
 .wg-avatars.wg-coach-choices{grid-template-columns:repeat(4,minmax(0,1fr));max-width:330px;gap:6px 13px}
-.wg-coach-choices label{max-width:65px}
+.wg-avatars.wg-coach-choices label{max-width:65px}
 .style-caption{margin:13px 0 6px;font-size:15px}
 #style-name{color:var(--blue);font-size:14px;font-weight:900}
 .coach-looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .coach-looks button{padding:6px 3px 4px;display:flex;flex-direction:column;align-items:center;border:2px solid var(--line);border-radius:14px;box-shadow:0 2px var(--line);position:relative;transition:background-color .16s,border-color .16s,translate .16s}
 .coach-looks button:active{translate:0 2px;box-shadow:none}
 .coach-looks span{line-height:1.05;display:grid;place-items:center;min-height:2.1em;font-size:13px;font-weight:900;overflow-wrap:anywhere}
-.coach-looks .mascot{display:block;width:100%;height:78px}
+.coach-looks .mascot{display:block;width:100%;height:78px;pointer-events:none}
 .coach-looks button:not([aria-pressed=true]) .mascot *{animation:none!important}
 .coach-looks button[aria-pressed=true]{color:var(--blue);background:var(--selected);border-color:var(--blue);box-shadow:0 2px #1282bb}
 .style-picked{display:none;position:absolute;top:-5px;right:-4px;width:19px;height:19px;padding:4px;border-radius:50%;color:white;background:#159fe9}
@@ -75,8 +109,8 @@ dialog:has(.closet){width:min(93vw,810px);padding:24px 28px 20px;max-height:94dv
 @media(hover:hover){.coach-looks button:hover{translate:0 -2px}}
 @media(max-width:380px){.coach-looks .mascot{height:68px}.coach-looks span{font-size:12px}}
 
-.wearTabs{grid-template-columns:repeat(5,minmax(0,1fr))}
-.wearTabs button{font-size:14px;letter-spacing:-.1px}
+.wearTabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.wearTabs button{font-size:clamp(11px,1.5vw,14px);letter-spacing:-.1px}
 .suit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .suit-grid button{min-height:133px;padding:6px 2px;gap:2px;font-size:14px}
 .suit-grid .mascot{width:100%;height:100px}
@@ -90,53 +124,113 @@ dialog:has(.closet){width:min(93vw,810px);padding:24px 28px 20px;max-height:94dv
  .mascot .suitTail{animation:flick 5.2s ease-in-out infinite}
  .mascot .suitLight{animation:lit 2.6s ease-in-out infinite}
  .mascot .steam{animation:warm 3.3s ease-in-out infinite}
+ .mascot .suitBamboo{transform-origin:141px 174px;animation:holdBamboo 5.8s ease-in-out infinite}
+ .mascot .suitFlame{transform-origin:18px 176px;animation:pilotFlame .74s ease-in-out infinite alternate}
+ .mascot.costume-8 .suitMotion{animation:pilotHover 3.6s ease-in-out infinite}
+ .mascot .teaPearl{animation:pearlBob 4.2s ease-in-out infinite}
+ .mascot .pearl1{animation-delay:-.21s}
+ .mascot .pearl2{animation-delay:-.42s}
 }
+@keyframes holdBamboo{0%,18%,60%,100%{rotate:0deg}30%{rotate:5deg}44%{rotate:-4deg}}
+@keyframes pilotFlame{0%,75%{transform:scaleY(.74)}44%,100%{transform:scaleY(1.12)}}
+@keyframes pilotHover{0%,100%{transform:translateY(-1px)}50%{transform:translateY(-8px)}}
+@keyframes pearlBob{0%,65%,100%{translate:0 0}77%{translate:0 -3px}90%{translate:0 1px}}
 @keyframes lit{50%{opacity:.35}}
 @keyframes warm{0%,100%{opacity:0}28%,62%{opacity:1}0%{translate:0 13px}100%{translate:0 -8px}}
-@media(min-width:736px){
+@media(min-width:736px) and (min-height:541px){
  .closet{height:min(638px,94dvh - 44px)}
- .closet-layout{flex:1}
+ .wearGrid:not(.suit-grid) button{min-height:112px;font-size:14px}
+ .wearGrid:not(.suit-grid) button>svg:first-child{width:83px;height:60px}
+ .wearGrid:not(.suit-grid) button>svg.bare{width:36px}
+ .wearGrid .material{width:65px;height:60px}
 }
+.closet-layout{flex:1}
 @media(max-width:735px){
- .wearTabs button{font-size:13px;letter-spacing:-.3px}
+ .wearTabs button{font-size:clamp(10px,3vw,13px);letter-spacing:-.25px;padding-inline:0}
  .wearTabs{gap:1px}
  .suit-grid button{min-height:107px;font-size:13px;padding:4px 1px}
  .suit-grid .mascot{height:77px}
  .wearGrid:not(.suit-grid){grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media(max-width:370px),(max-height:490px){.wearTabs button{font-size:11px}.suit-grid button{font-size:12px}}
+@media(max-width:370px),(max-height:540px) and (max-width:620px){.wearTabs button{font-size:10.5px}.suit-grid button{font-size:12px}}
+@media(max-height:540px) and (min-width:540px){
+ .suit-grid .mascot{height:72px}.suit-grid button{min-height:97px;padding:4px;font-size:12px}
+}
+@media(max-height:395px) and (min-width:540px){
+ .suit-grid .mascot{height:61px}.suit-grid button{min-height:83px;padding:3px}
+}
 
 .coach-summary{display:flex;align-items:center;padding:9px 12px;border-radius:15px;border:2px solid var(--line);gap:12px;width:100%;text-align:left}
 .coach-summary:hover{background:var(--soft)}
 .coach-summary .avatar{width:54px;height:54px}
 .coach-summary .ico{width:19px;margin-left:auto;color:var(--muted);rotate:180deg}
-dialog:has(.coach-gallery){max-height:94dvh;padding:22px 24px;width:min(565px,96vw)}
+dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;width:min(565px,96vw)}
 .coach-gallery{display:flex;flex-direction:column;max-height:calc(94dvh - 44px)}
-.coach-gallery h2{margin:0 0 13px}
-.coach-gallery .wg-field{flex-shrink:0}
-.coach-gallery .coach-list{height:430px;align-content:start;grid-auto-rows:max-content}
-.coach-list{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:7px 5px 10px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;max-height:430px;min-height:104px;margin:10px -4px 0}
+.coach-gallery h2{margin:0 0 13px;padding-right:32px}
+.coach-search{position:relative;flex-shrink:0}
+.coach-search svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:20px;color:var(--muted);pointer-events:none}
+.coach-search .wg-field{padding-left:39px;font-size:16px}
+.coach-search .wg-field::placeholder{color:var(--muted);opacity:1}
+.coach-gallery .coach-list,.coach-gallery #coach-empty{height:430px;min-height:103px;margin:10px -4px 0}
+.coach-gallery [hidden]{display:none!important}
+.coach-list{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:7px 5px 10px;scroll-padding:7px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;align-content:start;grid-auto-rows:max-content}
 .coach-list label{position:relative;border:2px solid var(--line);box-shadow:0 2px var(--line);border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;font-size:13px;font-weight:800;padding:6px 2px;gap:4px;line-height:1.15;cursor:pointer;transition:scale .15s,background-color .18s,border-color .18s}
-.coach-list label[hidden]{display:none}
-.coach-list label:hover{background:var(--soft)}
+@media(hover:hover){.coach-list label:hover{background:var(--soft)}}
 .coach-list label:active{scale:.95}
 .coach-list input{position:absolute;inset:0;margin:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .coach-list label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .coach-list label:has(:checked){background:var(--selected);border-color:var(--blue);box-shadow:0 2px #1282bb;color:var(--blue)}
 .coach-list input:checked~.style-picked{display:block;pointer-events:none;animation:pop .25s ease-out}
 .coach-list .avatar{width:min(100%,62px);height:auto;aspect-ratio:1;pointer-events:none}
+.coach-list strong{max-width:100%;overflow-wrap:anywhere}
 .coach-list .avatar *{animation:none!important}
 .coach-gallery #coach-style{border-top:2px solid var(--line);flex-shrink:0}
-.coach-gallery .style-caption{margin-top:9px}
-#coach-empty{grid-column:1/-1;text-align:center}
+.coach-gallery .style-caption{margin:9px 0}
+#coach-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted)}
+#coach-empty button{padding:8px;font-size:13px}
 .gallery-actions{display:flex;justify-content:space-between;align-items:center;padding-top:15px;font-weight:900;color:var(--blue)}
 .gallery-actions button{min-width:135px}
+#coach-caption{font-size:16px;line-height:1.25}
+@media(min-height:765px) and (min-width:450px){.coach-gallery .coach-looks .mascot{height:97px}}
 @media(max-width:510px){
  dialog:has(.coach-gallery){padding:21px 16px 15px}
+ .coach-gallery{max-height:calc(94dvh - 36px)}
+ .coach-gallery h2{font-size:22px}
  .coach-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
  .coach-list label{font-size:12px}
  .coach-list .avatar{width:min(100%,53px)}
- .gallery-actions button{min-height:40px}
+ .gallery-actions{gap:6px;padding-top:13px}
+ .gallery-actions button{min-height:40px;min-width:108px}
+ #coach-caption{font-size:14px}
 }
-@media(max-height:540px){.coach-gallery{max-height:none}.coach-list{max-height:205px}}
-@media(max-width:360px){.coach-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:359px){
+ dialog:has(.coach-gallery){padding-inline:12px}
+ .coach-gallery h2{font-size:20px}
+ .coach-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:550px) and (max-width:539px){
+ .coach-gallery{max-height:none}
+ .coach-gallery .coach-list,.coach-gallery #coach-empty{height:clamp(150px,42dvh,215px)}
+}
+@media(max-height:550px) and (min-width:540px){
+ dialog:has(.coach-gallery){width:min(96vw,870px);padding:14px 18px}
+ .coach-gallery{display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,.8fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:9px 20px;height:calc(94dvh - 28px);max-height:none;min-height:250px}
+ .coach-gallery h2{grid-column:1/-1;font-size:20px;margin:0}
+ .coach-search{grid-row:2}
+ .coach-gallery .coach-list,.coach-gallery #coach-empty{height:auto;min-height:0;grid-column:1;grid-row:3/-1;margin:0 -4px}
+ .coach-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .coach-list label{font-size:12px;padding:4px 2px}
+ .coach-list .avatar{width:min(100%,50px)}
+ .coach-gallery #coach-style{grid-column:2;grid-row:2/4;border:0;align-self:center}
+ .coach-gallery .style-caption{margin-top:0}
+ .coach-gallery .coach-looks{gap:7px}
+ .coach-gallery .coach-looks span{font-size:12px}
+ .coach-gallery .coach-looks .mascot{height:clamp(64px,24dvh,106px)}
+ .gallery-actions{grid-column:2;grid-row:4;padding:8px 0 0;gap:6px;border-top:2px solid var(--line)}
+ .gallery-actions button{min-height:38px;min-width:92px}
+ #coach-caption{font-size:14px}
+}
+@media(max-height:550px) and (min-width:540px) and (max-width:690px){
+ .coach-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .coach-gallery{gap:10px 14px}
+}

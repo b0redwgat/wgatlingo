@@ -6,14 +6,15 @@ A free beginner course in spoken Mandarin and simplified Chinese. No sign-in, ad
 
 ## Start here
 
-- Click **Start** on the path or choose a unit from the green banner. Tap an underlined Chinese phrase for a hint. Use the speaker to replay it.
+- Click **Start** on the path or choose a unit from the colored banner. Learn two phrases at a time with pronunciation, meaning and normal or slow playback. **Try it** starts the questions. **Quick review** brings back the phrases without costing XP. Legendary challenges skip the hints.
 - **Practice** includes targeted mistake review, weak words, speaking, listening, pinyin, tones, timed matching, typing and a searchable word bank. Keyboard shortcuts include 1–4 to select an answer and Enter to check or continue.
 - **Characters** shows stroke order and lets you trace with a finger, pen or mouse.
 - **Practice → Conversations** offers three animated guided calls, four roleplays, four listening stories and optional AI chat. Guided activities use scripted scenarios. You can save a transcript.
 - **Profile → Settings → View all 30** opens the coach gallery. Search by animal, nickname or outfit. Each coach has a classic look and two custom styles. The browser remembers one look per coach, separate from your avatar.
 - **Settings** has separate volume controls for Mandarin and effects. The speaker by the lesson hearts opens these same controls. Changing either to 0% mutes it. Dark mode is the default. Characters and lesson controls respect your device’s reduced motion preference.
 - Use browser Back and Forward to move between pages, dialogs and an open lesson. Your browser saves the current lesson after each answer. Reload to continue where you left off or use **Save & exit**, then **Resume** on Learn. Typed practice answers and the question order are included in local backups. Voice recordings and live speech transcripts are excluded.
-- **Profile → Customize outfit** offers eight full suits, hats, headphones, glasses, clothes and profile backgrounds. You can wear glasses with a suit. Selecting a hat or clothes switches back to separate pieces. All items are free.
+- **Profile → Customize outfit → Avatar** lets you play as any of the 30 characters. Choose either of their signature looks, one of eight shared suits or individual hats, headphones, glasses and clothes. The shared suits support glasses. Signature looks come as complete outfits. You can swipe to change characters. Choose **Equip outfit** to save.
+- **Profile** shows XP by day. Use the arrows to compare weeks. **Friends** and **Leaderboards** can refresh all friends added by username in one tap.
 - **Friends → Live sync** pairs two devices. Create a room, privately share the eight-character code, compare the numbers on both devices and approve to exchange profiles. Each pairing updates the profiles once. It uses PeerJS Cloud for signaling and Google STUN. Pair only with someone you trust because a direct connection may reveal your network address. Some networks block these connections.
 - **Friends → My code** is an alternative for asynchronous sharing. Send each other codes or links and open **Add friend** to preview and save them. Exchange new codes or use Live sync to refresh scores. Visit **Leaderboards** for the weekly standings.
 

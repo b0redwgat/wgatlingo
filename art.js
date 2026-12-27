@@ -49,3 +49,43 @@ function temple(){
  return svg(circle(91,81,68,'#e8faff')+circle(49,57,19,'#ffce66')+rect(9,69,59,8,5,white)+rect(129,53,54,8,5,'#daf5fc')+p('M2 136L31 108L42 118L70 81L129 125L157 78L194 136Z','#b3e7da')+stroke('M99 11V46','#ffa62b',5)+circle(99,12,6,gold)+roof(99,106,1.05)+roof(99,78,.86)+roof(99,50,.71)+rect(90,122,18,23,8,'#994335')+rect(54,142,90,9,4,'#74b5a7')+[[32,120,20],[58,128,16],[156,112,24],[179,130,12],[130,134,11]].map(([x,y,r],i)=>circle(x,y,r,i%2?'#63c667':'#95db57')).join('')+rect(7,135,69,15,8,'#73cd47')+rect(118,135,80,15,8,'#73cd47')+rect(36,156,50,6,3,'#baeafa')+rect(95,156,69,6,3,'#baeafa')+rect(68,166,58,5,3,'#d1f6ff'),'0 0 203 174','temple')
 }
 symbols.friends=circle(34,16,9,'#b8a5ff')+rect(21,27,26,14,7,'#967bea')+circle(17,15,12,'#4bc6ff')+rect(1,28,32,16,8,'#1aa8e5')+stroke('M12 18Q17 22 22 18',white,2.5)
+
+// Small scenes along the learning path. Distant shapes share the page palette.
+function landmark(u){
+ const scene=u%4
+ if(!scene)return temple()
+ const base=circle(101,79,72,'var(--sky)')+circle(scene===2?52:141,48,19,scene===2?'#ffe49a':'#ffbf58')
+ const mist=rect(16,63,50,7,4,'var(--mist)')+rect(126,51,58,7,4,'var(--mist)')
+ const water=rect(10,139,181,11,6,'#36bdd5')+rect(54,155,81,6,3,'var(--water)')+rect(114,166,42,5,3,'var(--water)')+rect(141,155,32,6,3,'var(--water)')
+ const hill=(x,y,scale,fill)=>g(`translate(${x} ${y}) scale(${scale})`,
+  p('M-36 0C-23 -32 -28 -100 0 -100C24 -100 21 -34 37 0Z',fill)+stroke('M-15 -51Q-12 -80 -5 -85','#ffffff38',6))
+ let body=''
+ if(scene===1){
+  const bamboo=stroke('M54 141V116M149 140V123','#285d69',5)+circle(54,112,11,'#a1db4d')+circle(149,117,9,'#7cd146')
+  const arch=p('M31 140Q101 67 171 140H140Q101 100 62 140Z','#c74e43')+
+    stroke('M27 136Q101 60 175 136','#ff7f51',9)+stroke('M30 122Q101 47 172 122','#f9b14d',5)+
+    [[37,116],[58,100],[79,90],[101,86],[123,90],[144,100],[165,116]].map(([x,y])=>rect(x-2.5,y-5,5,22,2.5,'#ffb34d')).join('')
+  body=hill(112,140,.98,'var(--distant)')+hill(65,140,1.18,'#358e8c')+hill(142,140,.7,'#49b6a4')+hill(36,140,.64,'#62c58b')+bamboo+arch+
+    circle(32,135,13,'#72ce63')+circle(44,136,8,'#a2df51')+circle(171,133,16,'#6acd79')+circle(155,137,9,'#92d747')
+ }else if(scene===2){
+  const sails=g('translate(100 124)',stroke('M2 0V-98M46 -4V-71','#b16843',5)+
+   p('M-51 -12Q-56 -52 8 -93Q-3 -53 10 -16Z','#ff5753')+
+   p('M21 -16Q14 -43 50 -68Q44 -38 51 -18Z','#ff9754')+
+   stroke('M-42 -40L3 -52M-26 -61L5 -73M-48 -23L6 -31M23 -27L47 -35M28 -43L46 -51','#ae3b47',4)+
+   p('M-74 -15Q-42 -2 75 -15L61 17Q0 25 -53 17Z','#ae4939')+
+   stroke('M-72 -13Q-34 0 72 -13','#ffc647',7)+stroke('M-48 4H-20','#ee7654',5))
+  body=hill(45,140,.5,'var(--distant)')+hill(154,140,.61,'var(--distant)')+
+   '<g class="sailboat">'+sails+'</g>'
+ }else{
+  const tower=(x,y,w,col,glass)=>rect(x,y,w,145-y,6,col)+Array.from({length:Math.floor((136-y)/14)},(_,i)=>rect(x+6,y+8+14*i,w-12,5,2,glass)).join('')
+  body=tower(19,92,30,'#467fac','#85cdf7')+tower(94,75,31,'#586dc1','#9ba9ff')+
+    p('M125 141Q135 89 125 47L153 32L161 141Z','#62c9f7')+p('M140 141Q159 77 137 41L153 32L161 141Z','#448cdb')+
+    tower(151,98,29,'#227ab6','#91e2ff')+
+    stroke('M48 141L72 99L96 141M72 139V38','#879ed7',9)+stroke('M72 38V12','#ffa9b8',5)+
+    [ [46,12],[100,22] ].map(([y,r])=>circle(72,y,r,'#fa5c86')+rect(72-r-2,y-3,2*r+4,6,3,'#a0407c')+circle(72-r*.32,y-r*.5,r*.21,'#ffacc9')).join('')+
+    circle(72,14,4,'#ffdf73')+tower(101,112,30,'#9d89f0','#dfd9ff')
+ }
+ return svg(base+mist+body+water,'0 0 203 174','landscape')
+}
+symbols.refresh=stroke('M41 21A17 17 0 1 0 39 34M41 8V21H28','currentColor',5)
+symbols.copy=rect(5,4,28,32,6,'currentColor')+rect(12,10,32,36,7,'var(--surface)')+rect(16,14,27,30,6,'currentColor')+rect(20,18,19,22,3,'var(--surface)')
