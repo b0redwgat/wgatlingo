@@ -264,7 +264,7 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
  #coach-stage .mascot{animation:arrive .3s cubic-bezier(.18,.83,.42,1.26)}
  .mascot .shipWheel{transform-origin:91px 151px;animation:steer 5s ease-in-out infinite}
  .mascot .snowToss{transform-origin:86px 137px;animation:flipperLift 4.6s ease-in-out infinite}
- .mascot :is(.teaHug,.woodsHoney,.spellBook){animation:drawClose 5s ease-in-out infinite}
+ .mascot :is(.woodsHoney,.spellBook){animation:drawClose 5s ease-in-out infinite}
  .mascot .moonFloat{transform-origin:100px 100px;animation:glide 4.5s ease-in-out infinite}
  .mascot .roadRide{transform-origin:100px 171px;animation:raceLean 6.5s ease-in-out infinite}
  .mascot .duckBobs{transform-origin:154px 153px;animation:rippleRide 3.5s ease-in-out infinite}
@@ -342,6 +342,14 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
  .mascot .surfDroplets{transform-origin:91px 184px;animation:surfSplash 4.2s ease-in-out infinite}
  .mascot .surfFin{transform-origin:102px 125px;animation:finStroke 4.2s ease-in-out infinite}
  .mascot .diveTail{transform-origin:147px 148px;animation:splashTail 4.2s ease-in-out infinite}
+ .mascot .hatRotor{transform-origin:100px 7px;animation:spinCap .96s linear infinite}
+ .mascot .flightNod{transform-origin:100px 128px;animation:botTilt 6.5s ease-in-out infinite}
+ .mascot .togifFlight{transform-origin:100px 117px;animation:togifHover 3.3s ease-in-out infinite}
+ .mascot .flightBoots{transform-origin:90px 136px;animation:flightKick 3.3s ease-in-out infinite}
+ .mascot .flightArm{transform-origin:128px 128px;animation:wingTilt 3.3s ease-in-out infinite}
+ .mascot .flightNear{transform-origin:67px 129px;animation:wingTilt 3.3s .6s ease-in-out infinite reverse}
+ .mascot .teaSip{transform-origin:97px 148px;animation:liftTea 5.6s ease-in-out infinite}
+ .mascot .teaHead{transform-origin:85px 128px;animation:sipTea 5.6s ease-in-out infinite}
  .mascot .pilotScarf{transform-origin:139px 125px;animation:scarfFlutter 2.6s ease-in-out infinite}
  .mascot .botPupil{animation:quickLook 7s ease-in-out infinite}
  .mascot .teaSteam{animation:teaMist 3.75s ease-out infinite}
@@ -380,3 +388,8 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
 @keyframes surface{0%,100%{opacity:0}0%{transform:translateY(10px)}25%,75%{opacity:1}100%{transform:translateY(-13px)}}
 @keyframes littleJump{0%,100%{transform:none}41%{transform:translateY(-6px)}78%{transform:translateY(2px)}}
 :is(.coach-list,.wearGrid[data-category=buddy]) .mascot *{animation:none!important}
+@keyframes togifHover{0%,100%{transform:translate(-2px,5px) rotate(2deg)}50%{transform:translate(1px,-4px) rotate(-2deg)}}
+@keyframes flightKick{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(8deg)}}
+@keyframes wingTilt{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-11deg)}}
+@keyframes liftTea{0%,22%,75%,100%{transform:none}39%,55%{transform:translate(-6px,-7px) rotate(-4deg)}}
+@keyframes sipTea{0%,22%,74%,100%{transform:none}40%,55%{transform:translate(2px,4px) rotate(5deg)}}
