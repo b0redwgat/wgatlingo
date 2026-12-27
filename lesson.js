@@ -1,0 +1,275 @@
+'use strict'
+function stopMic(){
+ const r=rec
+ rec=null
+ if(r){clearTimeout(r.limit);try{r.abort()}catch{}}
+}
+function listenForMandarin(onResults,onError,onStatus){
+ stopAudio();stopMic()
+ if(state.localVoice){
+  const done=fn=>value=>{rec=null;fn(value)}
+  rec=localRecognize(done(onResults),done(onError),onStatus)
+  return
+ }
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition
+ if(!SR||!window.isSecureContext)return onError('Voice recognition needs a supported browser on HTTPS. Try Chrome or switch to typing.')
+ const errors={
+  'not-allowed':'Allow the microphone in your browser’s site settings to speak.',
+  'service-not-allowed':'The speech service is unavailable here. Try Chrome.',
+  'no-speech':'I didn’t hear that. Try again or use the keyboard.',
+  'network':'Speech recognition could not connect. Check your internet and try again.',
+  'audio-capture':'No microphone was available. Check your input device.',
+  'language-not-supported':'Mandarin speech recognition is unavailable on this device.'
+ }
+ let r
+ function finish(result,error){
+  if(rec!==r)return
+  clearTimeout(r.limit);rec=null
+  try{r.abort()}catch{}
+  if(result)onResults(result)
+  else onError(errors[error]||'Speech recognition stopped. Try again or use the keyboard.')
+ }
+ try{
+  r=new SR();rec=r;r.lang='zh-CN';r.interimResults=false;r.maxAlternatives=5;r.continuous=false
+  r.onresult=e=>finish(Array.from(e.results[e.resultIndex||0],x=>x.transcript.trim()).filter(Boolean))
+  r.onerror=e=>finish(null,e.error)
+  r.onend=()=>finish(null,'no-speech')
+  r.limit=setTimeout(()=>finish(null,'no-speech'),16000)
+  r.start()
+ }catch{stopMic();onError('Could not start the microphone. Try another browser or type your answer.')}
+}
+const fold=t=>String(t).toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]/gu,'')
+function spoken(t){
+ const variants={'嗎':'吗','謝':'谢','係':'系','對':'对','沒':'没','氣':'气','見':'见','兒':'儿','們':'们','老師':'老师','個':'个','幾':'几','兩':'两','書':'书','錢':'钱','這':'这','說':'说','學':'学','歡':'欢','認':'认','識':'识','興':'兴','聽':'听','時':'时','車':'车','點':'点','飯':'饭','愛':'爱','來':'来','見面':'见面','國':'国','樂':'乐','裡':'里','麼':'么'}
+ let result=fold(t)
+ for(const [a,b] of Object.entries(variants))result=result.replaceAll(a,b)
+ return result.replace(/\d+/g,n=>({10:'十',12:'十二',20:'二十',100:'一百'}[n]||[...n].map(c=>'零一二三四五六七八九'[c]).join(''))).replace(/二(?=个|点|口|杯)/g,'两').replace(/块$/,'块钱')
+}
+function group(u,i){
+ const index=[0,1,4,5].indexOf(i)
+ return units[u].words.slice(4*index,4*index+4)
+}
+function weak(list){
+ return shuffle(list).sort((a,b)=>Number(state.errors.includes(b.id))-Number(state.errors.includes(a.id))||(state.known[a.id]||0)-(state.known[b.id]||0))
+}
+function pathLesson(i){
+ const u=state.unit
+ const list=i===2?weak(units[u].words.slice(0,8)).slice(0,6):i===6?weak(units[u].words).slice(0,10):group(u,i)
+ launch(i===2||i===6?'mixed':'lesson',list,topics(u)[i],i)
+}
+function launch(mode,list,title,node=null){
+ closePop();stopAudio();stopMic()
+ if(!list.length){toast('Finish a lesson to add words here.');return}
+ const voice=state.mic?'speak':'build'
+ let qs=[]
+ const add=(w,kind)=>qs.push({w,kind})
+ if(mode==='lesson'){
+  list.forEach((w,i)=>{
+   add(w,'meaning')
+   if(i===1)add(list[0],'listen')
+  })
+  add(list[2],'reverse');add(list[1],'build');add(list[3],voice)
+ }else if(mode==='match'){
+  for(let i=0;i<list.length;i+=4)qs.push({w:list[i],kind:mode,rows:list.slice(i,i+4)})
+ }else{
+  const cycle=mode==='legend'?['build','listen','reverse','pinyin',voice,'meaning']:['meaning','reverse','listen','build','pinyin',voice]
+  list.forEach((w,i)=>add(w,['mixed','mistakes','legend'].includes(mode)?cycle[i%cycle.length]:mode))
+ }
+ s={mode,title,node,qs,i:0,score:0,miss:0,start:Date.now(),xp:mode==='legend'?40:node!==null&&current(state.unit)===node?15:10}
+ if(mode==='match'){
+  s.until=Date.now()+45000
+  s.timer=setInterval(()=>{
+   if(!s?.until||s.pausedAt)return
+   const left=Math.max(0,Math.ceil((s.until-Date.now())/1000))
+   if(el('time'))el('time').textContent=left+'s'
+   if(!left)finishLesson(false)
+  },200)
+ }
+ question()
+}
+function opts(q){
+ const base=q.kind==='tones'?tones.slice(Math.floor((q.w.id-256)/4)*4,Math.floor((q.w.id-256)/4)*4+4):units[q.w.u].words
+ const seen=new Set([q.w.py])
+ return shuffle([q.w,...shuffle(base).filter(w=>{
+  if(seen.has(w.py)||w.en===q.w.en)return false
+  seen.add(w.py);return true
+ }).slice(0,q.kind==='tones'?3:2)])
+}
+const pronounce=(w,show=true)=>`<div class="phrase">${show&&state.py?`<div>${w.py}</div>`:''}<strong lang="zh">${w.zh}</strong></div>`
+function promptFor(q){
+ const w=q.w,mode=q.kind,show=s.mode!=='legend'
+ const phrase=pronounce(w,show&&mode!=='pinyin')
+ const hint=mode==='meaning'&&show&&s.mode!=='mistakes'
+ const intro=`<div class="phraseRow">${mascot()}<div class="message">${playBtn(w.id)}${hint?btn(phrase,'hint','show-hint','aria-label="Show meaning" title="Show meaning"'):phrase}</div></div>`
+ const audio=`<div class="listening">${playBtn(w.id,'bigAudio')}${btn(icon('speaker')+' Slow','slow:'+w.id,'slow')}</div>`
+ const english=`<div class="english">${w.en}</div>`
+ if(mode==='match'){
+  const col=(rows,zh)=>rows.map(w=>btn(zh?w.zh:w.en,'pair:'+w.id,'tile pair','data-side="'+(zh?'zh':'en')+'"')).join('')
+  return `<div class="pairGrid"><div>${col(q.rows,true)}</div><div>${col(shuffle(q.rows),false)}</div></div>`
+ }
+ if(mode==='build'){
+  const chars=[...w.zh]
+  const fillers=[...new Set(units[w.u].words.map(a=>a.zh).join(''))].filter(c=>!chars.includes(c))
+  s.bank=shuffle([...chars,...shuffle(fillers).slice(0,2)])
+  return english+'<div id="built"></div><div id="bank"></div>'+link('Use keyboard','keyboard')
+ }
+ if(mode==='type'){
+  return english+`<input id="answer" placeholder="Type characters or pinyin" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your Mandarin answer"><div class="hint">Tone marks are optional.</div>`
+ }
+ if(mode==='speak'){
+  return intro+`<p class="spokenMeaning">${w.en}</p>${button(icon('mic')+' Tap to speak','record','blue full','id="record"')}<p id="heard" role="status">${state.localVoice?'Voice recognition runs on this device.':'Your browser may send audio to its speech service. We don’t save recordings.'}</p><div class="line">${link('Can’t speak now','noMic')}${link('Voice options','voiceOptions')}</div>`
+ }
+ s.opts=opts(q)
+ const lead=mode==='listen'||mode==='tones'?audio:mode==='reverse'?english:intro
+ return lead+'<div class="choices">'+s.opts.map((a,i)=>btn(`<small>${i+1}</small><span>${mode==='meaning'?a.en:mode==='pinyin'?a.py:mode==='tones'?a.py+' · Tone '+(1+a.id%4):pronounce(a,show&&mode!=='listen')}</span>`,'choose:'+i,'choice')).join('')+'</div>'
+}
+const questionTitles={meaning:'What does this mean?',reverse:'Choose the correct translation',listen:'What do you hear?',pinyin:'Choose the correct pinyin',tones:'Which tone do you hear?',build:'Write this in Chinese',type:'Translate into Mandarin',speak:'Speak this phrase',match:'Tap the matching pairs'}
+function question(retry=false){
+ stopMic();stopAudio()
+ const q=s.q=s.qs[s.i]
+ Object.assign(s,{choice:null,order:[],checked:false,heard:'',pair:null,pairs:0,opts:null})
+ const title=questionTitles[q.kind]
+ const tag=s.mode==='legend'?'Legendary':q.retry?'Previous mistake':s.title
+ const meter=s.mode==='match'?`<b id="time">${Math.ceil((s.until-Date.now())/1000)}s</b>`:s.mode==='legend'?`<b class="heart">${icon('heart')} ${3-s.miss}</b>`:`<b class="heart">${icon('heart')} ∞</b>`
+ el('app').innerHTML=`<div class="exercise"><div class="lessonTop">${btn(icon('x'),'exit','exit','aria-label="Exit lesson"')}${bar(s.i,s.qs.length)}${meter}</div>
+ <main class="question"><div class="meta"><span class="kicker">${safe(tag)}</span><span>${s.i+1} / ${s.qs.length}</span></div>
+ <h1>${title}</h1>${promptFor(q)}</main>
+ <footer class="answerBar"><div>${q.kind==='match'?'<b>Beat the clock!</b>':button('Skip','skip','outline')}${button('Check','check','green','id="check" disabled')}</div></footer></div>`
+ if(q.kind==='build')renderBank()
+ if(q.kind==='type'){
+  const input=el('answer')
+  input.oninput=()=>{if(!s.checked)el('check').disabled=!fold(input.value)}
+  input.focus({preventScroll:true})
+ }
+ if(['meaning','speak','listen','tones'].includes(q.kind)&&!retry)play(q.w.id)
+ window.scrollTo(0,0)
+}
+function renderBank(){
+ const tile=(idx,i,built)=>btn(s.bank[idx],(built?'remove:':'place:')+i,'tile',!built&&s.order.includes(i)?'disabled':'')
+ el('built').innerHTML=s.order.map((v,i)=>tile(v,i,true)).join('')
+ el('bank').innerHTML=s.bank.map((v,i)=>tile(i,i,false)).join('')
+ el('check').disabled=!s.order.length
+}
+function remember(w,correct){
+ if(correct){
+  state.known[w.id]=(state.known[w.id]||0)+1
+  if(!s.q.retry&&(s.mode==='mistakes'||s.mode==='mixed'||s.mode==='legend'))state.errors=state.errors.filter(n=>n!==w.id)
+ }else if(!state.errors.includes(w.id))state.errors.push(w.id)
+ save()
+}
+function pairs(v,b){
+ if(b.disabled)return
+ const old=s.pair
+ if(old)old.classList.remove('selected')
+ if(!old||old.dataset.side===b.dataset.side){s.pair=b;b.classList.add('selected');return}
+ s.pair=null
+ const match=old.dataset.act===b.dataset.act
+ chime(match)
+ if(!match){
+  s.miss++;remember(allWords[+v],false);remember(allWords[+old.dataset.act.split(':')[1]],false)
+  for(const x of [b,old]){x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),350)}
+ }else{
+  b.disabled=old.disabled=true;remember(allWords[+v],true);s.pairs++
+  if(s.pairs===s.q.rows.length){s.score++;s.i++;if(s.i===s.qs.length)finishLesson(true);else question()}
+ }
+}
+function record(){
+ if(rec){rec.stop();return}
+ el('check').disabled=true
+ el('record').classList.add('listeningNow')
+ el('record').innerHTML='<span class="waves">'+('<i></i>'.repeat(5))+'</span> Tap to stop'
+ el('heard').textContent='Speak in Mandarin now.'
+ listenForMandarin(results=>{
+  el('record').classList.remove('listeningNow')
+  const found=results.find(t=>spoken(t)===spoken(s.q.w.zh))
+  s.heard=found||results[0]||''
+  if(found){checkAnswer();return}
+  el('record').innerHTML=icon('mic')+' Try again'
+  el('heard').textContent='I heard “'+s.heard+'”. Listen again, then give it another try.'
+  el('check').disabled=false
+ },message=>{
+  el('record').classList.remove('listeningNow')
+  el('record').innerHTML=icon('mic')+' Try again'
+  el('heard').textContent=message
+ },message=>{el('heard').textContent=message})
+}
+function checkAnswer(skip=false){
+ if(!s||s.checked||(!skip&&el('check')?.disabled&&s.q.kind!=='speak'))return
+ stopAudio();stopMic()
+ const q=s.q,w=q.w,k=q.kind
+ let correct=false,answer=''
+ if(k==='speak'){answer=s.heard;correct=spoken(answer)===spoken(w.zh)}
+ else if(k==='type'){answer=el('answer').value;correct=spoken(answer)===spoken(w.zh)||fold(answer)===fold(w.py)}
+ else if(k==='build'){answer=s.order.map(n=>s.bank[n]).join('');correct=answer===w.zh}
+ else if(s.choice!==null){
+  const a=s.opts[s.choice];correct=w.id===a.id;answer=a.zh+' · '+a.en
+  document.querySelectorAll('.choice').forEach((b,i)=>b.classList.toggle('correct',s.opts[i].id===w.id))
+ }
+ if(skip)correct=false
+ s.checked=true;s.answer=answer;s.correct=correct
+ if(correct){
+  s.score++
+  if(k==='listen'||k==='tones')day().listen++
+  if(k==='speak')day().speak++
+ }else{
+  s.miss++
+  if(!q.retry&&s.mode!=='legend')s.qs.push({...q,retry:true})
+ }
+ remember(w,correct);chime(correct)
+ const fail=s.mode==='legend'&&s.miss>=3
+ const title=correct?['Excellent!','Nicely done!','Great job!'][s.i%3]:skip?'Let’s review':'Almost there!'
+ const info=`<div class="feedback"><b>${icon(correct?'check':'x')} ${title}</b><div>${k==='speak'&&s.heard?'Heard “'+safe(s.heard)+'”':w.zh} · ${w.py} · ${w.en}</div>${link('Explain my answer','explain')}</div>`
+ const foot=$('.answerBar')
+ foot.classList.add(correct?'great':'wrong')
+ foot.innerHTML=`<div role="status">${info}${button(fail?'See results':'Continue','next',correct?'green':'red')}</div>`
+ $('.translation')?.remove()
+ if(correct){
+  celebrate($('.feedback b'),9)
+  $('.phraseRow .mascot')?.classList.add('happy')
+ }
+ else $('.choice.selected')?.classList.add('shake')
+ $('.question').querySelectorAll('button:not(.play):not(.slow),input').forEach(b=>b.disabled=true)
+ document.activeElement?.blur()
+ $('.lessonTop .track>div').style.width=(s.i+1)/s.qs.length*100+'%'
+}
+function explain(){
+ const {w,kind}=s.q
+ const notes={好:'好 means “good.” In greetings it often follows a time or person.',吗:'吗 turns the statement before it into a yes-or-no question.',呢:'呢 sends a question back to the other person, as in “and you?”',也:'也 means “also.” Place it before the verb or adjective.',的:'的 links an owner or description to a noun.',不:'不 goes before the word it negates.',了:'A final 了 can signal a change or new situation.',想:'想 before a verb means “would like to.”',请:'请 before a request makes it polite.',再:'再 means “again.” 再见 literally suggests meeting again.',我:'我 is “I” or “me.” Mandarin pronouns keep the same form.',你:'你 means “you.” It comes before the verb when it is the subject.',什么:'什么 means “what.” It stays where the answer would go.'}
+ const note=Object.keys(notes).reverse().find(key=>w.zh.includes(key))
+ const contrast=!s.correct&&s.choice!==null?s.opts[s.choice]:null
+ pop('<h2>Why this answer?</h2>'+wordRow(w)+(contrast?'<h3>Your choice</h3>'+wordRow(contrast):s.answer?'<p>Your answer was “'+safe(s.answer)+'”.</p>':'')+
+ '<p>'+(kind==='tones'?['The first tone stays high and level.','The second tone rises.','The third tone dips low and can rise again.','The fourth tone falls sharply.'][w.id%4]:note?notes[note]:w.zh+' is the expression for “'+w.en+'” in this context.')+'</p>'+
+ (w.id<256?'<h3>Unit tip</h3><p>'+units[w.u].tip+'</p>':'')+button('Got it','close','green full'))
+}
+function next(){
+ if(!s.checked)return
+ if(s.mode==='legend'&&s.miss>=3){finishLesson(false);return}
+ if(++s.i===s.qs.length){finishLesson(true);return}
+ question()
+}
+function finishLesson(win){
+ if(!s||s.ended)return
+ s.ended=true;closePop();clearInterval(s.timer);stopAudio();stopMic()
+ const legendary=s.mode==='legend',u=state.unit
+ const clean=s.miss===0
+ let amount=0
+ if(win){
+  if(legendary)state.legend[u]=true
+  if(s.node!==null&&current(u)===s.node)state.lessons[u]=progress(u)+1
+  amount=reward(s.xp,clean)
+ }
+ const title=win?(legendary?'Legendary!':clean?'Perfect lesson!':'Lesson complete!'):legendary?'Try Legendary again':'Time’s up!'
+ const accuracy=Math.round(s.score/Math.max(1,s.score+s.miss)*100)
+ const elapsed=Math.round((Date.now()-s.start)/1000)
+ el('app').innerHTML=`<main class="results"><div class="celebration">${mascot()}</div><h1>${title}</h1><p>${win?state.streak+' day streak · +5 gems':'You can retry as often as you like.'}</p>
+ <div class="totals">${[['bolt',amount+' XP'],['target',accuracy+'%'],['clock',elapsed+'s']].map(([ic,val])=>'<div>'+icon(ic)+val+'</div>').join('')}</div>
+ ${!win?button('Try again','retry','blue full'):''}
+ ${win&&s.node===6?button('Try Legendary','legend','amber full'):''}
+ ${win&&(s.node===6||legendary)&&u<units.length-1?button('Next unit','nextUnit','blue full'):''}${button('Continue','end','green full')}</main>`
+ if(win)celebrate($('.celebration'),42)
+ window.scrollTo(0,0)
+}
+function endSession(){
+ clearInterval(s?.timer);s=null;stopAudio();stopMic();closePop();render(true)
+ if(page==='Learn'&&progress(state.unit)>1)$('.now')?.scrollIntoView({block:'center'})
+}

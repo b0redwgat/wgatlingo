@@ -1,0 +1,193 @@
+const $ = sel=>document.querySelector(sel)
+const el = id=>document.getElementById(id)
+const safe = str=>String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const DAY=86400000
+const today=()=>{const t=new Date();return Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/DAY)}
+const week=()=>today()-(today()+3)%7
+const sum=a=>a.reduce((n,v)=>n+v,0)
+function shuffle(a){
+  const b=[...a]
+  for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}
+  return b
+}
+const key='wgatlingo-v1'
+const fresh=()=>({id:crypto.getRandomValues(new Uint32Array(3)).join('-'),name:'Learner',dark:false,buddy:0,theme:'dark',localVoice:false,unit:0,lessons:{},legend:{},chests:{},days:{},streak:0,last:0,freezes:3,gems:0,errors:[],known:{},written:[],boost:0,goal:20,friends:[],py:true,mic:true,sound:true,slow:false})
+let state=fresh(),storageOK=true
+try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{storageOK=false}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{storageOK=false;toast('Browser storage is full or disabled. Export your progress in Settings.')}
+}
+function day(){return state.days[today()]??={xp:0,done:0,perfect:0,listen:0,speak:0,claims:[]}}
+const xp=(from=0)=>sum(Object.entries(state.days).filter(([d])=>+d>=from).map(([,v])=>v.xp))
+const weekXP=()=>xp(week())
+function keepStreak(){
+ if(!state.last||state.last===today())return
+ const gap=today()-state.last-1
+ if(gap>0){
+  if(gap<=state.freezes){state.freezes-=gap;state.last+=gap}
+  else{state.repair={date:today(),count:state.streak};state.streak=0;state.last=0}
+  save()
+ }
+}
+function reward(n,perfect=false){
+ keepStreak()
+ if(state.last!==today()){state.streak++;state.last=today()}
+ const amount=state.boost>Date.now()?n*2:n
+ const d=day()
+ d.xp+=amount;d.done++;if(perfect)d.perfect++
+ state.gems+=5
+ save()
+ return amount
+}
+let page='Learn', s=null, player=null, rec=null,toastTimer,writer=null
+const modal=el('modal')
+const btn=(text,action,cls='',attrs='')=>`<button class="${cls}" data-act="${action}" ${attrs}>${text}</button>`
+const button=(text,action,cls='green',attrs='')=>btn(text,action,'button '+cls,attrs)
+const link=(text,action)=>btn(text,action,'link')
+const playBtn=(id,cls='')=>btn(icon('speaker'),'play:'+id,'play '+cls,'aria-label="Listen in Mandarin"')
+const bar=(n,m,inside='')=>`<div class="track"><div style="width:${Math.min(100,n/m*100)}%"></div><span>${inside}</span></div>`
+function toast(msg){
+ clearTimeout(toastTimer)
+ const a=el('toast');a.textContent=msg;a.classList.add('show')
+ toastTimer=setTimeout(()=>a.classList.remove('show'),3200)
+}
+function pop(html,wide=false){
+ modal.innerHTML=btn(icon('x'),'close','close','aria-label="Close"')+html
+ modal.className=wide?'wide':''
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+function closePop(){
+ if(modal.open)modal.close()
+ writer=null
+}
+modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)closePop()}
+function stopAudio(){
+ if(player){player.pause();player=null}
+ if(window.speechSynthesis)speechSynthesis.cancel()
+}
+function play(id,slow=state.slow){
+ stopAudio()
+ if(rec)stopMic()
+ const clip=new Audio('audio/'+id+'.mp3')
+ player=clip;clip.playbackRate=slow?.7:1
+ clip.play().catch(()=>{
+  if(clip!==player)return
+  if(window.speechSynthesis){
+   const u=new SpeechSynthesisUtterance(allWords[id].zh);u.lang='zh-CN';u.rate=slow?.62:.9
+   speechSynthesis.speak(u)
+  }else toast('Audio unavailable. Try reconnecting.')
+ })
+}
+function chime(right=true){
+ if(!state.sound||!window.AudioContext)return
+ try{
+  const ctx=chime.ctx??=new AudioContext()
+  if(ctx.state==='suspended')ctx.resume()
+  ;(right?[740,988]:[245,182]).forEach((hz,i)=>{
+   const o=ctx.createOscillator(),v=ctx.createGain(),start=ctx.currentTime+.095*i
+   o.frequency.value=hz;o.type=right?'sine':'triangle';v.gain.setValueAtTime(.065,start)
+   v.gain.exponentialRampToValueAtTime(.001,start+.25);o.connect(v);v.connect(ctx.destination)
+   o.start(start);o.stop(start+.27)
+  })
+ }catch{}
+}
+const navs=[['Learn','home'],['Characters','hanzi'],['Practice','practice'],['Leaderboards','league'],['Quests','quests'],['Shop','shop'],['Profile','profile'],['More','more']]
+function nav(){
+ return `<nav>${btn('wgatlingo','nav:Learn','logo')}<div class="navrow">${navs.map(([name,ic])=>btn((name==='Profile'?avatar():icon(ic))+'<span>'+name+'</span>','nav:'+name,'navitem '+(page===name?'selected':''),'aria-label="'+name+'" title="'+name+'"')).join('')}</div></nav>`
+}
+const quests=()=>[
+ ['bolt','Earn '+state.goal+' XP',day().xp,state.goal],
+ ['target','Get a perfect lesson',day().perfect,1],
+ ['book','Complete 3 lessons',day().done,3]
+]
+function questList(){
+ return quests().map(([ic,title,n,m],i)=>{
+  const done=day().claims.includes(i),ready=n>=m&&!done
+  return btn(`${icon(ic)}<div>${title}<div class="line">${bar(n,m,done?'Complete':ready?'Claim reward':Math.min(n,m)+' / '+m)}${done?icon('check'):svg(chest(i+1))}</div></div>`,ready?'claim:'+i:'nav:Quests','quest '+(ready?'ready':''))
+ }).join('')
+}
+function stats(){
+ return `<div class="stats">${[['flag','','course','Mandarin course'],['flame',state.streak,'streak','Day streak'],['gems',state.gems,'nav:Shop','Gems'],['heart','∞','hearts','Unlimited hearts']].map(([ic,value,a,title])=>btn(icon(ic)+value,a,ic,'title="'+title+'" aria-label="'+title+' '+value+'"')).join('')}</div>`
+}
+function friendCard(){
+ const n=state.friends.length
+ return `<section class="card friends">${pals()}<h2>${n?'Friends leaderboard':'Learn with friends'}</h2><p>${n?'See how your week stacks up.':'Invite a friend and cheer each other on!'}</p>${button(n?'View leaderboard':icon('plus')+' Invite a friend',n?'nav:Leaderboards':'invite','blue full')}</section>`
+}
+function rail(){
+ const w=words[today()%words.length]
+ return `<aside>${stats()}
+ ${page!=='Quests'?`<section class="card quests"><div class="line heading"><h2>Daily Quests</h2>${link('View all','nav:Quests')}</div>${questList()}</section>`:''}
+ ${page==='Leaderboards'?'':friendCard()}
+ <section class="card daily"><h2>Word of the day</h2><div class="line"><div><strong lang="zh">${w.zh}</strong><div class="muted">${w.py} · ${w.en}</div></div>${playBtn(w.id)}</div></section>
+ </aside>`
+}
+const section=u=>Math.floor(u/4)+1
+const unitLabel=u=>'Section '+section(u)+', Unit '+(u%4+1)
+const topics=u=>[units[u].topics[0],units[u].topics[1],'Personalized practice','Treasure chest',units[u].topics[2],units[u].topics[3],'Unit review']
+const colors=['#58cc02','#1cb0f6','#a469ed','#ff8a29']
+const progress=u=>state.lessons[u]||0
+const current=u=>progress(u)<3?progress(u):progress(u)+1
+function banner(u){
+ return `<header class="banner" style="--unit:${colors[section(u)-1]}">${btn(`<small>${unitLabel(u)} ${icon('down')}</small><h1>${units[u].title}</h1>`,'course','course-title')}${button(icon('book')+'<span>Guidebook</span>','guide:'+u,'guide','aria-label="Guidebook"')}</header>`
+}
+function path(u){
+ const at=current(u)
+ const nodes=['star','star','practice','chest','star','star','trophy']
+ return banner(u)+`<div class="path" style="--unit:${colors[section(u)-1]}">
+ <div class="buddy">${btn('你好！','play:0','bubble','aria-label="Listen to 你好"')}${mascot()}</div>
+ ${temple()}
+ ${nodes.map((name,i)=>{
+  const now=at===i,done=i<at,box=i===3,claimed=state.chests[u],color=state.legend[u]?'legend':now?'now':done?'done':'locked'
+  const symbol=name==='practice'?svg(stroke('M11 24H37M11 14V34M37 14V34M5 20V28M43 20V28','currentColor',6),'0 0 48 48','ico weight'):icon(done&&!box&&i!==6?'check':name)
+  return `<div class="step ${color}" style="--offset:${[0,-65,-94,-63,0,65,94][i]}px">
+  ${now?btn('Start','node:'+i,'start'):''}
+  ${btn(box?svg(chest(claimed?2:0))+(claimed?icon('check'):''):symbol,'node:'+i,box?'box':'node','title="'+topics(u)[i]+'" aria-label="'+topics(u)[i]+(now?' – start':done?' – completed':' – locked')+'"')}
+  </div>`
+ }).join('')}</div>`+
+ (at===7?button(icon('trophy')+(state.legend[u]?'Legendary • Play again':'Go Legendary • +40 XP'),'legend','amber full'):'')+
+ (u<units.length-1?`<div class="divider">${units[u+1].title}</div>${button('Go to '+unitLabel(u+1),'unit:'+(u+1),'outline full')}`:'')
+}
+function render(top=false){
+ const pages={Learn:()=>path(state.unit),Practice:practicePage,Characters:characterPage,Shop:shopPage,Quests:questPage,Profile:profilePage,Leaderboards:leaders}
+ el('app').innerHTML=nav()+`<div class="layout"><main class="${page.toLowerCase()}">${pages[page]()}</main>${rail()}</div>`
+ document.title='wgatlingo • '+page
+ if(top)window.scrollTo(0,0)
+}
+function navigate(name){
+ stopAudio()
+ if(name==='More'){
+  pop('<h2>More</h2><div class="menu">'+navs.slice(3,7).map(([label,ic])=>btn((ic==='profile'?avatar():icon(ic))+label,'nav:'+label)).join('')+btn(icon('chat')+'Invite a friend','invite')+btn(icon('book')+'Course units','course')+btn(icon('more')+'Settings & progress','settings')+'</div>');return
+ }
+ closePop();page=name;render(true)
+}
+function courseMenu(){
+ pop('<h2>Mandarin Chinese</h2><p>Choose any unit to start or review.</p>'+units.map((v,i)=>
+ (i%4===0?'<h3>Section '+section(i)+' · '+['First steps','Everyday life','In conversation','Out in the world'][section(i)-1]+'</h3>':'')+
+ btn(`<b>${i%4+1}</b> ${v.title} <span>${state.legend[i]?'Legendary':progress(i)+' / 6'}</span>`,'unit:'+i,'courseRow '+(state.unit===i?'active':''))).join(''))
+}
+const wordRow=w=>`<div class="line vocab"><div><strong lang="zh">${w.zh}</strong> <small>${w.py}</small><div>${w.en}</div></div>${playBtn(w.id)}</div>`
+function guide(u){
+ pop(`<small class="unitname">${unitLabel(u)}</small><h2>${units[u].title}</h2><p>${units[u].tip}</p>${units[u].words.map((w,i)=>(i%4?'':'<h3>'+units[u].topics[i/4]+'</h3>')+wordRow(w)).join('')}`,true)
+}
+function node(i){
+ const u=state.unit,at=current(u),done=i<at
+ if(i===3&&progress(u)>=3){
+  if(state.chests[u]){pop('<h2>Treasure collected!</h2><p>You earned 20 gems for this unit.</p>'+button('Visit shop','nav:Shop','blue full'));return}
+  state.chests[u]=true;state.gems+=20;save();render();chime()
+  pop('<div class="reward">'+svg(chest())+'</div><h2>You found 20 gems!</h2>'+button('Continue','close','green full'));return
+ }
+ if(i>at){pop('<div class="reward muted">'+icon('lock')+'</div><h2>'+topics(u)[i]+'</h2><p>Complete '+topics(u)[at]+' to move along the path.</p>'+button('Continue learning','node:'+at,'green full'));return}
+ pop(`<small class="unitname">${units[u].title} • Lesson ${i>3?i:i+1} of 6</small><h2>${topics(u)[i]}</h2>
+ <p>${i===2?'Practice words you find tricky.':i===6?'Review all four topics to finish this unit.':group(u,i).map(w=>w.zh).join(' · ')}</p>
+ ${button((done?'Practice':'Start lesson')+' • +'+(done?10:15)+' XP','learn:'+i,'green full')}
+ ${at===7?button('Legendary • +40 XP','legend','amber full'):''}`)
+}
+
+
+function applyTheme(){
+ const light=state.theme==='light'
+ document.documentElement.dataset.theme=light?'light':'dark'
+ document.querySelector('meta[name=theme-color]').content=light?'#ffffff':'#131f25'
+}
+applyTheme()

@@ -1,0 +1,90 @@
+/* Progress, friends and rewards */
+.wg-hero,.wg-profile,.wg-stat,.wg-row,.wg-avatars{display:flex;align-items:center;gap:16px}
+.wg-hero{min-height:116px;justify-content:space-between;padding:18px 24px 18px 26px;border-radius:var(--round);background:var(--wg-accent);color:white;box-shadow:0 4px 0 color-mix(in srgb,var(--wg-accent) 76%,#142140)}
+.wg-hero span{display:block;margin-top:6px;font-size:16px;font-weight:800}
+.wg-hero svg{height:76px;width:76px;transform:rotate(8deg);filter:drop-shadow(0 5px #0001)}
+.wg-league{--wg-accent:#9162ea}
+.wg-quests{--wg-accent:#00b7a2}
+.wg-shop{--wg-accent:#168bde}
+.wg-block{margin-top:21px}
+.wg-block p{font-size:16px;margin:9px 0}
+.wg-block .line h2{margin:0}
+.wg-block>.wg-row,.wg-ranks{margin-top:7px}
+.wg-block>.wg-row+.wg-row{border-top:2px solid var(--line);margin-top:0}
+.wg-row{padding:15px 0;gap:14px;width:100%;text-align:left}
+.wg-row>.ico,.wg-row>.avatar{width:42px;height:42px}
+.wg-row .button{min-height:39px;padding:7px 12px;font-size:14px;min-width:80px}
+.wg-row .button:disabled{color:var(--muted)}
+.wg-row .button .ico{height:20px;width:20px}
+.wg-text,.wg-profile>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.wg-text small,.wg-stat small,.wg-note{display:block;font-size:15px;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.4}
+.wg-note{margin-top:14px}
+.wg-note:empty{display:none}
+.wg-progress{margin:15px 0}
+.wg-progress .line{margin-bottom:7px}
+.wg-progress small{font-size:15px;color:var(--muted)}
+.wg-progress .track{height:15px;background:var(--line)}
+.wg-progress:nth-of-type(3) .track>div{background:var(--blue)}
+.wg-player{padding:12px;margin:3px 0;gap:12px;border:2px solid transparent;border-radius:14px}
+.wg-player:hover{background:var(--soft,#f1f5f8)}
+.wg-player.wg-self{color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);border-color:color-mix(in srgb,var(--blue) 40%,transparent)}
+.wg-rank{width:1.35em;text-align:center;font-weight:1000}
+.wg-player b{font-size:15px}
+.wg-profile{padding:4px 0 20px;gap:20px;border-bottom:2px solid var(--line)}
+.wg-profile .avatar,.wg-center .avatar{width:94px;height:94px}
+.wg-profile h1{margin-bottom:5px}
+.wg-profile>button{align-self:flex-start;margin-top:7px}
+.wg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.wg-stat{padding:16px;gap:12px}
+.wg-stat b{font-size:21px;overflow-wrap:anywhere}
+.wg-stat small{margin-top:0}
+.wg-stat svg{width:39px;height:39px}
+.wg-week{margin-top:13px;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px}
+.wg-week small{color:var(--muted);font-size:15px;font-weight:900}
+.wg-week b{display:grid;margin:6px auto 0;place-items:center;border:2px solid var(--line);border-radius:50%;width:min(38px,100%);aspect-ratio:1;font-size:15px}
+.wg-week .wg-today b{color:#ff9600;border-color:#ff9600}
+.wg-week .wg-hit b{color:white;background:#ff9600;border-color:#ff9600}
+.wg-week svg{height:19px;width:19px}
+.wg-earned{background:var(--green);color:white;width:28px;height:28px;padding:4px;border-radius:50%}
+.wg-center{text-align:center;overflow-wrap:anywhere}
+.wg-center h2{padding-right:0}
+.wg-center .avatar{margin-bottom:14px}
+.wg-field{background:var(--soft,#f6f8fa);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;color:var(--ink)}
+.wg-field[readonly]{font-size:15px;color:var(--muted)}
+.wg-label{display:flex;font-weight:900;margin:17px 0 8px}
+.wg-label .wg-field{width:auto;font-size:16px;padding:8px 9px;color:var(--ink)}
+#wg-buddy-name{color:var(--green-text,var(--leaf));font-size:15px;font-weight:900}
+.wg-avatars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:3px 0}
+.wg-avatars label{cursor:pointer;position:relative;border-radius:50%;aspect-ratio:1}
+.wg-avatars input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;z-index:1}
+.wg-avatars .avatar{width:100%;height:100%;border-radius:50%;border:3px solid transparent;padding:2px;display:block;transition:transform .16s,border-color .16s}
+.wg-avatars label:hover .avatar{transform:translateY(-2px);border-color:var(--line)}
+.wg-avatars input:focus-visible+.avatar{outline:2px solid var(--blue);outline-offset:2px}
+.wg-avatars input:checked+.avatar{border-color:var(--green)}
+.wg-picked{position:absolute;bottom:0;right:0;display:none;width:34%;height:34%;min-width:16px;min-height:16px;padding:4%;border-radius:50%;color:white;background:var(--green);box-shadow:0 0 0 2px var(--surface)}
+.wg-avatars input:checked~.wg-picked{display:block}
+.wg-setting{padding:10px 0;border-bottom:2px solid var(--line);cursor:pointer}
+.wg-setting input{appearance:none;position:relative;cursor:pointer;width:47px;height:26px;flex-shrink:0;background:var(--line);border-radius:20px;margin:0}
+.wg-setting input::before{content:"";display:block;position:absolute;top:3px;left:3px;background:white;box-shadow:0 1px 3px #0002;width:20px;height:20px;border-radius:50%;transition:transform .14s}
+.wg-setting input:checked{background:var(--green)}
+.wg-setting input:checked::before{transform:translateX(21px)}
+@media(max-width:480px),(min-width:761px) and (max-width:865px){
+ .wg-hero{padding:16px 18px;min-height:100px;gap:8px}
+ .wg-hero svg{width:58px;height:58px}
+ .wg-hero h1,.wg-profile h1{font-size:24px}
+ .wg-hero span{font-size:14px}
+ .wg-profile{gap:12px}
+ .wg-profile .avatar{width:65px;height:65px}
+ .wg-profile .link,.wg-block .link{font-size:12px;letter-spacing:.35px}
+ .wg-stat{padding:12px 9px;gap:8px}
+ .wg-stat svg,.wg-row>.ico,.wg-row>.avatar{width:31px;height:31px}
+ .wg-grid{gap:8px}
+ .wg-stat small,.wg-text small,.wg-note{font-size:14px}
+ .wg-block{padding:15px}
+ .wg-block h2{font-size:19px}
+ .wg-week b{font-size:13px}
+ .wg-row{gap:10px}
+ .wg-player{gap:8px;padding:10px 6px}
+ .wg-player b{font-size:14px}
+ .wg-row .button{padding-inline:8px;min-width:68px}
+}

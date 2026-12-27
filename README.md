@@ -1,0 +1,34 @@
+# wgatlingo
+
+[Open the Mandarin course](https://b0redwgat.github.io/wgatlingo/)
+
+A free beginner course in spoken Mandarin and simplified Chinese. No sign-in, ads or energy limits. The 16 units contain 96 lessons, 16 repeatable Legendary challenges, 256 words and phrases, 12 tone examples and 326 traceable characters.
+
+## Start here
+
+- Click **Start** on the path or choose a unit from the green banner. Tap an underlined Chinese phrase for a hint. Use the speaker to replay it.
+- **Practice** includes targeted mistake review, weak words, speaking, listening, pinyin, tones, timed matching, typing and a searchable word bank. Keyboard shortcuts include 1–4 to select an answer and Enter to check or continue.
+- **Characters** shows stroke order and lets you trace with a finger, pen or mouse.
+- **Practice → Conversations** offers three animated guided calls, four roleplays, four listening stories and optional AI chat. Guided activities use scripted scenarios. You can save a transcript.
+- **Profile → Settings** changes your character, theme, goal, pinyin, speed and voice options. The five choices are Seal, Red panda, Robot, Capybara and Dragon.
+- **Leaderboards** lets you exchange score links. Send one in each direction. Scores are snapshots, so exchange new links to update them. Weekly challenges use the two shared scores.
+
+## Storage and voice
+
+Progress lives in this browser. Download a backup in Settings before switching devices or clearing storage. A friend link contains a display name, character, random player ID, date and XP totals in its URL fragment. Anyone with the link can read those fields. There is no account server or automatic sync.
+
+The default microphone mode uses [browser speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition), which may send audio to a service. Use HTTPS, allow the microphone when prompted and try Chrome if your browser lacks recognition. Recognition checks the transcript against a phrase. It does not score the pitch of individual tones. The app does not save voice recordings.
+
+**On-device recognition** downloads roughly 75 MB on first use, then runs [Whisper Tiny](https://huggingface.co/Xenova/whisper-tiny) in the browser using Transformers.js. Audio stays on the device in this mode. You can always use the word tiles or keyboard.
+
+**AI chat** is optional. It needs WebGPU and downloads roughly 1 GB for [Qwen2.5 1.5B](https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f16_1-MLC) via [WebLLM](https://webllm.mlc.ai/). Model files come from Hugging Face, GitHub and jsDelivr. Generated replies can contain mistakes. Spoken AI replies need a Mandarin system voice. Guided calls and the 268 bundled lesson recordings work without this download.
+
+## Running the site
+
+Serve the project root as static files. For local development, run `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://localhost:8000). There is no build step. GitHub Pages serves the root of `main`. Change the cache version in `sw.js` when updating cached assets. The service worker caches the course and recordings played on the site, subject to browser storage limits.
+
+## Credits
+
+Original exercises, artwork and code. The robot is based on a supplied sketch. The course uses [Hanzi Writer](https://hanziwriter.org/) and [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) stroke data. Fonts include Nunito, Baloo 2 and a course subset of Noto Sans SC. See [licenses](licenses/) for notices. Mandarin audio was synthesized with [Kokoro-82M v1.1 Chinese](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) and Misaki.
+
+The learning path, practice features and unlimited challenges were informed by [Duolingo’s Chinese course overview](https://blog.duolingo.com/chinese-languages/), [practice guide](https://blog.duolingo.com/guide-to-duolingo-practice-hub/) and [Super overview](https://www.duolingo.com/help/11/super-duolingo). This is an independent project.

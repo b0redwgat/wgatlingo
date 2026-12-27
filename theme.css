@@ -1,0 +1,34 @@
+:root{--surface:#fff;--soft:#f5f8fa;--panel:#fff;--selected:#e3f6ff;--green-text:#49ad00;--red-text:#e2364a;--caption:#76808a}
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --surface:#131f25;--soft:#20313b;--panel:#182830;--ink:#f1f6fa;--muted:#a0b2bc;--line:#364852;--selected:#173e51;--green-text:#85da32;--red-text:#ff8189;--caption:#b8c9d1;--blue:#42bcf8;--leaf:#82d931
+}
+body,nav,dialog,aside,.start,.bubble,.bubble:after,.start:after{background:var(--surface)}
+.card{background:var(--surface)}
+[data-theme=dark] .navitem{color:#d2dfe6}
+[data-theme=dark] :is(.navitem:hover,.menu button:hover,.courseRow:hover,.listRow:hover,.close:hover,.play:hover){background:var(--soft)}
+[data-theme=dark] :is(.navitem.selected,.navitem.selected:hover,.courseRow.active,.choice.selected,.tile.selected){color:#49c3ff;background:var(--selected);border-color:#3db7ed}
+[data-theme=dark] :is(p,.friends p,.vocab>div>div,.vocab small,.courseRow b){color:var(--caption)}
+[data-theme=dark] .bubble{color:#edf4f8}
+[data-theme=dark] .track{background:var(--line)}
+[data-theme=dark] .quest:not(:last-child){border-color:#2e3d46}
+[data-theme=dark] .track span{color:#c0cdd5;text-shadow:0 1px 3px #24364188}
+[data-theme=dark] .ready .track span{color:#804c00;text-shadow:none}
+[data-theme=dark] .outline{--bg:var(--surface)}
+[data-theme=dark] .outline:hover{--bg:var(--soft)}
+[data-theme=dark] .locked .node{--top:#394c58;--shadow:#273942;color:#627986}
+[data-theme=dark] .now:before{border-color:#374b57}
+[data-theme=dark] .box{filter:drop-shadow(0 5px #0c1419)}
+[data-theme=dark] .pals>circle:first-child{fill:#233944}
+[data-theme=dark] .pals>rect:first-of-type{fill:#40545e}
+[data-theme=dark] .mascot>ellipse{fill:#243943}
+[data-theme=dark] .temple>circle:first-child{fill:#233843}
+[data-theme=dark] .temple>rect:nth-of-type(-n+2){fill:#385363}
+[data-theme=dark] .temple>path:first-of-type{fill:#34716b}
+[data-theme=dark] .temple>rect:nth-last-of-type(-n+3){fill:#385765}
+[data-theme=dark] .divider{color:var(--muted)}
+[data-theme=dark] dialog::backdrop{background:#050a0fb0}
+[data-theme=dark] #toast{background:#425967}
+[data-theme=dark] .blue{--bg:#1cb0f6}
+[data-theme=dark] .quest .track:has(>div[style*="100%"]) span{color:#824900;text-shadow:none}
+[data-theme=dark] .quest .track:has(>div[style*="66."]) span{color:#824900;text-shadow:none}

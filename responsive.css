@@ -1,0 +1,40 @@
+@media(min-width:1550px){:root{--rail:255px;--side:342px;--gap:72px}.layout{max-width:1100px;grid-template-columns:minmax(0,615px) var(--side)}}
+@media(max-height:870px){aside{position:static}}
+@media(max-width:1290px){:root{--rail:216px;--side:304px;--gap:34px}.layout{padding-inline:29px}.navitem{padding:0 9px;gap:12px;font-size:14px}.logo{font-size:36px}.card{padding-inline:18px}}
+@media(max-width:1110px) and (min-width:761px){:root{--rail:88px;--gap:30px;--side:300px}nav{padding-inline:12px}.logo,.navitem span{display:none}.navitem{justify-content:center;padding:0}.layout{padding-inline:24px}}
+@media(max-width:950px) and (min-width:761px){:root{--side:269px;--gap:21px}.layout{padding-inline:17px}.guide span{display:none}.card{padding-inline:14px}.quest{gap:8px;font-size:15px}.quest>.ico{width:34px}.card h2{font-size:19px}.step{left:calc(50% - 47px + var(--offset)*.8)}.bubble{top:-38%}.banner{padding:19px}.banner h1{font-size:24px}.friends .button{padding-inline:10px}}
+@media(max-width:760px){
+ :root{--rail:0px}
+ body{font-size:16px}
+ nav{width:100%;height:auto;top:auto;bottom:0;border-top:2px solid var(--line);border-right:0;padding:7px 10px calc(7px + env(safe-area-inset-bottom));overflow:visible}
+ .logo,.navitem span,.navitem:nth-child(4),.navitem:nth-child(6){display:none}
+ .navrow{flex-direction:row;justify-content:space-around;gap:4px;max-width:530px;margin:auto}
+ .navitem{padding:0;justify-content:center;width:52px;height:48px}
+ .navitem .ico,.navitem .avatar{width:30px;height:30px}
+ .layout{display:block;max-width:580px;padding:70px 16px 110px}
+ aside{position:fixed;top:0;left:0;right:0;background:white;display:block;z-index:4}
+ aside .card{display:none}
+ .stats{max-width:565px;margin:auto;height:60px;padding:0 18px}
+ .stats .flag svg{width:36px}
+ .stats .ico{width:29px;height:29px}
+ .stats button{font-size:17px;gap:5px}
+ .banner{min-height:87px;padding:16px 17px;border-radius:16px}
+ .banner h1{font-size:23px;margin-top:3px}
+ .banner small{font-size:13px}
+ .guide{padding:10px 13px}
+ .guide span{display:none}
+ .path{padding-top:78px}
+ .bubble{top:-38px;padding:6px 6px 6px 13px}
+ .buddy{width:38%;top:188px;left:59%}
+ .temple{width:36%;left:6%}
+ .step{height:88px;left:calc(50% - 47px + var(--offset)*.84);margin-bottom:3px}
+ .start{top:-56px}
+ .node{width:70px;height:58px}
+ .now:before{width:84px;height:77px}
+ .box{width:74px}
+ dialog{padding:25px 20px}
+ dialog h2{font-size:23px}
+ #toast{bottom:85px}
+}
+@media(max-width:380px){.step{left:calc(50% - 47px + var(--offset)*.69)}.banner h1{font-size:21px}.banner small{font-size:12px}.button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
