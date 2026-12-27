@@ -30,7 +30,7 @@ function windowFace(i,specs){
  const color=['#e1f2ff','#fa8545','#61c7ff','#d99b63','#2ed7b0'][i]
  // A close-up of Togif shows the front screen only. Hide the bevel of the outer casing.
  const head=[()=>face(),()=>pandaFace(7),()=>trimmed('M25 50H115V110H25Z',togifHead(7)),
-  ()=>trimmed('M12 43H108V77H87V91H33V77H12Z',capyFace(true)),()=>dragonFace(7)][i]()
+  ()=>trimmed('M12 34H108V77H87V91H33V77H12Z',capyFace(true)),()=>dragonFace(7)][i]()
  const details=specs&&![2,4].includes(specs)?scope('covered',head):head
  const chin=i===1?p('M0 61Q4 84 60 90Q116 84 120 61V110H0Z','#fff2d9'):''
  const front=details+chin+(specs?glassesArt(specs,i):'')

@@ -234,3 +234,75 @@ dialog:has(.coach-gallery){max-height:94dvh;max-width:96vw;padding:22px 24px;wid
  .coach-list{grid-template-columns:repeat(3,minmax(0,1fr))}
  .coach-gallery{gap:10px 14px}
 }
+
+/* Give the chosen look room to play at lesson size. Narrow layouts keep all three choices visible. */
+#coach-stage{display:none}
+@media(min-width:840px) and (min-height:551px){
+ dialog:has(.coach-gallery){width:min(96vw,935px);padding:24px 26px}
+ .coach-gallery{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;height:min(618px,calc(94dvh - 48px));max-height:none;gap:14px 28px}
+ .coach-gallery h2{grid-column:1/-1;margin:0}
+ .coach-gallery .coach-list,.coach-gallery #coach-empty{grid-area:3 / 1 / -1 / 2;height:auto;min-height:0;margin:-5px -4px 0}
+ .coach-gallery #coach-style{grid-area:4 / 2;border:0}
+ .coach-gallery .coach-looks .mascot{height:clamp(67px,10.5dvh,95px)}
+ .coach-gallery #coach-stage{grid-area:2 / 2 / 4 / 3;border-radius:20px;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--soft)}
+ #coach-stage .mascot{width:90%;height:92%;position:absolute}
+ .coach-gallery .style-caption{margin:0 0 9px}
+ .coach-gallery .gallery-actions{grid-area:5 / 2;padding-top:0;gap:8px}
+ .coach-gallery .gallery-actions button{min-width:108px}
+ .coach-gallery .coach-looks .mascot *{animation:none!important}
+ .coach-gallery #coach-stage .mascot>rect:first-child{fill:#12253730}
+}
+@media(min-width:840px) and (min-height:716px){
+ .coach-gallery .coach-list{gap:8px;grid-auto-rows:minmax(0,1fr);grid-template-rows:repeat(6,minmax(0,1fr))}
+ .coach-gallery .coach-list label{padding:4px 2px;justify-content:center;gap:2px}
+ .coach-gallery .coach-list .avatar{width:clamp(43px,calc(15.65dvh - 65px),54px)}
+}
+@media(max-width:510px) and (min-height:735px){
+ .coach-gallery .coach-looks .mascot{height:clamp(80px,11.5dvh,102px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #coach-stage .mascot{animation:arrive .3s cubic-bezier(.18,.83,.42,1.26)}
+ .mascot .shipWheel{transform-origin:91px 151px;animation:steer 5s ease-in-out infinite}
+ .mascot .snowToss{transform-origin:86px 137px;animation:flipperLift 4.6s ease-in-out infinite}
+ .mascot :is(.teaHug,.woodsHoney,.spellBook){animation:drawClose 5s ease-in-out infinite}
+ .mascot :is(.jetFlight,.moonFloat){transform-origin:100px 100px;animation:glide 4.5s ease-in-out infinite}
+ .mascot .roadRide{transform-origin:100px 188px;animation:roadBounce 2.7s ease-in-out infinite}
+ .mascot .duckBobs{transform-origin:154px 153px;animation:rippleRide 3.5s ease-in-out infinite}
+ .mascot .swingLight{transform-origin:26px 98px;animation:swingLight 3.2s ease-in-out infinite}
+ .mascot .skiTurn{transform-origin:100px 175px;animation:slalom 4.5s ease-in-out infinite}
+ .mascot .dribble{transform-origin:173px 188px;animation:dribble 2.7s infinite}
+ .mascot .spellStar{transform-origin:149px 116px;animation:gleam 2.7s ease-in-out infinite}
+ .mascot .booHook{transform-origin:46px 135px;animation:beckon 5.6s ease-in-out infinite}
+ .mascot .coastPropeller{transform-origin:184px 157px;animation:planeSpin 1.2s linear infinite}
+ .mascot .woodsPlaneProp{animation:planeSpin 1.6s linear infinite}
+ .mascot .coastBrush{transform-origin:163px 139px;animation:propSway 3.1s ease-in-out infinite}
+ .mascot .coastMaraca{transform-origin:0px 43px;animation:ringBell 2.8s ease-in-out infinite}
+ .mascot .coastStrum{transform-origin:64px 138px;animation:strum 2.2s ease-in-out infinite}
+ .mascot :is(.woodsWand,.woodsFlower){animation:propSway 4.4s ease-in-out infinite}
+ .mascot .woodsBoom{animation:toBeat 1.6s ease-in-out infinite}
+ .mascot .woodsBell{animation:ringBell 4.8s ease-in-out infinite}
+ :is(.figure-23,.figure-25,.figure-28,.figure-29) .featuredProp{animation:drawClose 6.5s ease-in-out infinite}
+ :is(.figure-24,.figure-26,.figure-27) .featuredProp{transform-origin:100px 135px;animation:propSway 5.5s ease-in-out infinite}
+ .figure-28:has(.featuredProp) .breathing{animation-duration:3.3s}
+}
+@keyframes arrive{from{opacity:.45;scale:.91;translate:0 5px}}
+@keyframes steer{0%,42%,100%{transform:none}18%{transform:rotate(10deg)}67%{transform:rotate(-10deg)}}
+@keyframes flipperLift{0%,32%,66%,100%{transform:none}43%,54%{transform:translateY(-2px) rotate(6deg)}}
+@keyframes drawClose{0%,25%,70%,100%{transform:none}45%,52%{transform:translateY(-3px)}}
+@keyframes glide{0%,100%{transform:translateY(2px) rotate(1deg)}50%{transform:translateY(-5px) rotate(-2deg)}}
+@keyframes roadBounce{0%,16%,27%,38%,70%,81%,100%{transform:none}21%,75%{transform:translateY(-3px) rotate(-1deg)}32%{transform:translateY(-1px)}}
+@keyframes rippleRide{0%,100%{transform:rotate(4deg)}50%{transform:translate(-5px,-3px) rotate(-5deg)}}
+@keyframes swingLight{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-7deg)}}
+@keyframes slalom{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-2deg)}}
+@keyframes dribble{
+ 0%,52%,100%{transform:none}
+ 9%,29%{transform:translateY(16px) scale(1.08,.92);animation-timing-function:ease-out}
+ 19%,39%{transform:translateY(-8px);animation-timing-function:ease-in}
+}
+@keyframes gleam{0%,100%{transform:scale(.65);opacity:.5}50%{transform:scale(1.2);opacity:1}}
+@keyframes beckon{0%,50%,86%,100%{transform:none}62%,76%{transform:rotate(8deg)}70%{transform:rotate(-3deg)}}
+@keyframes planeSpin{to{transform:rotate(360deg)}}
+@keyframes propSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+@keyframes ringBell{0%,26%,60%,100%{transform:none}33%,47%{transform:rotate(6deg)}40%,54%{transform:rotate(-6deg)}}
+@keyframes strum{0%,50%,100%{transform:none}10%,30%{transform:translateY(4px)}20%,40%{transform:translateY(-4px)}}
+@keyframes toBeat{0%,40%,100%{transform:none}10%,30%{transform:translateY(-2px)}20%{transform:translateY(1px)}}

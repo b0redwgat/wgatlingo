@@ -207,21 +207,13 @@ function portrait(i,f,style=0){
  if(f.suit>=9)return portrait(i,{bg:f.bg},f.suit-8)
  if(f.suit)return suitedPortrait(i,f)
  if(i>=8)return coachPortrait(i,style,f)
- if(i>=5&&f.bg!==undefined){
-  const id='portrait'+(++clipCount)
-  const top=[7,-4,13][i-5],scale=[1.15,1.5,1.5][i-5]
-  const z=(f.look===3?.54:f.look?.59:.68)
-  const y=f.look===3?30:f.look?21:8
-  const head=g('translate(100 '+top+') scale('+scale+') translate(-60 0)',characterFace(i,{},style))
-  return svg(`<defs><clipPath id="${id}">${circle(60,60,60,white)}</clipPath></defs><g clip-path="url(#${id})">`+
-   circle(60,60,60,backdrops[f.bg])+g('translate('+(60-100*z)+' '+y+') scale('+z+')',head+guestGear(i,f))+'</g>','0 0 120 120','avatar')
- }
  const id='portrait'+(++clipCount)
- const lift=f.look===3?16:f.look===4||f.look===2||f.look===1||f.look===9?10:0
- const zoom=i===2?.675:style?.80:lift?.76:.88
- const y=i===2?25:style?20:lift+12
+ const lift=f.look===3?26:f.look?13:0
+ const z=(style?.64:i===2?.64:.685)-lift*.002
+ const y=(style?6:i===2?6:i===6?-6:1)+lift
+ const pose=style?signaturePose(i,style):i<5?mainPose(i,f):guestPose(i,f)
  return svg(`<defs><clipPath id="${id}">${circle(60,60,60,white)}</clipPath></defs><g clip-path="url(#${id})">`+
- circle(60,60,60,backdrops[f.bg]||'#9fdae5')+g(`translate(${60-60*zoom} ${y}) scale(${zoom})`,characterFace(i,f,style))+'</g>','0 0 120 120','avatar')
+  circle(60,60,60,backdrops[f.bg]||'#9fdae5')+g(`translate(${60-100*z} ${y}) scale(${z})`,pose)+'</g>','0 0 120 120','avatar')
 }
 function avatarFor(i,raw){return portrait(buddies[i]?i:0,cleanFit(raw))}
 function avatar(){return avatarFor(state.buddy,state.fit)}

@@ -49,222 +49,319 @@ function coastExtras(i,f,part){
  const specs=f.specs?g(`translate(${cx} ${cy}) scale(${gap/27} ${i===14?1.15:1}) translate(-60 -49)`,glassesArt(f.specs,0)):''
  return hat+specs
 }
+
+// Keep each learner's eye line fixed inside the suit and frames. The larger
+// coach portraits can turn, wink, and look straight at what they are holding.
 function coastCoach(i,n=0,f={}){
  if(n)f={}
  const gear=coastExtras(i,f,'head'),shirt=coastExtras(i,f,'body')
- const showEyes=!f.specs||f.specs===2||f.specs===4
  const wear=art=>trimmed(coastBodies[i-8],art)
- const coatFill=color=>p(coastBodies[i-8],color)
- const gaze=(...args)=>showEyes?coachEyes(...args):''
- const both=a=>paired(a,100)
- const milk='#fffaf1',navy='#213559',sun='#ffc337',red='#fa5057'
- const star=(x,y,r,c)=>g('translate('+x+' '+y+') scale('+r/24+') translate(-24 -24)',p(gemstar,c))
- const smile=(x,y,s=1,color=navy)=>g('translate('+x+' '+y+') scale('+s+')',
-  lips(p('M-14 -4Q0 -1 14 -4Q17 -4 15 1C11 17 -11 17 -15 1Q-17 -4 -14 -4Z',color)+
-   p('M-10 8Q0 1 10 8Q0 17 -10 8','#ff8197')))
- const blossom=(x,y,r,c)=>g('translate('+x+' '+y+') scale('+r/15+')',
-  [0,72,144,216,288].map(k=>g('rotate('+k+')',oval(0,-8,6,8,c))).join('')+circle(0,0,6,sun))
- const transform=art=>scope('breathing',art)
+ const coat=color=>p(coastBodies[i-8],color)
+ const both=art=>paired(art,100)
+ const navy='#172c48',milk='#fff8e6',sun='#ffce32',coral='#ff5651'
+ const turn=(d,x,y,art)=>g(`rotate(${d} ${x} ${y})`,art)
+ const move=(x,y,art)=>g(`translate(${x} ${y})`,art)
+ const star=(x,y,r,c=sun)=>g(`translate(${x} ${y}) scale(${r/24}) translate(-24 -24)`,p(gemstar,c))
+ const petal=(x,y,r,c)=>g(`translate(${x} ${y}) scale(${r/16})`,
+  [0,72,144,216,288].map(k=>turn(k,0,0,oval(0,-8,6.6,8,c))).join('')+circle(0,0,6.6,sun))
+ const pose=(base,art,angle=0)=>base+scope('breathing',turn(angle,100,110,art))
+ const smile=(x,y,size=1,ink=navy)=>g(`translate(${x} ${y}) scale(${size})`,lips(
+  p('M-17 -5Q-1 -1 17 -6C22 -7 20 15 1 15Q-15 15 -20 0Q-22 -6 -17 -5',ink)+
+  p('M-11 11Q-3 1 12 10Q3 20 -11 11','#ff8091')))
+ function gaze(gap,cy,ink,dx=0,dy=0,expression='',w=33,h=40,cx=100){
+  if(f.specs&&![2,4].includes(f.specs))return ''
+  if(f.specs||f.hood){w=29;h=34}
+  const eye=(x,right)=>{
+   if(expression==='sleep'||right&&expression==='wink'||!right&&expression==='squint'){
+    return move(x,cy,stroke(expression==='sleep'?'M-12 1Q0 12 12 1':expression==='squint'?'M-10 -5L10 1L-10 7':'M-12 3Q0 -12 12 1',ink,6))
+   }
+   const px=dx+(right?-1.8:1.8),py=dy+1
+   const pupil=rect(px-w*.305,py-h*.32,w*.61,h*.68,w*.305,ink)+circle(px-w*.088,py-h*.13,w*.122,white)
+   const full=rect(-w/2,-h/2,w,h,w/2,white)+pupil
+   return move(x,cy,expression==='cool'?trimmed('M-24 -7Q0 -4 24 -7V31H-24Z',full):full)
+  }
+  return eyes(eye(cx-gap,false)+eye(cx+gap,true))+eyeReactions(cx-gap,cy,ink,cx)
+ }
  if(i===8){
-  const brown='#ae6442',tan='#d78750',cream='#ffdda4',ink='#492c36'
-  const feet=both(oval(73,183,20,11,brown))
-  const tail=p('M119 164Q156 177 176 147C187 131 201 143 191 161Q170 198 116 186Z',brown)
-  const chest=coatFill(tan)+oval(100,146,36,35,cream)
-  const ears=both(circle(45,52,21,brown)+circle(45,52,12,'#783d34'))
-  const face=rect(29,22,142,107,50,tan)+
-   p('M43 89C43 56 79 50 100 76C121 50 157 56 157 89Q157 127 100 127T43 89Z',cream)+
-   both(stroke('M42 89L25 86M43 97L27 101',brown,4))+
-   gaze(67,73,ink,15,22)+smile(100,102,.92,ink)+
-   both(oval(89,92,15,12,'#fff1cb')+circle(84,92,1.8,brown)+circle(88,96,1.8,brown))+
-   p('M89 84C87 77 113 77 111 84Q109 89 102 93Q100 94 98 93Q91 89 89 84',ink)
-  const paws=n||f.outfit?both(g('rotate(23 54 141)',rect(40,119,27,49,13,brown))):
-   both(g('rotate(-43 66 145)',rect(52,119,28,49,14,brown)))
-  const shell=p('M85 169Q59 151 77 144Q79 133 90 136Q100 124 110 136Q121 133 123 144Q141 151 115 169Z','#ff8b8e')+
-   both(stroke('M96 165L88 143','#ffcec5',4))+rect(88,166,24,6,3,'#ed606d')
-  const ranger=coatFill('#489c64')+p('M68 122Q100 130 132 122L101 147Z',red)+
-   p('M97 138L108 155L95 151Z','#dc313d')+rect(93,134,14,11,5,'#c52a39')+
-   both(rect(70,150,18,15,4,'#2b7353')+rect(69,148,20,7,3,'#8cc67b')+circle(79,154,2.2,sun))
-  const hat=p('M51 46L65 12Q71 4 85 10Q100 16 115 10Q129 4 135 12L149 46Z','#69ae63')+
-   rect(55,31,90,13,4,'#245d4b')+rect(27,39,146,13,6,'#449558')+star(100,33,13,sun)
-  const apron=coatFill('#ec5350')+wear(rect(72,118,56,67,15,milk)+
-   both(p('M100 138Q75 122 85 147L100 142',red)+circle(94,154,2.5,navy)+circle(94,166,2.5,navy))+circle(100,139,5,'#cd303a'))
-  const toque=both(circle(72,29,19,milk))+circle(100,24,22,milk)+rect(61,26,78,26,9,milk)+
-   both(rect(82,22,6,19,3,'#e0eaf3'))+rect(56,39,88,13,6,'#dbe9f3')
-  if(f.hood)return chest+ears+face
-  return feet+transform(tail+chest+(n===1?ranger:n===2?apron:shirt||shell)+paws+ears+face+(n===1?hat:n===2?toque:gear))
+  const tan='#d88245',brown='#9f502e',dark='#492637',cream='#ffdda1'
+  const ears=both(circle(40,47,20,brown)+circle(40,47,11,'#74332f'))
+  const face=ears+rect(28,22,144,108,49,tan)+
+   p('M31 85C41 53 72 47 100 72C131 46 160 55 169 85Q166 129 100 129T31 85',cream)+
+   both(stroke('M46 94L23 91M46 101L28 107',brown,4)+oval(51,97,9,5,'#ffa180'))+
+   (f.look||n?'':both(turn(-16,67,47,rect(59,44,17,6,3,cream))))+
+   gaze(33,73,dark,n===2?3:0,n===1?3:0,n===2?'wink':'',32,38)+
+   smile(100,105,.86,dark)+both(oval(89,95,15,11,'#fff3d3')+circle(84,95,2,brown))+
+   p('M87 84Q87 78 100 78T113 84Q112 90 103 95Q98 99 91 90Q87 86 87 84',dark)+rect(92,81,8,3,1.5,'#b57b71')
+  if(f.hood)return coat(tan)+face
+  const tail=p('M112 160C168 185 161 126 185 123C205 121 193 184 155 187L115 183Z',brown)
+  const feet=turn(n===1?-24:10,70,181,oval(70,181,22,13,brown))+turn(-17,130,181,oval(130,181,20,12,brown))
+  const paw=(d,x,y)=>turn(d,x,y,rect(x-13,y-24,26,48,13,brown))
+  if(n===1){
+   const hat=turn(-5,100,33,p('M48 43L62 13Q67 3 83 9Q104 16 121 10Q137 5 141 19L151 45Z','#83c35f')+
+    rect(55,29,92,15,4,'#176050')+p('M27 36Q99 50 173 36C190 55 133 53 100 53S10 55 27 36','#479452')+star(101,31,16))
+   const map=turn(8,97,151,p('M53 127L83 135L111 127L146 136V176L111 167L83 176L53 168Z',milk)+
+    p('M83 135L111 127V167L83 176Z','#ffd386')+p('M54 147L72 136L83 146V162L54 159ZM111 128L143 136L132 148L111 145Z','#8ad76b')+
+    stroke('M64 162C86 163 99 133 125 153','#40b5da',5)+stroke('M113 146L124 158M124 147L113 159','#e44b40',5))
+   return pose(feet,tail+coat('#399963')+turn(3,100,90,face+hat)+map+paw(-43,49,151)+paw(56,149,159))
+  }
+  if(n===2){
+   const toque=turn(6,100,36,both(circle(72,28,20,white))+circle(100,23,22,white)+rect(59,24,82,26,8,white)+
+    rect(56,39,88,12,6,'#dcebf1')+both(rect(82,22,6,16,3,'#dcebf1')))
+   const cake=oval(154,163,40,8,'#ffe299')+p('M127 130H182L175 159H134Z','#ba3269')+
+    stroke('M143 139L146 154M158 139V154M171 139L168 154','#ff7392',5)+rect(123,119,63,19,9,'#ff93b4')+
+    p('M128 121Q128 106 144 106Q142 97 158 88Q157 99 170 103Q181 106 179 121Z','#fff3da')+
+    stroke('M158 97Q154 83 167 78','#408255',4)+circle(156,97,10,'#ef3153')+circle(153,94,3,white)
+   return pose(feet,coat('#eb4858')+wear(rect(70,117,60,70,12,milk)+circle(89,147,4,dark)+circle(89,161,4,dark))+
+    turn(-5,100,81,face+toque)+paw(24,51,144)+turn(24,135,168,oval(135,168,25,12,brown))+cake)
+  }
+  const shell=p('M76 169Q41 151 68 140Q69 126 85 130Q100 117 115 130Q131 126 132 140Q159 151 124 169Q100 182 76 169Z','#ff8d99')+
+   both(stroke('M94 166L81 140','#ffdabc',5))+circle(100,147,13,'#fff6e7')+circle(104,143,7,white)
+  return pose(feet,tail+coat(tan)+oval(100,148,38,34,cream)+shirt+turn(f.look||f.specs?0:-5,100,87,face+gear)+
+   (shirt?paw(26,51,149)+paw(-37,146,146):shell+paw(-50,63,150)+paw(50,137,150)))
  }
  if(i===9){
-  const coat='#293e63',shade='#172c4e',ice='#e1f5ff'
-  const tail=p('M123 165Q167 172 176 126Q171 110 177 93Q191 102 188 119Q198 119 199 134Q191 141 184 137Q173 190 110 184Z',coat)
-  const fins=p('M57 109Q34 106 13 131Q-4 159 20 153Q43 147 63 129Q70 115 57 109Z',shade)+p('M130 122C108 139 124 174 142 162C152 155 156 137 145 122Q137 115 130 122Z',shade)
-  const head=p('M31 83Q31 23 100 23T169 83Q169 119 151 134Q146 179 104 185Q53 188 42 122Q31 111 31 83Z',coat)+
-   both(g('rotate(-33 58 56)',oval(58,56,20,10,ice)))+
-   p('M43 108Q51 115 74 105Q100 94 126 105Q149 115 161 105Q154 124 137 132Q137 176 100 183Q51 177 50 121Z',milk)+
-   (showEyes?both(oval(71,85,13,17,white)):'')+gaze(71,86,shade,16,25)+smile(100,112)
-  const dorsal=p('M89 27Q99 6 127 6Q123 23 129 37Z',coat)
-  const cap=rect(57,26,86,22,6,shade)+p('M59 36Q35 15 64 11Q100 -2 136 11Q165 15 141 36Z',milk)+
-   rect(51,36,98,10,5,'#172c4e')+circle(100,26,13,sun)+star(100,26,9,shade)
-  const uniform=coatFill('#1a2a50')+wear(p('M60 124L100 168L140 124Z',white)+
-   p('M93 133H107L103 141L106 155L100 162L94 155L97 141Z',red)+
-   both(p('M62 128L84 133L95 166L71 148L77 146Z','#436497')+circle(83,159,3.6,sun)+circle(87,171,3.6,sun)))+
-   star(100,175,6,sun)
-  const phones=stroke('M30 78Q30 15 100 15T170 78','#7255e8',14)+both(
-   rect(16,64,28,47,13,'#ad88ff')+rect(19,69,15,36,8,'#6e43cc')+rect(22,76,7,22,4,'#49fcdf'))
-  const record=coatFill('#6145b4')+wear(both(stroke('M62 128L94 151','#b795ff',6)+
-   stroke('M71 155V161M78 152V167','#57ebd3',3.5)))+circle(100,157,20,'#132445')+
-   circle(100,157,10,'#55f5d9')+circle(100,157,4,'#1d3378')+stroke('M94 144Q87 147 86 153','#af8aff',3)
+  const blue='#233e6b',ice='#d8f6ff',dark='#112644'
+  const tail=p('M105 166Q160 174 166 132Q154 106 165 89Q184 93 182 119Q192 108 199 112Q204 136 181 144Q166 194 105 183Z',blue)
+  const head=p('M31 83Q31 23 100 23T169 83Q169 119 151 134Q146 179 104 185Q53 188 42 122Q31 111 31 83Z',blue)+
+   both(turn(-27,54,56,oval(54,56,18,9,ice)))+
+   p('M37 104Q55 120 80 105Q100 94 120 105Q145 120 163 104Q158 124 137 132Q137 176 100 183Q51 177 50 121Z',milk)+
+   gaze(29,86,dark,n===1?-2:3,n===2?3:0,n===2?'cool':n===1?'squint':'',32,39)+
+   (n===2?lips(stroke('M85 113Q102 126 115 108',dark,5)):smile(100,114,.99,dark))
   if(f.hood)return head
-  return transform(tail+(n||f.look?'':dorsal)+head+(n===1?uniform+cap:n===2?record+phones:shirt)+fins+gear)
+  const fin=p('M81 28Q99 4 134 6Q124 16 129 36Z',blue)
+  const wave=p('M48 119C24 114 21 84 7 89C-7 97 9 149 49 147Q64 137 48 119',dark)
+  const flap=p('M141 125C117 124 110 154 124 165C145 171 161 136 141 125',dark)
+  if(n===1){
+   const hat=turn(6,100,33,p('M48 34C19 -2 181 -2 152 34L141 43H59Z',white)+
+    rect(50,30,100,11,5,'#122845')+p('M56 38Q101 66 144 38',dark)+
+    stroke('M61 39Q100 58 139 39',sun,4)+circle(100,28,15,'#16457c')+
+    stroke('M100 20V36M93 29Q100 43 107 29M95 25H105',sun,3.5))
+   const telescope=turn(15,70,87,rect(38,76,46,22,6,'#ca741c')+rect(67,71,14,32,6,sun)+
+    rect(21,70,37,34,8,'#ffaa18')+rect(42,72,8,30,4,'#ffde52')+
+    oval(22,87,17,23,'#ffd23c')+oval(21,87,12,17,'#1b589a')+oval(19,83,9,12,'#44dfff')+
+    stroke('M14 83Q15 78 20 77',white,4))
+   const uniform=coat('#175491')+wear(p('M74 128L100 161L124 128Z',milk)+
+    p('M93 135H107L100 158Z','#e44253')+both(circle(83,155,4,sun)+circle(86,169,4,sun)))
+   const grip=p('M67 138Q24 137 25 94Q33 86 43 100Q49 111 65 113Q85 122 67 138Z',dark)
+   return pose('',tail+head+uniform+flap+stroke('M136 145L151 150M136 153L148 158',sun,4)+telescope+grip+hat)
+  }
+  if(n===2){
+   const phones=stroke('M26 86C26 -11 173 -11 173 86','#8b69ef',15)+
+    both(rect(15,62,29,49,13,'#ab8fff')+rect(19,66,16,41,8,'#5735c4')+rect(22,73,8,27,4,'#46ffe3'))
+   const deck=turn(5,100,159,rect(40,136,124,48,13,'#473599')+rect(40,134,124,37,11,'#9078ff')+
+    oval(86,153,36,17,'#121d43')+oval(86,153,15,8,'#47fce0')+oval(86,153,5,3,dark)+
+    stroke('M129 146V158M139 144V151M149 144V160',milk,5))
+   return pose('',head+phones+coat('#663bdd')+deck+
+    p('M56 133Q10 144 11 89Q16 65 28 89Q32 107 57 111Q71 121 56 133Z',dark)+
+    turn(-22,121,141,oval(121,141,26,12,dark)),-4)
+  }
+  return pose('',tail+(f.look?'':fin)+head+shirt+wave+flap+gear,f.look||f.specs?0:-4)
  }
  if(i===10){
-  const coat='#45baeb',shade='#2185c6'
-  const tail=p('M118 168Q145 174 165 146Q155 121 170 109Q188 118 181 144Q200 142 198 165Q188 172 176 160Q149 194 112 190Z',shade)
-  const fin=p('M66 39Q72 9 109 4Q119 3 114 14Q110 27 122 39Z',n===2?'#ff5389':shade)
-  const head=p('M30 100Q30 31 100 31T170 100Q170 131 148 143Q144 187 100 189Q51 187 50 142Q30 131 30 100Z',coat)+
-   p('M34 108Q100 77 166 108Q154 139 141 140Q138 185 100 187Q57 182 57 140Q40 132 34 108',milk)+
-   both(stroke('M41 86V95M48 83V92',shade,3.7))+gaze(70,79,navy,16,24)+
-   lips(p('M66 102Q100 107 134 102Q128 131 100 131T66 102',navy)+
-    p('M83 126Q100 115 117 126Q100 136 83 126','#ff8d9d')+
-    both(p('M74 103L88 104L81 114Z',white)))
-  const arms=p('M53 125Q35 121 12 146Q0 162 23 159Q40 157 56 147Z',shade)+
-   p('M134 129Q164 129 160 165Q156 176 145 166Q133 155 134 129Z',shade)
-  const goggles=both(rect(52,61,36,35,14,'#d1faff55')+stroke('M57 70L61 66',white,3)+stroke('M35 78H51',red,8)+
-    stroke('M65 61H76Q89 61 89 75V83Q89 96 76 96H65Q51 96 51 83V75Q51 61 65 61Z','#ff5d54',5))+
-    stroke('M90 79Q100 71 110 79',red,5)
-  const medal=coatFill('#f2fbff')+both(stroke('M71 134L96 157','#3784ed',10))+
-   circle(100,163,17,'#e5942e')+circle(100,161,16,sun)+star(100,161,11,milk)
-  const punk=p('M44 57L55 22L74 36L78 13L99 26L121 10L125 33L149 19L155 62Q100 29 44 57Z','#ff5183')+
-   p('M54 48L58 35L79 45L84 26L102 37L116 23L121 46Q94 38 54 48','#ff91a0')+
-   coatFill('#303658')+wear(p('M76 132L99 173L123 132Z','#fff4da')+
-    both(p('M54 133L80 137L97 174L66 155L75 151Z','#606b90')+circle(78,146,3,sun))+
-    stroke('M99 173L97 191','#9ab9d0',3)+star(124,160,7,'#fa5896'))
+  const pop='#35c7ee',fin='#128ccd',ink='#122b51'
+  const tail=p('M112 171Q147 171 169 148Q157 120 176 107Q187 115 184 140Q198 139 199 163Q190 168 176 158Q150 193 110 189Z',fin)
+  const crest=p('M65 39Q77 7 114 5Q103 27 130 43Z',fin)
+  const head=p('M30 94Q30 31 100 31T170 94Q174 125 148 143Q144 187 100 189Q51 187 50 142Q27 126 30 94',pop)+
+   p('M31 107Q105 76 169 108Q161 131 142 141Q138 185 100 187Q57 182 57 140Q40 132 31 107',milk)+
+   both(stroke('M39 84V94M46 81V90',fin,4))+
+   (n===1?'':gaze(30,79,ink,2,-1,n===2?'wink':'',32,39))+
+   (f.look||f.specs||n===1?'':both(stroke('M57 49L74 53',fin,6)))+
+   lips(p('M61 104Q105 110 139 101Q136 132 100 132Q68 132 61 104',ink)+
+    p('M81 128Q98 114 120 127Q103 136 81 128','#ff8496')+
+    p('M67 104L87 106L78 119ZM114 105L134 102L126 116Z',white))
   if(f.hood)return head
-  return transform(tail+(n===2||f.look?'':fin)+head+(n===1?goggles+medal:n===2?punk:shirt)+arms+gear)
+  const left=p('M57 129Q34 116 8 139Q-3 154 19 156Q44 158 61 143Z',fin)
+  const arm=p('M136 124Q165 125 173 162Q158 181 135 149Q125 128 136 124Z',fin)
+  if(n===1){
+   const goggles=stroke('M34 76H167','#d73a45',9)+
+    both(rect(46,53,48,47,19,coral)+rect(51,58,38,37,14,'#bafaff'))+
+    gaze(30,77,ink,-2,0,'',28,33)
+   const cup=g('translate(32 120) scale(.84)',stroke('M-20 -9H-32Q-31 12 -11 13M20 -9H32Q31 12 11 13','#f79e10',7)+
+    rect(-5,15,10,32,5,'#f9a118')+rect(-20,38,40,12,4,'#e88218')+
+    p('M-22 -16H22Q23 25 0 25T-22 -16','#ffc900')+rect(-25,-18,50,8,4,'#ffe36c')+star(0,1,12,milk))
+   return pose('',tail+crest+head+goggles+both(stroke('M69 133L100 170','#fa4e5c',10))+
+    circle(100,167,15,'#ffc000')+star(100,167,10,white)+arm+cup+
+    turn(-26,45,148,oval(45,148,23,12,fin)))
+  }
+  if(n===2){
+   const punk=p('M35 64L45 19L69 37L81 6L103 26L135 7L133 34L159 24L165 62Q99 28 35 64Z','#fb3577')+
+    p('M51 46L53 34L76 45L85 23L105 39L125 21L120 47Q90 39 51 46','#ff89af')
+   const guitar=turn(-26,105,153,
+    p('M59 125Q34 125 32 153Q33 183 63 180L101 176L112 152L97 133Q79 139 59 125','#da275e')+
+    p('M55 121Q30 121 28 149Q30 177 62 175L104 170L91 151L108 132Q83 137 55 121','#ff527b')+
+    rect(82,145,103,13,3,'#ffb841')+rect(166,141,29,20,7,'#ff5576')+
+    p('M46 149L77 133L70 147H85L52 166L59 151Z',milk)+stroke('M97 151H171',milk,3))
+   return pose('',head+punk+coat('#393260')+guitar+
+    scope('coastStrum',turn(19,64,138,oval(64,138,24,11,fin)))+turn(-25,144,143,oval(144,143,20,10,fin)))
+  }
+  return pose('',tail+(f.look?'':crest)+head+shirt+left+arm+gear,f.look||f.specs?0:6)
  }
  if(i===11){
-  const green='#91d743',dark='#359757',belly='#fff096'
-  const shell=oval(100,134,70,52,dark)+oval(100,133,65,48,'#60bd65')+
-   both(p('M38 128L49 106L68 119V144L46 147Z',dark)+p('M41 151L63 148L77 168L65 174Q48 167 41 151',dark))
-  const feet=both(oval(73,181,21,13,green))
-  const body=coatFill(green)+oval(100,141,36,38,belly)+
-   stroke('M100 142V177M68 149L100 161L132 149M74 133L100 143L126 133','#edc858',4)
-  const arms=both(g('rotate(35 53 143)',rect(39,121,28,48,14,green)))
-  const head=rect(30,24,140,103,48,green)+p('M33 90Q100 112 167 90Q161 129 100 129T33 90Z','#c0ee6c')+
-   both(circle(81,46,5,'#64b94c')+circle(91,40,3,'#64b94c')+oval(56,94,9,5,'#ffab75'))+
-   gaze(69,77,'#204c41',17,26)+smile(100,100,1.05,'#215745')
-  const cap=p('M40 51Q45 9 103 9Q153 9 160 51Z','#377df0')+stroke('M81 14Q71 22 72 42','#205dbc',3)+
-   p('M40 41Q95 34 157 42Q183 48 162 56Q103 47 39 54Z','#204fa9')+
-   rect(84,16,32,19,4,milk)+stroke('M87 20L100 29L113 20','#478cec',3)
-  const bag=coatFill('#87dfff')+wear(both(p('M99 126L85 142L71 123Z','#fffcf2'))+
-    stroke('M132 120L82 160','#325a99',10))+
-   rect(60,140,53,37,8,'#315fc4')+rect(66,134,41,24,4,milk)+stroke('M70 137L87 147L103 137','#77a4ee',3)+
-   rect(60,147,53,19,6,'#4998ff')+circle(87,163,4,sun)
-  const straw=p('M54 45Q58 8 78 8H122Q143 8 146 45Z','#f9bc4c')+rect(55,26,90,11,5,red)+
-   rect(19,35,162,14,7,'#ffdc78')+blossom(139,33,14,milk)
-  const flower=wear(both(stroke('M77 117V150','#367abb',10))+
-   rect(71,140,58,50,7,'#3887ca')+both(circle(77,145,3,sun)))
-  const pot=stroke('M100 158V145','#319764',5)+both(p('M99 156Q80 157 81 144Q92 143 99 156','#39945d'))+
-   blossom(100,140,14,'#fa528d')+p('M80 155H120L116 176Q115 181 108 181H92Q85 181 84 176Z','#cc623f')+rect(77,153,46,10,5,'#ff9268')
-  return feet+transform(shell+body+(n===1?bag:n===2?flower:shirt)+arms+head+(n===1?cap:n===2?straw+pot:gear))
+  const jade='#84d844',leaf='#359d57',light='#c1ed69',ink='#13483b'
+  const shell=oval(100,132,77,51,'#227b61')+oval(100,131,69,46,'#46ba60')+
+   both(p('M33 126L46 106L67 124L57 147L35 139Z','#248d62'))
+  const body=coat(jade)+oval(100,141,36,39,'#fff29a')+
+   stroke('M100 136V176M68 149L100 162L132 149','#f7c858',4)
+  const head=rect(30,24,140,103,49,jade)+p('M31 93Q100 103 169 93Q163 128 100 128T31 93Z',light)+
+   (n||f.look?'':circle(84,47,6,'#53b346')+circle(98,40,5,'#53b346')+circle(109,48,3,'#53b346'))+
+   both(oval(54,99,10,6,'#ffa26e'))+gaze(31,77,ink,n===1?-3:3,n===2?3:1,n===1?'wink':'',34,40)+
+   both(circle(94,93,2,'#4bae49'))+smile(100,105,1,ink)
+  if(f.hood)return body+head
+  const toes=turn(-35,61,177,oval(61,177,26,14,jade))+oval(132,183,22,11,jade)
+  const hand=(x,y,d)=>turn(d,x,y,rect(x-14,y-24,28,48,14,jade))
+  if(n===1){
+   const cap=turn(-7,100,43,p('M44 46Q47 10 103 10Q149 10 153 47Z','#4078ff')+
+    p('M43 38Q88 40 151 39Q154 57 42 55Q5 49 43 38','#1a4dc4')+star(104,26,13,milk))
+   const bag=stroke('M72 116L129 159','#81523e',11)+rect(99,140,64,39,9,'#af5f33')+
+    rect(100,137,64,22,7,'#f99d40')+rect(124,153,13,13,4,sun)
+   const letter=turn(-15,49,121,rect(13,97,73,48,6,milk)+p('M15 101L49 129L83 101Z','#c7ddfa')+
+    stroke('M18 101L49 124L80 101','#408bef',4)+g('translate(37 111) scale(.5)',iconHeart()))
+   function iconHeart(){return p('M24 10Q10 -4 2 12Q-1 26 24 44Q50 24 46 12Q39 -4 24 10',coral)}
+   return pose(toes,shell+coat('#7ecaff')+bag+hand(155,136,-28)+turn(5,100,75,head+cap)+letter+hand(48,149,-55))
+  }
+  if(n===2){
+   const hat=turn(-4,100,42,p('M51 42Q55 9 75 9H119Q139 9 145 42Z','#ffb535')+rect(56,28,87,10,5,'#e95644')+
+     stroke('M19 49Q95 33 174 49','#ffe272',15)+petal(130,32,17,milk))
+   const flowers=turn(7,149,139,p('M109 122L151 183L173 115Z','#ffb751')+
+    p('M133 127Q88 131 97 97Q119 97 133 127M149 128Q179 73 187 107Q182 130 149 128','#1d9c5c')+
+    petal(153,103,21,'#ff655d')+petal(174,126,21,milk)+petal(131,128,21,'#f984c6'))
+   return pose(oval(68,183,22,11,jade)+oval(132,183,22,11,jade),shell+coat('#478ece')+
+    hand(61,148,-45)+head+hat+flowers+hand(132,151,55))
+  }
+  return pose(toes,shell+body+shirt+hand(149,140,-28)+turn(f.look||f.specs?0:5,100,77,head+gear)+
+   stroke('M57 138Q26 140 17 108',jade,28))
  }
  if(i===12){
-  const violet='#7a89f1',dark='#5765ce',aqua='#38c6f1'
+  const blue='#738bf7',dark='#4e57be',aqua='#27c2f8'
   const tail=p('M105 166Q158 171 162 130Q142 104 153 78Q174 87 175 108Q181 89 196 90Q204 120 180 133Q168 187 103 188Z',dark)
-  const whale=p('M13 114C13 66 40 36 91 36C142 36 160 69 160 112L161 131Q162 149 171 156Q149 189 95 189Q27 189 15 131Q13 124 13 114Z',violet)
-  const chin=p('M15 136Q101 110 161 151L165 169Q139 189 95 189Q29 189 15 136Z','#e1f2ff')+
-   stroke('M52 144L57 163M73 139L76 171M94 139V174M114 143L112 170','#b2d8f6',5)
-  const face=g('translate(-11 0)',gaze(63,92,navy,17,26)+smile(100,115)+both(oval(52,108,9,5,'#ffa6a7')))
-  const spout=stroke('M90 36Q87 16 68 16M90 36Q93 16 112 16',aqua,10)+circle(66,16,9,aqua)+
-   circle(115,16,9,aqua)+circle(48,28,5,aqua)+circle(135,29,5,aqua)
-  const fin=p('M122 134Q137 122 157 137Q173 154 164 170Q144 173 123 151Q116 141 122 134','#494fae')
-  const slicker=p('M35 63Q44 13 70 13H111Q135 13 143 63Z','#ffca36')+
-   p('M38 49Q90 43 142 49L144 57H36Z','#e88e0e')+stroke('M20 64Q88 51 158 64','#ffbc24',14)+
-   stroke('M57 34Q60 25 69 25','#fff5a6',5)+coatFill('#ffbd1a')+
-   wear(stroke('M91 135V193','#eb8e1a',5)+rect(43,154,22,15,5,'#e99217')+rect(42,153,24,8,3,'#ffe788'))+
-   p('M24 130L91 137L68 154Q36 145 24 130M91 137L144 129L112 154Z','#ffea8b')+circle(91,151,3.5,navy)+circle(91,168,3.5,navy)
-  const night=p('M23 70Q47 -6 152 19L174 40Q178 50 166 46L145 36L155 68Q90 41 23 70Z','#3d429e')+
-   stroke('M24 66Q85 41 152 65','#c3ceff',13)+circle(172,43,12,sun)+star(75,35,14,sun)+star(108,29,9,milk)+
-   coatFill('#353476')+wear(p('M12 128L55 167L90 141L118 163L162 126Z','#5957c1')+
-   star(47,167,8,'#9b9af9')+star(120,177,6,milk))+
-   stroke('M25 135Q86 154 145 135','#c3ceff',9)+star(90,147,14,sun)+circle(90,171,3.5,'#aba9ff')
+  const whale=p('M13 114C13 66 40 36 91 36C142 36 160 69 160 112L161 131Q162 149 171 156Q149 189 95 189Q27 189 15 131Q13 124 13 114Z',blue)
+  const chin=p('M15 134Q104 118 161 148L166 161Q142 189 95 189Q28 189 15 134Z','#e6f5ff')+
+   stroke('M50 145L59 166M73 142L76 174M96 143V178M118 146L114 171','#a8d9fd',5)
+  const face=gaze(37,92,navy,n===1?4:2,-1,n===2?'sleep':'',36,42,89)+
+   paired(oval(39,113,10,5,'#ff9cb2'),89)+
+   (n===2?lips(stroke('M77 115Q88 126 101 115',navy,5)):smile(89,115,1.18))
   if(f.hood)return whale+chin+face
-  return transform(tail+whale+(n||sleeveColor(f.outfit)?'':chin)+face+(n===1?slicker:n===2?night:shirt+(f.look?'':spout))+fin+gear)
+  const spout=p('M82 42C83 20 51 38 55 15Q62 -1 79 16L89 29Q108 -7 123 15Q130 31 108 29Q96 31 96 42Z',aqua)+
+   circle(39,31,6,aqua)+circle(135,32,6,aqua)
+  const flap=p('M123 135Q143 121 168 145T153 170Q115 160 123 135',dark)
+  if(n===1){
+   const umbrella=turn(12,150,64,stroke('M148 2V132Q148 147 138 144','#bc7543',7)+
+    p('M100 41Q104 6 148 6T198 41Q181 32 166 43Q148 33 130 43Q117 33 100 41','#f74758')+
+    p('M130 43Q130 11 148 6Q167 12 166 43Q148 33 130 43',milk))
+   const hat=turn(-6,85,47,p('M34 62Q42 22 67 22H106Q126 22 141 62Z','#ffcc27')+
+    stroke('M24 63Q76 51 143 60','#ffad13',15)+stroke('M56 42L63 34','#fff7ae',6))
+   return pose('',tail+whale+face+coat('#ffb617')+wear(stroke('M87 132V189','#ea8818',6))+
+    p('M21 130L88 139L66 157M88 139L139 131L109 157','#ffe693')+circle(87,151,4,navy)+circle(87,169,4,navy)+
+    umbrella+hat+turn(-16,136,137,oval(136,137,25,14,dark))+
+    p('M26 10Q9 33 26 33Q41 33 26 10M48 3Q36 19 48 19Q60 19 48 3',aqua))
+  }
+  if(n===2){
+   const cap=p('M19 67Q47 -10 151 19L175 43L144 35L155 67Q76 38 19 67','#4142a8')+
+    stroke('M24 65Q86 40 150 65','#c1d7ff',14)+circle(172,43,13,sun)+star(67,36,13)+star(110,29,8,white)
+   const moon=p('M144 108C116 158 172 171 193 141C193 187 131 200 111 159Q99 122 144 108','#ffca30')+star(166,123,14,'#fff6a4')
+   return pose('',tail+whale+coat('#403999')+wear(star(58,159,11)+star(33,145,6,white))+face+cap+moon+
+    turn(18,112,154,oval(112,154,27,12,dark)),-3)
+  }
+  return pose('',tail+whale+(sleeveColor(f.outfit)?'':chin)+face+shirt+(f.look?'':spout)+flap+gear,f.look||f.specs?0:-5)
  }
  if(i===13){
-  const violet='#b271f4',shade='#8451cf',purple='#492e79'
+  const violet='#b571f2',shade='#8140c9',ink='#462366'
   const legs=both(p('M95 114Q64 126 46 167C41 185 65 198 75 181L100 142Z',shade)+
-   p('M68 113Q36 116 20 141Q8 164 36 165L66 156Z',shade)+
-   stroke('M64 138Q37 184 15 155',violet,22)+circle(18,160,5,'#ffacd5')+circle(27,167,4,'#ffacd5')+
    p('M74 124Q55 145 68 177Q80 206 97 184L100 131Z',violet))
-  const head=rect(25,20,150,125,60,violet)+oval(67,45,11,6,'#d9a9ff')+circle(84,39,4,'#d9a9ff')+
-   both(oval(52,99,10,5,'#ff9ac5'))+gaze(65,79,purple,16,25)+lips(circle(100,106,14,'#f49ccf')+oval(100,105,7,8,purple))
-  const beret=g('rotate(-11 90 33)',rect(84,5,12,18,6,'#c4394a')+oval(91,33,59,20,'#fb474f')+rect(45,42,95,12,6,'#cb3646'))
-  const brush=g('rotate(28 158 151)',rect(155,119,10,67,5,'#e5a43d')+rect(153,113,14,20,3,milk)+
-   p('M160 94Q182 124 160 124Q138 124 160 94',navy)+p('M160 94L170 111Q157 117 150 111Z','#3acdf0'))
-  const paint=coatFill('#ffecce')+wear(rect(73,123,55,64,9,'#356ad1')+both(circle(79,140,3,sun)))
-  const palette=g('rotate(-12 73 156)',oval(73,156,32,21,'#ffe19a')+circle(57,151,6,red)+circle(74,147,6,'#4ca0eb')+
-   circle(90,154,6,'#55b550')+circle(68,164,6,'#a66a4a'))
-  const grips=oval(51,167,11,7,'#a562e4')+g('rotate(23 153 157)',rect(143,149,25,15,7,'#a562e4'))
-  const crown=p('M63 44L55 11L82 25L100 5L118 25L145 11L137 44Z',sun)+rect(61,37,78,10,5,'#f59614')+
-   circle(100,32,10,red)+circle(97,29,3,milk)
-  const velvet=p('M51 123Q50 165 21 180Q68 189 100 154Q132 189 179 180Q150 165 149 123Z','#a92055')+
-   both(p('M51 123Q50 158 32 177Q73 177 99 147Z','#e2366b')+star(62,157,7,'#ffde74'))+
-   stroke('M49 127Q100 160 151 127',milk,12)+circle(100,143,12,sun)+circle(100,143,7,'#c93870')
-  return transform(legs+head+(n===1?paint+beret+palette+brush+grips:n===2?crown+velvet:shirt)+gear)
+  const curl=stroke('M63 127Q21 154 16 108',violet,24)+circle(16,113,5,'#f5a7eb')+circle(23,129,4,'#f5a7eb')
+  const curl2=stroke('M137 127Q170 182 185 147',violet,25)+circle(184,150,5,'#f5a7eb')+circle(174,160,4,'#f5a7eb')
+  const head=rect(25,20,150,125,60,violet)+oval(68,41,12,6,'#d8a4ff')+circle(85,34,4,'#d8a4ff')+
+   both(oval(52,100,11,6,'#ff9bc8'))+gaze(35,79,ink,n===1?3:-2,n===2?2:-1,n===2?'cool':'',36,43)+
+   lips(oval(100,109,17,14,'#ff97cc')+oval(100,108,8,9,ink))
+  if(f.hood)return head
+  if(n===1){
+   const beret=turn(-13,91,30,rect(84,4,12,18,6,'#b82c45')+oval(91,32,61,21,'#ff5057')+rect(41,40,100,13,6,'#bc2945'))
+   const brush=turn(20,168,119,rect(161,82,13,103,6,'#ffbf38')+rect(155,78,25,27,4,milk)+
+    p('M174 37Q173 46 182 65Q189 86 167 86T153 58Z',navy)+p('M174 37Q172 45 181 63Q166 69 151 62Q154 49 174 37','#1fd5ec'))
+   const palette=turn(-20,69,157,oval(69,157,44,26,'#ffdb95')+circle(42,152,8,coral)+circle(65,144,8,'#4485ec')+
+    circle(88,150,8,'#48b954')+circle(68,169,8,'#b6724d'))
+   return pose('',legs+head+coat('#395dbc')+beret+scope('coastBrush',brush)+palette+stroke('M37 164Q47 180 54 163',violet,16)+
+    stroke('M140 139Q163 174 171 133',shade,18)+circle(53,103,6,'#39dbec')+circle(65,114,4,'#ffcf46'))
+  }
+  if(n===2){
+   const crown=turn(7,100,35,p('M52 45L43 10L78 24L100 3L121 24L158 10L148 45Z',sun)+
+    rect(51,36,98,13,6,'#ec8a16')+p('M100 18L113 32L100 46L86 32Z','#ff366f')+circle(98,29,4,white))
+   const orb=turn(-9,26,113,rect(21,79,10,102,5,'#ffb932')+circle(26,79,19,'#ffe35c')+star(26,79,14,'#fc3d70'))
+   const cape=p('M52 122Q48 157 25 176Q70 195 100 156Q130 195 175 176Q145 154 148 122Z','#d82264')+
+    stroke('M45 126Q100 158 155 126',milk,15)+circle(100,142,13,sun)+circle(100,142,7,'#9742d0')
+   return pose('',legs+head+cape+orb+stroke('M52 135Q35 151 20 126',violet,17)+curl2+crown)
+  }
+  return pose('',legs+head+curl+curl2+shirt+gear)
  }
  if(i===14){
-  const coral='#ff5948',dark='#cf374c'
+  const red='#ff5847',dark='#d43546'
   const legs=both(stroke('M55 159L31 160L22 175M73 168L53 178L50 187M85 171L78 188',dark,13))
-  const claws=both(stroke('M51 145Q20 146 18 117',dark,11)+
-   p('M28 70C14 68 1 80 1 98Q1 119 20 119Q39 118 33 93Q30 84 26 89L20 99Q13 86 28 74Q31 71 28 70Z',coral))
-  const face=rect(35,50,130,127,52,coral)+oval(100,145,44,27,'#ff9476')+
-   both(circle(69,78,28,coral)+(showEyes?circle(69,78,21,milk):'')+oval(57,110,9,5,'#ffbd8f'))+
-   gaze(69,79,navy,17,27)+smile(100,115,1.1)
-  const fiesta=p('M56 46L70 15Q77 7 100 7Q123 7 130 15L144 46Z','#ffbe24')+
-   rect(61,26,78,11,5,'#069f92')+p('M22 32Q100 48 178 32Q183 61 100 61T22 32Z','#ffce42')+
-   stroke('M40 43L53 53L67 45L82 55L100 46L118 55L133 45L147 53L160 43',dark,4.5)
-  const poncho=p('M43 129Q100 145 157 129L167 160Q168 165 162 167L100 185L38 167Q32 165 33 160Z','#008590')+
-   stroke('M44 159L100 175L156 159','#ffcf4e',7)+stroke('M44 147L100 161L156 147','#ff715e',5)+
-   p('M45 127Q100 138 155 127Q135 147 100 150Q65 147 45 127Z','#13c4ad')+
-   p('M91 137L100 130L109 137L100 148Z',sun)
-  const cap=rect(96,10,10,20,5,'#71412e')+p('M40 54Q47 18 100 18Q153 18 160 54Z','#c88b51')+
-   stroke('M80 25L77 47M102 22V48M124 25L127 47M58 36H142','#8e5c37',5)+
-   rect(26,45,148,14,7,'#775039')
-  const detective=coatFill('#b5723f')+
-   both(p('M40 124L84 135L100 171L61 148L70 144Z','#ffd596'))+
-   p('M84 133L100 161L116 133Q100 139 84 133',milk)+p('M94 136H106L103 141L105 151L100 161L95 151L97 141Z',red)+circle(100,170,3.5,navy)+
-   stroke('M146 101L169 127','#603a35',10)+circle(131,79,27,'#aff5ff3d')+
-   '<circle cx="131" cy="79" r="27" stroke="#865334" stroke-width="6"/>'+stroke('M114 74L121 64',white,4)
-  return legs+transform(claws+face+(n===1?fiesta+poncho:n===2?cap+detective:shirt+gear))
+  const claw=(x,y,d)=>move(x,y,turn(d,0,0,p('M6 -26C-25 -23 -25 20 -4 21Q24 24 16 -9Q12 -17 9 -9L3 2Q-5 -10 6 -26',red)))
+  const face=rect(35,50,130,127,52,red)+oval(100,145,44,27,'#ff9679')+
+   both(circle(69,78,28,red)+oval(57,110,10,6,'#ffb67f'))+
+   gaze(31,79,navy,n===2?3:-3,n===1?2:0,n===2?'squint':'',39,45)+
+   (n===2?lips(oval(93,115,9,8,navy)):smile(100,113,1.22))
+  if(f.hood)return face
+  const limbs=stroke('M55 146Q15 143 18 99M142 145Q182 172 181 116',dark,13)
+  if(n===1){
+   const hat=turn(4,100,40,p('M55 45L71 14Q104 0 130 14L145 45Z','#ffb02d')+
+    rect(63,26,80,12,5,'#049c84')+p('M23 29Q100 47 177 29Q179 59 100 59T23 29','#ffd947')+
+    stroke('M42 43L57 51L72 43L87 52L101 44L117 52L132 43L147 50L160 43',dark,4))
+   const maraca=(x,y,d)=>move(x,y,scope('coastMaraca',turn(d,0,0,rect(-5,-1,10,61,5,'#ffbe2a')+oval(0,0,16,22,'#05b894')+
+    stroke('M-13 -4Q0 4 13 -4',sun,6)+stroke('M-9 8Q0 12 9 8',milk,4))))
+   const poncho=p('M43 129Q100 149 157 129L166 166L98 186L34 165Z','#009b87')+
+    stroke('M44 157L100 174L156 157',sun,7)+stroke('M43 143L100 159L157 143','#ff7956',5)
+   return legs+pose('',limbs+face+hat+poncho+maraca(19,65,-8)+maraca(180,84,8)+claw(21,103,7)+claw(177,120,-10))
+  }
+  if(n===2){
+   const cap=turn(-7,100,41,circle(100,16,9,'#835439')+p('M40 54Q47 18 100 18Q153 18 160 54Z','#ce9356')+
+    stroke('M80 25L77 47M102 22V48M124 25L127 47M58 36H142','#925b37',5)+rect(26,45,148,14,7,'#745036'))
+   const coatArt=coat('#b5723f')+both(p('M40 124L84 135L100 171L61 148L70 144Z','#ffd596'))+
+    p('M84 133L100 161L116 133Q100 139 84 133',milk)+circle(100,171,4,navy)
+   const lens=stroke('M151 108L181 143','#633a33',13)+oval(131,79,32,32,'#78dfff3d','#854b37',7)+
+    stroke('M110 69Q114 61 123 58',white,5)
+   return legs+pose('',face+coatArt+stroke('M44 142Q21 164 72 133M153 144Q170 150 177 133',dark,12)+cap+lens+
+    claw(176,137,-18)+claw(69,130,43))
+  }
+  return legs+pose('',limbs+face+shirt+claw(21,84,-18)+claw(179,108,21)+gear)
  }
  if(i===15){
-  const coat='#39385a',ice='#fffbef'
-  const feet=both(oval(75,184,22,10,'#f79721'))
-  const torso=coatFill(coat)+oval(97,141,42,39,ice)
-  const wings=both(g('rotate(30 51 145)',rect(38,115,26,57,13,coat)))
-  const head=p('M28 77Q28 19 95 19Q167 19 167 82Q167 130 105 130Q28 130 28 77Z',coat)+
-   (n||f.look?'':p('M101 29L84 7Q112 7 124 23L136 15L132 34Z',coat))+
-   p('M43 81C45 48 70 38 92 51Q110 38 138 54Q170 83 137 117Q116 132 82 121Q43 115 43 81Z',ice)+
-   (showEyes?both(p('M62 62Q69 46 76 62V90L69 97L62 89Z','#b3c4dc')):'')+
-   gaze(69,75,coat,15,23)+oval(53,94,9,6,'#ffa079')+
-   lips(p('M77 98Q113 69 150 106Q116 116 95 120Q84 115 77 98Z','#ff6c30')+
-    p('M77 98Q93 82 109 86Q117 101 116 115L95 120Q80 111 77 98','#ffbe22')+
-    p('M79 98Q88 88 100 88L105 114L95 120Q83 111 79 98',coat)+
-    stroke('M107 106Q123 109 143 106','#cb3c26',3))
-  const flight=p('M29 67Q29 9 98 9Q165 9 168 66H151L145 49Q98 42 51 49L45 67Z','#975338')+
-   both(rect(51,21,44,30,14,'#e5af6e')+rect(56,25,34,22,11,'#73d5f5')+
-   p('M60 43L73 25H82L66 47Z','#dcf9ff')+rect(23,53,18,38,8,'#643936'))+
-   rect(94,31,12,8,3,'#f0bf83')
-  const silk=p('M128 129Q165 139 189 112L180 133L193 142Q168 157 125 142Z',red)+
-   stroke('M61 125Q100 145 138 125','#e13940',16)+rect(121,121,21,24,9,'#ff6566')
-  const jacket=coatFill('#8e4a35')+wear(stroke('M100 132V185','#efb875',4)+
-   both(p('M57 129L83 149L97 135L78 125Z','#ffc88c')+rect(71,151,17,13,4,'#683228')+rect(70,150,19,7,3,'#bb7347')))
-  const uniform=coatFill(milk)+wear([60,77,94,111,128,145].map(x=>rect(x-3,119,7,67,3,'#ff8e83')).join('')+
-   rect(84,140,32,50,6,milk)+both(p('M100 139Q72 119 76 141Q74 159 100 144Z','#da3449'))+
-   circle(100,141,6,red)+circle(100,156,3,coat)+circle(100,168,3,coat))
-  const paper=g('rotate(-4 100 33)',p('M50 36L45 11L100 18L155 11L150 36Z',milk)+
-   p('M47 12L100 18L62 33Z','#cfe7f0')+rect(46,28,108,15,5,milk)+rect(46,33,108,5,2,red))
-  return feet+transform(torso+(n===1?jacket:n===2?uniform:shirt)+wings+head+(n===1?flight+silk:n===2?paper:gear))
+  const blue='#393858',ink='#19213c',orange='#ffa421'
+  const feet=turn(-20,71,180,oval(71,180,24,11,orange))+oval(128,183,22,11,orange)
+  const torso=coat(blue)+oval(100,141,41,38,milk)
+  const head=p('M28 77Q28 19 95 19Q167 19 167 82Q167 130 105 130Q28 130 28 77Z',blue)+
+   (n||f.look?'':p('M101 29L76 7Q110 5 124 23L136 13L132 34Z',blue))+
+   p('M39 80C38 40 74 33 98 54C125 30 154 50 155 78Q155 124 100 125T39 80','#cee1ef')+
+   gaze(31,75,ink,n===1?4:-2,0,n===2?'wink':'',34,40)+oval(52,98,10,6,'#ff976d')+
+   lips(p('M77 99Q112 70 145 104Q128 120 97 121Q85 116 77 99Z','#ff6325')+
+    p('M77 99Q93 83 111 87Q117 103 115 119L97 121Q80 114 77 99',orange)+
+    p('M78 99Q87 91 98 90L104 120L97 121Q83 114 78 99',blue)+
+    stroke('M107 106Q123 111 139 105','#c1382d',3.5))
+  if(f.hood)return torso+head
+  const wing=(x,y,d)=>turn(d,x,y,oval(x,y,15,32,blue))
+  if(n===1){
+   const flight=p('M29 67Q29 9 98 9Q165 9 168 66H151L145 49Q98 42 51 49L45 67Z','#985230')+
+    both(rect(51,19,45,34,15,'#f2b268')+rect(56,24,35,24,11,'#67cdf5')+
+    p('M60 43L73 24H82L66 47Z','#e3f8ff')+rect(22,53,19,38,8,'#713936'))+rect(94,31,12,8,3,'#f0bf83')
+   const plane=p('M20 156L8 124Q18 111 40 138L150 143Q181 162 149 177Q49 190 20 156','#fc4243')+
+    rect(131,137,41,43,14,'#ffb729')+rect(169,150,19,17,7,'#1c3852')+star(96,160,15,milk)+
+    g('translate(184 157) scale(.38 1) translate(-184 -157)',scope('coastPropeller',turn(23,184,157,rect(170,117,28,80,14,'#67d7ff'))))+circle(184,157,10,sun)+
+    p('M58 155H86L62 189H18Z','#da334c')+stroke('M35 178L69 178',milk,5)
+   return pose('',p('M84 116Q45 107 12 98L26 116L10 126L86 139',coral)+torso+
+    turn(4,100,75,head+flight)+plane+wing(70,139,78))
+  }
+  const right=wing(150,139,-31)
+  if(n===2){
+   const uniform=coat(milk)+wear([65,86,107,128].map(x=>rect(x,120,8,67,4,'#ff8f82')).join(''))+
+    both(p('M100 139Q72 119 76 141Q74 159 100 144Z','#da3449'))+circle(100,141,6,coral)
+   const hat=turn(-8,100,33,p('M50 41L45 14L100 21L155 14L150 41Z',milk)+p('M47 14L100 21L58 35Z','#badbe9')+
+    rect(46,31,108,15,5,milk)+rect(46,36,108,5,2,coral))
+   const shake=stroke('M38 117L25 78H12',coral,6)+rect(11,114,49,42,9,'#f36f9f')+
+    rect(8,109,55,12,6,'#ffdceb')+p('M12 110Q12 92 27 95Q36 74 44 96Q59 92 56 110Z',white)+
+    circle(40,89,8,coral)+stroke('M20 124L28 146M39 124L47 146',milk,7)+oval(37,158,33,6,'#74c8e9')
+   return pose(feet,torso+right+uniform+head+hat+wing(57,166,78)+shake)
+  }
+  return pose(feet,torso+shirt+right+wing(39,127,-63)+turn(f.look||f.specs?0:-4,100,77,head+gear))
  }
  return ''
 }
@@ -304,214 +401,331 @@ function woodsExtras(i,f,part){
 }
 function woodsCoach(i,n=0,f={}){
  if(n)f={}
- const pair=a=>paired(a,100)
- const cream='#fff3d8',dark='#402a37',pink='#ff8c8e',amber='#ffbd24',leaf='#228e68'
- const star=(x,y,size,color)=>g('translate('+x+' '+y+') scale('+size+')',p(sparkle,color))
+ const pair=a=>paired(a,100),tilt=(x,y,angle,art)=>g('rotate('+angle+' '+x+' '+y+')',art)
+ const action=(name,x,y,art)=>'<g class="woods'+name+'" style="transform-origin:'+x+'px '+y+'px">'+art+'</g>'
+ const cream='#fff3d8',dark='#282840',pink='#ff8c8e',golden='#ffbf2a',leaf='#238c61',sleeve=sleeveColor(f.outfit)
+ const star=(x,y,r,color)=>g('translate('+x+' '+y+') scale('+r/22+') translate(-24 -24)',p(gemstar,color))
  const flower=(x,y,color,k=1)=>g('translate('+x+' '+y+') scale('+k+')',
-  [0,72,144,216,288].map(a=>g('rotate('+a+')',oval(0,-7,6,7,color))).join('')+circle(0,0,5,'#ffe45c'))
- const lipsAt=(y,k=1,c=dark)=>lips(g('translate(100 '+y+') scale('+k+')',
-  p('M-14 -4Q0 -1 14 -4C16 -4 14 11 0 11S-16 -4 -14 -4',c)+p('M-9 8Q0 -1 9 8Q0 15 -9 8','#ff7182')))
- const nose=(y,c=dark)=>g('translate(100 '+y+')',p('M-10 -2C-11 -10 11 -10 10 -2Q9 3 3 6Q0 8 -3 6Q-9 3 -10 -2',c))
- const blush=(x,y,c=pink)=>pair(oval(x,y,10,4.6,c))
- const feet=(c,y=184)=>pair(oval(75,y,18,12,c))
- const paws=(fur,pad,coat=fur)=>{
-  const sleeve=sleeveColor(f.outfit)||coat
-  const up=stroke('M71 135Q37 149 20 118',fur,23)+stroke('M65 135Q58 138 48 137',sleeve,24)+circle(20,116,16,fur)
-  const dots=pad?oval(20,120,7,5,pad)+circle(12,112,2.7,pad)+circle(20,109,2.7,pad)+circle(28,112,2.7,pad):''
-  const rest=stroke('M131 130Q154 142 154 160',fur,24)+stroke('M132 130Q146 136 150 147',sleeve,25)
-  return wavePaw(up+dots)+rest
+  [0,72,144,216,288].map(a=>g('rotate('+a+')',oval(0,-7,6,7,color))).join('')+circle(0,0,5,'#ffcb34'))
+ const nose=(y,c=dark)=>g('translate(100 '+y+')',p('M-11 -2C-12 -10 12 -10 11 -2Q10 3 3 6Q0 8 -3 6Q-10 3 -11 -2',c))
+ const grin=(y,k=1,c=dark)=>lips(g('translate(100 '+y+') scale('+k+')',p('M-17 -5Q0 -2 17 -5C22 -6 16 13 0 13S-22 -6 -17 -5',c)+p('M-12 9Q0 -1 12 9Q0 18 -12 9','#ff7182')))
+ const cheeks=(x,y,c=pink)=>pair(oval(x,y,10,5,c))
+ const gaze=(x,y,c,dx=1,dy=1,wink=0,k=1)=>{
+  if(f.specs&&![2,4].includes(f.specs))return ''
+  const dot=(a,b,side)=>{
+   const scale=f.specs?(i===20?1.03:.84):k
+   const xx=dx+side*2
+   let open=rect(-16,-20,32,40,16,white)+rect(xx-10,dy-14,20,28,10,c)+circle(xx-3.6,dy-7,4.3,white)
+   if(i===17&&!n&&!f.specs)open+=p(side>0?'M-18 -21H18V-9L-18 -15Z':'M-18 -21H18V-17L-18 -8Z','#34405f')
+   if(i===19&&!n&&!f.specs)open+=p('M-17 -21H17V-11Q0 -8 -17 -11Z','#e9a05b')
+   return g('translate('+a+' '+b+') scale('+scale+')',wink===side?stroke('M-12 3Q-2 -12 12 3',c,7):open)
+  }
+  return eyes(dot(x,y,1)+dot(200-x,y,-1))+eyeReactions(x,y,c,100)
  }
- const body=(fur,bib,coat='')=>p(woodsTorso,fur)+trimmed(woodsTorso,(bib?oval(100,143,32,35,bib):'')+coat)
- const coat=c=>rect(49,109,102,78,20,c)
- let back='',legs='',torso='',arms='',accessory='',head='',hat=''
+ const arm=(d,fur,border='',shade=fur)=>stroke(d,fur,23)+(border?stroke(border,sleeve||shade,24):'')
+ const body=(fur,belly,add='')=>p(woodsTorso,fur)+trimmed(woodsTorso,(belly?oval(100,146,31,33,belly):'')+add)
+ const feet=(fur,y=184)=>pair(oval(75,y,18,11,fur))
+ const pad=(x,y,c,blush)=>circle(x,y,17,c)+oval(x,y+5,7,5,blush)+circle(x-8,y-4,3,blush)+circle(x,y-7,3,blush)+circle(x+8,y-4,3,blush)
+ let back='',legs='',torso='',arms='',cape='',front='',head='',hat='',lean=0
  if(i===16){
-  const fur='#fa652c',boots='#692f3c',orange='#ff8540'
-  const tail='M109 168Q157 171 159 139Q163 109 195 106Q187 116 194 136Q205 182 122 182Z'
-  back=scope('tailMotion',p(tail,fur)+trimmed(tail,p('M151 121L172 137L176 129L193 141L204 112V91H151',cream)))
-  legs=feet(boots)
-  const suit=[fur,'#238fe0','#6d4ddd'][n]
-  arms=paws(boots,'#ed918a',suit)
-  torso=body(fur,cream,n?coat(suit):'')
-  const ear=p('M32 69Q17 -9 36 10L79 41Z',fur)+p('M33 49Q26 9 34 11L60 38Z',boots)+p('M38 48Q31 11 56 45Z','#ffc093')
-  const cheeks=p('M23 84Q53 68 79 91Q91 97 100 97Q109 97 121 91Q147 68 177 84L171 89L177 99Q136 132 100 135Q64 132 23 99L29 89Z',cream)
-  head=pair(ear)+p('M29 77Q38 24 100 24Q162 24 171 77L184 84L171 89L177 99Q136 132 100 135Q64 132 23 99L29 89L16 84Z',orange)+
-   cheeks+pair(g('rotate(-14 65 57)',rect(56,53,18,7,3.5,cream)))+coachEyes(68,76,boots)+blush(54,94,'#ffb29a')+lipsAt(111,.85)+nose(97,boots)
-  if(n===1){
-   hat=p('M49 32Q57 6 100 6T151 32Z','#39aeff')+p('M49 28Q99 23 151 28L153 40H47Z','#1c65b6')+
-    p('M46 38Q99 32 154 38Q148 47 100 47Q52 47 46 38','#208ddd')+
-    rect(86,13,28,17,3,white)+stroke('M88 15L100 23L112 15','#48aff6',3)
-   accessory=stroke('M137 121L68 166','#683844',11)+rect(56,146,45,32,8,'#974c28')+
-    rect(56,142,45,20,8,'#ffac48')+rect(74,155,9,11,3,cream)+rect(119,144,17,6,3,white)
-  }else if(n===2){
-   hat=p('M58 31Q60 10 91 4Q119 -1 146 20L126 22L135 40Z','#543aba')+
-    p('M58 33Q74 5 103 5L126 35Z','#8868ed')+oval(96,34,54,10,'#6849d9')+
-    star(96,24,1.48,'#ffda4e')+circle(145,19,6,'#ffcc40')
-   accessory=pair(p('M54 119Q68 139 100 142Q85 159 53 158Q49 144 54 119Z','#44299d')+
-    stroke('M56 146Q75 149 100 142','#9f8afa',4))+
-    circle(100,146,11,'#ffcd4c')+circle(100,146,6,'#6df6f6')+star(77,164,.72,cream)+star(113,169,.7,'#ffde5e')
+  const fur='#ff792d',russet='#e45123',ink='#49283b',paw='#70313a'
+  const tail='M112 168Q139 168 147 139Q160 114 195 111Q188 122 194 138Q206 190 118 183Z'
+  back=scope('tailMotion',p(tail,russet)+trimmed(tail,p('M127 144Q168 166 201 110V82H119Z',fur)+p('M151 119L169 140L175 131L195 147L201 92H144',cream)))
+  const ear=p('M31 70Q17 -5 39 7L86 38Z',russet)+p('M35 51Q27 7 40 17L67 39Z',ink)+p('M39 53Q34 23 57 41Z','#ffb79b')
+  head=pair(ear)+p('M27 83Q34 23 100 23T173 83L185 93L170 95L178 106Q135 134 100 134T22 106L30 95L15 93Z',fur)+
+   p('M15 93Q37 76 73 89Q100 104 127 89Q163 76 185 93L170 95L178 106Q135 134 100 134T22 106L30 95Z',cream)+
+   pair(tilt(66,50,-12,rect(54,46,21,7,3.5,cream)))+
+   gaze(68,76,ink,n===1?-4:3,n===1?5:-2,n===2?-1:0)+cheeks(48,100,'#ffab80')+nose(98,ink)+grin(113,n===1?.83:1,ink)
+  if(!n){
+   legs=feet(paw)
+   arms=wavePaw(arm('M68 138Q36 158 19 121',paw,'M66 137L47 140',fur)+pad(19,120,paw,'#ff9794'))+
+    arm('M134 128Q152 146 148 162',paw,'M134 128L146 143',fur)
+   torso=body(fur,cream)
+  }else if(n===1){
+   lean=-5
+   hat=p('M44 38Q46 8 94 7Q144 5 156 33L148 41Z','#33bbff')+
+    p('M47 31Q100 24 154 31L153 40Q100 37 46 43Z','#1751a8')+
+    p('M127 37Q104 53 32 48Q16 46 29 41Q83 30 127 37','#2089df')+
+    rect(83,13,29,17,4,white)+stroke('M85 16L97 23L110 16','#33a9ee',3)
+   legs=tilt(65,177,23,rect(40,166,41,27,12,paw))+tilt(142,164,-41,rect(120,152,46,26,12,paw))
+   torso=body('#188ddd','',stroke('M60 124L125 177','#ffb24d',10))
+   arms=arm('M70 130L39 151',paw,'M70 132L53 142','#27a9ff')+arm('M128 125L156 140',paw,'M127 126L143 135','#27a9ff')
+   front=rect(110,144,47,35,10,'#bc5127')+rect(108,140,51,22,9,'#ffab38')+rect(128,156,10,11,4,cream)+
+    g('translate(-3 15) scale(.94)',tilt(54,139,-14,rect(12,113,84,56,8,'#a6def9')+rect(12,110,84,54,8,white)+
+     stroke('M15 116L54 144L93 116','#b7dbf0',5)+circle(54,140,12,'#fc4859')+star(54,140,8,white)+oval(28,158,15,11,paw)))
+  }else{
+   lean=3
+   back+=p('M69 106Q38 170 15 178Q74 198 140 163L131 112Z','#5037b5')
+   hat=p('M54 34Q63 2 108 4Q146 4 159 24L137 20L146 40Z','#7c5cf1')+circle(157,24,8,golden)+
+    stroke('M60 27Q100 21 138 27','#45269f',10)+oval(100,38,62,10,'#6845da')+star(100,27,17,'#ffe15e')
+   legs=feet(paw);torso=body('#7648e6','',pair(star(77,164,7,'#ffdd4d')))
+   arms=arm('M68 132Q38 151 29 128',paw,'M66 132L47 140','#5934bf')+
+    arm('M133 131L158 160',paw,'M132 132L146 149','#5934bf')
+   front=stroke('M57 130Q100 158 143 130','#5633ac',15)+circle(100,144,11,golden)+circle(100,144,6,'#74efff')+
+    action('Wand',155,147,stroke('M145 175L173 88','#60357e',10)+stroke('M149 167L172 91','#ffae25',6)+
+    tilt(171,91,15,star(171,91,27,'#ffc92a')+star(171,91,14,'#fff6a6')))+oval(155,147,14,12,paw)
   }
  }else if(i===17){
-  const fur='#8595b1',mask='#38445f',light='#e4edfa',suit=[fur,'#e8ae69','#9255f5'][n]
-  const tail='M119 159Q152 162 158 126C163 99 200 106 196 133Q191 181 119 182Z'
-  back=scope('tailMotion',p(tail,mask)+trimmed(tail,stroke('M151 131L191 150M133 149L167 177M112 150L131 188',fur,13)))
-  legs=feet(mask);arms=paws(mask,'#c290aa',suit);torso=body(fur,light,n?coat(suit):'')
-  const ear=p('M34 59Q16 4 42 12Q64 17 78 43Z',light)+p('M39 56Q25 13 46 22L63 41Z',mask)
-  const tuft=f.look&&![5,9].includes(f.look)?'Q106 23 123 29':'L78 17Q96 15 106 24L111 13Q119 13 123 29'
-  head=pair(ear)+p('M24 87Q31 31 86 26'+tuft+'Q169 39 176 87Q191 131 100 135Q9 131 24 87Z',fur)+
-   p('M25 83Q69 60 100 80Q131 60 175 83Q191 131 100 135Q9 131 25 83',light)+
-   pair(p('M24 77Q62 38 93 67Q91 106 56 106Q36 105 24 90Z',mask)+
-    stroke('M52 56Q62 49 74 53',light,7)+oval(67,79,14,17,white))+
-   coachEyes(67,79,'#242638',15,24)+oval(100,108,27,21,'#fffdf7')+lipsAt(115,.78,mask)+nose(100,mask)+blush(50,112)
-  if(n===1){
-   hat=p('M46 37Q51 8 100 8T154 37Z','#c17944')+
-    p('M70 36Q73 8 100 8T130 36Z','#edaa66')+
+  const fur='#899ab7',mask='#34405f',ink='#1c2340',milk='#e9f2ff'
+  const tail='M119 160Q148 165 157 129C166 98 199 106 196 135Q190 184 115 183Z'
+  back=scope('tailMotion',p(tail,mask)+trimmed(tail,stroke('M152 125L191 148M134 147L168 178M116 155L131 188',fur,14)))
+  legs=feet(mask)
+  const ear=p('M32 64Q16 4 42 12Q66 17 79 43Z',milk)+p('M36 57Q26 14 46 22L64 42Z',mask)
+  const tuft=f.look&&![5,9].includes(f.look)?'Q106 24 123 29':'L76 15Q96 13 106 24L111 10Q119 12 123 29'
+  head=pair(ear)+p('M24 87Q31 31 86 26'+tuft+'Q169 39 176 87Q191 132 100 135Q9 132 24 87Z',fur)+
+   p('M25 83Q69 60 100 80Q131 60 175 83Q191 132 100 135Q9 132 25 83',milk)+
+   pair(p('M24 74Q65 35 97 68Q96 109 53 108Q28 104 23 91Z',mask)+stroke('M51 55Q62 48 74 51',milk,7))+
+   gaze(67,79,ink,n===1?4:-2,3,0,1.02)+cheeks(47,111)+oval(100,112,28,20,white)+nose(100,mask)+
+   (n===1?lips(oval(100,117,7,8,ink)):n===2?grin(115,.83):lips(stroke('M90 114Q101 125 114 110',ink,5)))
+  if(!n){
+   torso=body(fur,milk)
+   arms=arm('M66 125Q41 134 47 160',mask,'M61 131L48 148',fur)+arm('M137 129L150 158',mask,'M139 133L146 145',fur)
+   if(!f.outfit)front=stroke('M47 159Q53 167 106 150',mask,21)+stroke('M148 160Q135 168 90 154','#455370',21)
+  }else if(n===1){
+   lean=3
+   hat=p('M44 39Q54 8 99 8T155 39Z','#d88a48')+
     stroke('M61 20Q100 13 139 20M85 14V30M115 14V30','#965339',4)+
     oval(100,9,9,5,'#884734')+p('M44 32Q100 24 156 32L164 41Q164 47 151 44Q100 37 49 44Q36 47 36 41Z','#914c32')+
-    p('M44 31Q100 23 156 31L162 38Q100 31 38 38Z','#ffd38a')
-   accessory=pair(p('M57 123L74 142L69 148L99 162L85 128Z','#9e5937')+
-     circle(85,169,3,'#7e482f'))+stroke('M100 158V181','#bf7941',4)+
-    stroke('M138 149L155 166','#704038',11)+circle(133,146,19,'#71402d')+circle(133,146,14.5,'#89dcf4')+
-    stroke('M124 148Q123 140 132 137',white,4)+circle(155,165,10,mask)
-  }else if(n===2){
-   hat=stroke('M25 78C14 -8 186 -8 175 78','#552ec1',13)+stroke('M25 70C20 -6 180 -6 175 70','#ab76ff',8)+
-    pair(rect(14,55,25,45,12,'#5b36c9')+rect(14,56,20,38,10,'#b492ff')+rect(21,67,6,17,3,'#63ffe3'))
-   accessory=stroke('M73 129L76 147M127 129L124 147',white,4)+rect(70,150,60,21,9,'#6535c5')+
-    [0,1,2,3,4].map(k=>{const h=[10,20,29,17,11][k];return rect(81+k*8,157-h/2,6,h,3,'#6affdb')}).join('')
+    p('M44 31Q100 23 156 31L162 38Q100 31 38 38Z','#ffd38a')+
+    stroke('M149 104L170 153','#784632',14)+circle(133,79,33,'#633145')+circle(133,79,27,'#a7edff')+circle(133,79,21,white)+
+    eyes(rect(124,66,23,32,11,ink)+circle(131,74,5,white))+
+    scope('joyEyes',stroke('M122 84Q133 65 144 84',ink,6))+scope('softEyes',stroke('M122 82Q133 90 144 78',ink,5))+stroke('M113 72Q114 63 125 60',white,5)
+   torso=body('#edac61','',pair(p('M50 119L80 117L96 160L66 145L74 138Z','#995134'))+
+    rect(96,142,8,45,4,'#bd653b')+pair(circle(84,166,4,'#633145')))
+   arms=arm('M65 125L47 160',mask,'M64 125L50 149','#e6a157')+arm('M139 146L160 135',mask,'M127 148L146 143','#e6a157')
+   front=oval(158,137,15,14,mask)
+  }else{
+   lean=-5
+   hat=stroke('M24 79C12 -9 188 -9 176 79','#572ac1',14)+stroke('M25 70C20 -6 180 -6 175 70','#ac76ff',8)+
+    pair(rect(12,54,28,49,12,'#5030b6')+rect(12,55,21,43,10,'#a984ff')+rect(19,65,7,22,4,'#62ffe4'))
+   torso=body('#8d4df4')
+   arms=arm('M62 132L29 149',mask,'M61 132L41 145','#9859fc')+
+    stroke('M137 141Q186 163 178 96','#9859fc',24)
+   front=oval(175,100,15,17,mask)+action('Boom',50,157,g('translate(0 4)',tilt(88,157,-5,
+    rect(24,131,126,52,10,'#262455')+rect(24,128,126,50,10,'#5744b3')+
+    [51,123].map(x=>circle(x,153,20,'#242352')+circle(x,153,13,'#48e8ef')+circle(x,153,7,'#333069')).join('')+
+    rect(73,138,28,12,4,'#ff83c7')+stroke('M78 162H95','#bdaeff',5)+oval(28,147,13,14,mask))))
   }
  }else if(i===18){
-  const fur='#fff7fa',rose='#ffa5ba',petal='#f58fb3',suit=[fur,'#7ecc69','#f869a0'][n]
-  const ear=g('rotate(-12 66 64)',rect(45,3,39,73,20,fur)+rect(54,13,21,55,11,rose))
-  legs=feet('#f7cede');arms=paws(fur,rose,suit)
-  torso=body('#f6d8e2',white,n?coat(suit):'')
-  head=(f.look===3?'':pair(ear))+p('M30 103Q26 42 100 42T170 103Q174 144 100 144T30 103','#facfdf')+
-   p('M30 99Q26 42 100 42T170 99Q174 139 100 139T30 99',fur)+coachEyes(69,91,'#5a3b53')+blush(54,109)+
-   lipsAt(120,.83,'#633749')+rect(94,115,12,9,2,white)+pair(oval(91,111,10,7,'#fbe1ea'))+
-   p('M92 105Q92 98 100 103Q108 98 108 105Q108 109 100 113Q92 109 92 105','#fc738f')
-  if(n===1){
-   hat=p('M52 52L63 36Q71 26 100 26T137 36L148 52Z','#f2b448')+
-    p('M55 42Q100 37 145 42V54H55Z',leaf)+oval(100,56,63,10,'#ffda75')+flower(138,44,'#fff8de',.87)
-   accessory=pair(stroke('M65 132L77 154','#317fcb',11))+rect(66,147,68,33,10,'#4093e2')+
-    pair(circle(77,153,3.5,'#ffffa1'))+p('M89 159Q94 154 111 159L102 174Q100 177 98 174Z','#ff8539')+
-    stroke('M100 157L96 150M100 157L105 149','#98f15b',5)
-  }else if(n===2){
-   hat=p('M38 64Q51 40 80 45Q102 24 119 45Q145 40 163 64Q135 55 103 56Q70 55 38 64',leaf)+
-    flower(60,54,'#ff99b3')+flower(100,45,'#ff638b',1.3)+flower(140,54,'#ff99b3')
-   accessory=p('M69 147Q55 157 46 177Q55 191 77 181Q100 194 123 181Q145 191 154 177Q145 157 131 147Z',petal)+
-    pair(p('M100 153Q81 145 73 179Q88 182 100 170Z','#ffafce')+
-      p('M100 151C68 130 66 176 100 157Z','#d52d6c'))+circle(100,153,7,'#ffc7cf')
+  const fur='#fff7ff',rose='#ffa4ba',edge='#f5cddd',ink='#582c4b',candy='#ef4983'
+  const ear=tilt(66,64,-13,rect(45,4,39,71,20,fur)+rect(54,13,21,54,11,rose))
+  const flop=p('M119 61Q111 5 147 4Q176 4 178 34Q179 47 165 46Q156 46 148 32Q150 49 142 66Z',fur)+
+   p('M137 48Q146 19 154 24Q148 27 149 54Z',edge)+
+   p('M127 53Q123 8 150 16Q140 15 136 54Z',rose)
+  const ears=f.look===3?'':n===2?pair(ear):ear+flop
+  head=ears+p('M28 101Q28 40 100 40T172 101Q175 142 100 142T28 101',edge)+
+   p('M28 99Q28 40 100 40T172 99Q175 137 100 137T28 99',fur)+
+   gaze(69,91,ink,n===1?1:-1,n===1?3:-1,n===2?1:0,.94)+cheeks(48,110,'#ff94ae')+
+   grin(120,.91,ink)+rect(94,114,12,10,2,white)+pair(oval(91,111,11,7,'#fce0ea'))+
+   p('M92 105Q92 98 100 103Q108 98 108 105Q108 109 100 113Q92 109 92 105','#fb6184')
+  if(!n){
+   legs=tilt(69,178,-31,oval(69,178,17,21,edge)+oval(70,179,10,14,rose))+
+    tilt(136,182,-18,oval(136,182,22,12,edge))
+   torso=body(edge,white)
+   arms=pair(arm('M67 133Q42 160 20 139',fur,'M65 133L49 145'))
+  }else if(n===1){
+   lean=3
+   legs=feet(edge)
+   hat=p('M48 53Q54 23 99 23T152 53Z','#f2b340')+stroke('M54 43Q100 36 146 43',leaf,10)+
+    oval(100,54,73,11,'#ffcf62')+flower(63,43,'#fff8d2',1.28)
+   torso=body('#60c46e','',pair(stroke('M65 128L80 157','#347dd8',13))+rect(64,147,72,39,9,'#347dd8'))
+   arms=pair(stroke('M73 133Q38 150 56 166','#58be62',23))
+   const carrot=p('M43 166Q38 155 115 133Q137 127 143 150Q148 177 122 179Q50 182 43 166Z','#ff762c')+
+    p('M43 166Q38 155 115 133Q137 127 143 150Q110 165 43 166Z','#ff9d39')+
+    stroke('M87 147L91 156M110 166L113 175','#ed5a29',5)
+   front=tilt(104,153,-6,stroke('M135 153L172 137M136 152L149 124M135 153L171 156','#279756',13)+
+    stroke('M135 151L161 134','#89dc44',12)+carrot)+
+    tilt(67,158,28,oval(67,158,15,12,fur))+tilt(140,165,-25,oval(140,165,15,12,fur))
+  }else{
+   lean=-4
+   hat=p('M47 56Q77 25 110 45Q142 20 159 47Q136 62 119 54Q87 50 47 56','#44ae6c')+
+    flower(66,44,'#ff88a3')+flower(97,39,'#ff547c',1.3)+flower(127,44,'#ffa5b2')
+   legs=rect(98,161,19,33,10,edge)+oval(107,188,14,8,candy)+
+    tilt(65,162,-38,rect(30,153,50,19,10,edge)+oval(34,160,14,10,candy))
+   arms=arm('M68 131Q33 157 13 123',fur)+arm('M126 133Q154 149 174 117',fur)
+   torso=body('#ef528c')
+   cape=p('M68 134Q54 153 37 157Q42 184 76 172Q96 195 125 173Q159 181 164 160Q145 154 131 135Z','#fb608f')+
+    pair(p('M97 139Q84 167 57 163Q70 144 77 136Z','#ff95bb'))+p('M81 140Q100 202 119 140Z','#ffb4ce')
+   front=flower(100,149,'#db295b',.86)+tilt(169,119,15,stroke('M171 147L169 107',leaf,5)+
+    p('M172 125Q189 111 191 123Q184 135 172 132Z',leaf)+flower(169,97,'#f94a84',1.53)+circle(171,130,11,fur))
   }
-
  }else if(i===19){
-  const fur='#c57c43',amberFur='#df9954',coffee='#5b342a',suit=[fur,'#ffd536','#fffcf2'][n]
-  const ear=circle(48,43,24,fur)+circle(48,43,14,'#9a552f')
-  legs=feet('#9b552d');arms=paws(fur,'#f4b38a',suit)
-  torso=body(fur,'#f5c788',n?coat(suit):'')
-  head=pair(ear)+rect(26,25,148,114,54,fur)+rect(26,25,148,108,54,amberFur)+
-   pair(stroke('M59 57L72 54','#9a552f',6))+coachEyes(68,80,coffee)+blush(46,99,'#fb9879')+
-   oval(100,106,31,24,'#ffe4b2')+lipsAt(113,.88,coffee)+nose(97,coffee)
-  if(n===1){
-   back=pair(g('rotate(-31 39 154)',oval(42,146,19,33,'#a2deff')+oval(42,145,13,24,'#d3faff')))
-   hat=pair(stroke('M87 35Q80 13 66 12',coffee,5)+circle(66,12,9,'#ffbd23'))+
-    p('M35 48Q47 21 100 21T165 48Q100 29 35 48','#ffda27')+
-    circle(100,31,12,coffee)+star(100,31,.95,'#fff3a5')
-   torso=body(fur,null,coat('#ffda2a')+stroke('M52 139Q100 149 148 139M54 160Q100 170 146 160',coffee,11))
-  }else if(n===2){
-   hat=g('rotate(-7 100 30)',circle(71,22,17,'#f2f7ff')+circle(100,23,21,white)+circle(128,23,16,'#f9fcff')+
-    rect(65,22,70,20,4,white)+rect(63,34,74,12,5,'#d4e5ee')+rect(63,32,74,10,5,white))
-   accessory=stroke('M60 128Q100 153 140 128','#de3941',10)+
-    p('M95 143L83 161L96 158L100 152L106 163L117 161L105 142Z','#ef4653')+rect(92,137,16,12,5,'#ff6974')+
-    pair(circle(75,153,3.5,coffee)+circle(75,167,3.5,coffee))
+  const fur='#c47840',honey='#e9a05b',coffee='#5e3329',choc='#45252c',tan='#ffdeb0'
+  const ear=circle(46,43,25,fur)+circle(46,43,14,'#88432d')
+  head=pair(ear)+rect(24,24,152,116,54,fur)+rect(24,24,152,110,54,honey)+
+   pair(stroke('M57 53L71 50','#9a552f',7))+gaze(68,80,choc,n===2?3:n===1?-1:-4,n===2?2:4,n===2?1:0)+
+   cheeks(44,103,'#fa8f6b')+oval(100,108,34,25,tan)+
+   (n===1?lips(stroke('M90 115Q100 123 111 114',coffee,5)+oval(109,118,7,6,pink)):n===2?grin(115,.86,coffee):lips(stroke('M88 114Q100 124 112 114',coffee,5)))+nose(99,coffee)
+  if(!n){
+   legs=pair(oval(59,178,21,17,coffee)+oval(59,177,13,10,'#ebae70'))
+   torso=body(fur,tan)
+   arms=pair(arm('M68 126Q29 140 51 160',honey,'M63 130L46 144'))
+   if(!f.outfit)front=pair(tilt(66,150,-20,oval(66,150,18,13,honey)))
+  }else if(n===1){
+   lean=5
+   back=pair(tilt(39,151,-18,oval(34,132,22,43,'#7fdafa')+oval(34,133,16,34,'#b3f0ff')+
+    oval(41,162,16,23,'#89dfff')))
+   hat=pair(stroke('M91 35Q81 11 65 13',coffee,6)+circle(65,13,10,'#ffbd23'))+
+    p('M34 45Q47 21 100 21T166 45Q100 33 34 45','#ffe038')+circle(100,34,11,coffee)+star(100,34,10,'#fff3a5')
+   torso=body('#ffd132','',stroke('M50 137Q100 162 150 137M51 162Q100 185 149 162',choc,11))
+   legs=tilt(72,179,26,oval(72,179,20,12,choc))+tilt(135,177,-32,oval(135,177,21,12,choc))
+   arms=pair(stroke('M75 124L56 153',choc,23))
+   front=action('Honey',100,155,rect(69,143,62,44,20,'#ad4a19')+rect(68,135,64,12,6,'#9d421f')+
+    rect(68,134,64,11,5,'#ffb317')+rect(78,137,10,18,5,'#ffb317')+
+    rect(92,140,14,23,7,'#ffb317')+stroke('M98 146V152','#ffeb7d',4)+oval(102,172,15,7,'#f98d35')+pair(oval(63,159,15,12,honey)))
+  }else{
+   lean=-4
+   legs=feet(coffee)
+   hat=tilt(93,35,-6,circle(62,21,19,'#e6f3ff')+circle(93,22,22,white)+circle(123,23,18,white)+
+    rect(54,22,78,18,4,white)+rect(51,33,84,12,5,'#cfe6ef')+rect(51,30,84,11,5,white)+stroke('M74 27V32M100 24V32','#deedf4',5))
+   torso=body('#fffefa','',pair(circle(80,157,4,coffee)+circle(80,170,4,coffee)))
+   cape=stroke('M60 128Q100 155 140 128','#e23e44',11)+p('M93 141L89 160L100 153L109 160L107 141Z','#f73d4c')
+   arms=stroke('M128 135L152 167',white,20)+stroke('M65 129Q40 146 24 124',white,24)
+   const pancakes=[138,125,112].map((y,j)=>rect(130-j, y,62,17,8,'#bf5922')+rect(129-j,y-2,64,14,7,'#ffe6a0')).join('')
+   const syrup=rect(132,106,56,8,4,'#ee8c18')+rect(142,109,9,21,4.5,'#ee8c18')+rect(170,109,12,30,6,'#ee8c18')+
+    stroke('M174 115V123','#ffc834',3)+tilt(160,104,-7,rect(149,98,24,11,3,'#ffcc2b')+rect(149,98,24,5,2,'#fff787'))
+   front=oval(152,163,17,12,honey)+rect(122,153,76,10,5,'#479ad5')+pancakes+syrup+pad(20,116,honey,'#8a4a31')
   }
  }else if(i===20){
-  const moss='#1db67a',green='#71e563',lime='#cdffa0',suit=[moss,'#b158eb','#ffcf2e'][n]
-  legs=pair(oval(61,176,23,17,moss)+oval(66,187,23,8,green)+circle(45,187,7,green))
-  arms=paws(green,null,suit)
-  torso=body(moss,lime,n?coat(suit):'')
+  const moss='#16b67f',green='#70e260',lime='#d1ffab',ink='#163c46'
   const underHat=n===2||f.look&&![5,9].includes(f.look)
-  head=rect(21,49,158,86,42,moss)+rect(21,47,158,83,41,green)+(underHat?rect(80,31,40,25,8,green):'')+
-   pair(circle(63,59,34,green)+circle(63,58,24,'#fcfff0'))+coachEyes(63,59,'#153c40',18,30)+
-   p('M32 115Q42 136 100 135Q158 136 168 115C147 100 53 100 32 115',lime)+
-   pair(circle(94,85,2.8,'#29b574'))+blush(46,91,'#ff9987')+
-   lips(g('translate(100 101)',p('M-26 -5Q0 3 26 -5Q30 -6 29 -3Q23 17 0 17T-29 -3Q-30 -6 -26 -5','#264148')+
-    p('M-15 14Q0 0 15 14Q0 21 -15 14','#ff7289')))
-  if(n===1){
-   back=pair(p('M58 118Q41 142 23 166Q11 183 29 182Q69 181 100 164V119Z','#7f39ac')+
-    stroke('M49 147Q45 156 35 168','#9c52d0',6))
-   hat=p('M79 45L74 13L91 23L100 7L109 23L126 13L121 45Z','#ffcd39')+
-    rect(77,38,46,10,5,'#ffa823')+circle(74,13,5,'#ffcf4c')+circle(100,8,5,'#ffcf4c')+circle(126,13,5,'#ffcf4c')+
-    p('M100 24L107 32L100 40L93 32Z','#fa5984')
-   accessory=pair(stroke('M58 128Q72 148 100 145','#fff8df',15)+
-    stroke('M61 137Q78 153 100 151','#ffcd46',3))+
-    circle(100,148,11,'#ffc044')+circle(100,148,7,'#eb4b8c')+circle(100,168,4,'#ffda50')
-  }else if(n===2){
-   back=rect(13,15,174,128,61,'#f6a42f')
-   hat=p('M15 58Q17 6 100 6T185 58Q168 42 145 39Q109 37 100 48Q91 37 55 39Q32 42 15 58Z','#ffcb1e')+
-    p('M16 39Q100 12 184 39Q195 46 184 54Q100 29 16 54Q5 46 16 39Z','#e79323')+
-    p('M15 35Q100 8 185 35Q199 44 187 50Q100 23 13 50Q1 44 15 35Z','#ffe271')+
-    stroke('M56 32Q72 27 92 27','#fff5ae',5)
-   accessory=stroke('M100 136V180','#ef933b',4)+pair(rect(63,152,23,17,6,'#f89935')+rect(63,151,23,7,3,'#ffe888')+
-    p('M53 124L99 134L74 147Q64 144 53 124Z','#ffac1b'))+circle(100,147,5,'#fff6bf')
+  head=rect(19,49,162,87,44,moss)+rect(19,47,162,84,42,green)+(underHat?rect(80,31,40,25,8,green):'')+
+   pair(circle(63,59,35,green))+gaze(63,59,ink,n===1?2:-2,0,n===2?-1:0,1.31)+
+   p('M30 113Q39 136 100 135Q161 136 170 113Q100 92 30 113',lime)+
+   pair(circle(94,85,3,'#1aa968'))+cheeks(44,92,'#ff967c')+
+   (n===1?lips(stroke('M82 100Q104 118 126 95',ink,6)):grin(102,1.46,ink))
+  const foot=oval(60,182,25,10,green)+circle(37,183,8,green)+circle(48,186,8,green)+circle(60,186,8,green)
+  if(!n){
+   legs=pair(oval(51,170,27,19,moss)+foot)
+   torso=body(moss,lime)
+   arms=pair(arm('M66 125Q46 149 55 172',green,'M64 130L54 145',moss))
+   if(!f.outfit)front=pair(stroke('M77 139L75 173',green,17)+oval(73,173,15,8,green))
+  }else if(n===1){
+   lean=3
+   back=p('M76 102Q45 134 19 170Q39 192 173 169Q155 127 126 111Z','#733db4')+
+    stroke('M69 117L28 169Q60 176 85 165',golden,6)
+   legs=pair(oval(62,175,23,18,moss)+foot)
+   hat=p('M75 38L66 12L88 22L100 6L112 22L134 12L125 38Z','#ffda39')+
+    rect(74,32,52,10,5,'#ffa826')+pair(circle(67,11,5,'#ffcf4c'))+circle(100,6,5,'#ffcf4c')+
+    p('M100 18L108 27L100 36L92 27Z','#f64578')
+   torso=body('#a555e7','',stroke('M86 135V178M114 135V178',golden,4))
+   cape=pair(stroke('M55 126Q72 146 100 142','#fff8df',15))+circle(100,146,11,golden)+circle(100,146,7,'#ec4186')
+   arms=stroke('M65 129L35 147','#a555e7',23)+stroke('M134 127Q164 152 138 161','#a555e7',23)
+   front=oval(136,160,13,11,green)+tilt(34,136,-13,stroke('M34 175V87',golden,10)+circle(34,90,19,golden)+
+    circle(34,90,13,'#cf45a1')+circle(30,85,4,'#ffb4db')+rect(21,107,26,8,4,'#ef8b25')+oval(34,143,15,12,green))
+  }else{
+   lean=-3
+   back=rect(12,18,176,123,60,'#ffb42b')+stroke('M25 188Q44 173 63 188M149 181L158 172M160 188L177 183','#42c7fb',8)
+   hat=p('M15 56Q17 7 100 7T185 56Q154 29 100 42Q46 29 15 56Z','#ffd036')+
+    p('M15 35Q100 8 185 35Q199 44 187 50Q100 23 13 50Q1 44 15 35Z','#ffe46e')+
+    stroke('M58 32Q72 27 91 27','#fff7b9',5)
+   torso=body('#ffcf29','',stroke('M100 121V184','#f18724',4)+pair(rect(64,149,22,18,5,'#ff9b29')+rect(64,148,22,7,3,'#ffec7c')))
+   arms=pair(stroke('M61 128L40 148','#ffc92d',24))
+   legs=tilt(65,172,25,rect(53,147,22,40,6,'#378adc')+rect(27,172,48,20,10,'#47b3f6'))+
+    tilt(132,164,-33,rect(117,147,22,37,6,'#378adc')+rect(117,168,48,20,10,'#47b3f6'))
+   const canopy=p('M3 107Q3 50 58 50T113 107Q89 88 77 107Q60 86 39 107Q22 88 3 107','#186cdc')+
+    p('M39 107Q39 61 58 50Q77 67 77 107Q60 86 39 107','#53cffa')+
+    stroke('M22 77Q26 70 32 68','#82dcff',5)
+   front=tilt(43,146,-3,stroke('M43 155Q43 174 62 163M43 156V124',ink,7)+
+    g('translate(3 60) scale(.65)',canopy)+oval(43,145,14,12,green))+oval(160,148,14,12,green)
   }
  }else if(i===21){
-  const yellow='#ffda39',orange='#ff9229',sun='#ffb521',suit=[yellow,'#975034','#ff615b'][n]
-  legs=pair(p('M87 175Q96 194 83 194H46Q37 192 45 184Q51 178 68 177L70 170Z',orange))
-  const wing='M66 126Q44 132 23 108Q7 97 8 117Q9 127 17 133Q21 151 53 150Q69 149 66 126'
-  const rest='M138 127C171 123 184 143 184 159Q183 166 172 164Q145 165 133 146'
-  const sleeve=sleeveColor(f.outfit)||(n===1?suit:null)
-  arms=wavePaw(p(wing,yellow)+(sleeve?trimmed(wing,p('M28 153Q44 146 45 120H74V156Z',sleeve)):''))+
-   p(rest,sun)+(sleeve?trimmed(rest,p('M133 122H169Q166 148 149 160H128Z',sleeve)):'')
-  torso=body(sun,'#fff8c3',n?coat(suit):'')
-  head=p('M24 92Q24 24 100 24Q176 24 176 92Q176 135 100 135T24 92',yellow)+
-   (n||f.look&&f.look!==5?'':p('M91 30Q72 6 84 6Q98 8 102 20Q112 1 122 8Q127 12 111 32Z',yellow))+
-   coachEyes(66,73,'#412935',16,29)+blush(48,91,'#ff9b57')+
-   lips(p('M67 102Q67 121 100 121T133 102','#f27424')+
-    p('M69 97Q100 79 131 97Q151 107 132 111Q100 106 68 111Q49 107 69 97',orange)+
-    stroke('M77 98Q82 95 89 95','#ffbd44',4))
-  if(n===1){
-   const glass=rect(52,15,43,34,15,'#814329')+rect(55,17,37,28,13,'#ffd59a')+rect(59,21,29,20,10,'#2c6996')+
-    stroke('M66 32L71 27','#7cdbfc',4)
-   hat=p('M24 78Q24 8 100 8T176 78Q154 45 100 45Q46 45 24 78','#9b5637')+
-    pair(rect(17,58,18,34,9,'#673224')+rect(18,62,10,24,5,'#ffcc88'))+
-    stroke('M36 52Q100 12 164 52','#6a3426',10)+pair(glass)
-   accessory=stroke('M100 140V182','#663223',4)+pair(p('M61 124L91 135L98 169L70 149Z',cream))+
-    stroke('M66 128Q100 145 134 128','#e8414a',12)+
-    p('M106 141Q93 169 68 162L80 156L74 150Q94 152 96 139Z','#ff5a52')+rect(94,133,15,13,5,'#ff6858')
-  }else if(n===2){
-   hat=p('M37 46Q45 9 100 9T163 46Z','#fa4347')+oval(100,10,8,4,'#ce2549')+
+  const yellow='#ffda39',orange='#ff9229',sun='#ffb521',ink='#422838',red='#f6424b'
+  const beak=lips(p('M66 102Q66 125 100 125T134 102','#ed7627')+
+    (n===1?'':p('M71 102Q71 119 100 119T129 102','#88343c')+oval(100,115,13,5,'#ff7c78'))+
+    p('M69 97Q100 78 131 97Q150 106 133 110Q100 105 67 110Q50 106 69 97',orange)+
+    stroke('M79 98Q84 95 90 95','#ffca4e',4))
+  head=p('M23 92Q23 24 100 24Q177 24 177 92Q177 135 100 135T23 92',yellow)+
+   (n||f.look&&f.look!==5?'':p('M94 30Q66 5 81 5Q98 6 103 20Q111 2 123 8Q128 13 111 32Z',yellow))+
+   gaze(66,73,ink,n===1?-3:3,1,n===2?-1:0)+cheeks(43,94,'#ff9870')+beak
+  if(!n){
+   const wing='M65 125Q42 135 20 111Q6 103 8 120Q10 152 53 151Q70 149 65 125'
+   const rest='M138 127C171 123 184 143 184 159Q183 166 172 164Q145 165 133 146'
+   arms=wavePaw(p(wing,yellow)+(sleeve?trimmed(wing,p('M28 153Q44 146 45 120H74V156Z',sleeve)):''))+
+    p(rest,sun)+(sleeve?trimmed(rest,p('M133 122H169Q166 148 149 160H128Z',sleeve)):'')
+   legs=tilt(62,166,28,rect(63,146,16,34,8,orange)+rect(21,164,55,22,11,orange))+
+    p('M113 170Q107 194 117 194H157Q166 191 155 184Q146 178 135 178V165',orange)
+   torso=body(sun,'#fff8c3')
+  }else if(n===1){
+   lean=-4
+   back=p('M100 120Q136 135 194 109L185 125L199 136Q163 151 105 136Z','#df213f')
+   const lens=rect(47,15,47,34,15,'#ffc168')+rect(51,19,39,26,11,'#226195')+stroke('M60 34L69 25','#71e1f9',5)
+   hat=p('M22 78Q22 6 100 6T178 78Q163 45 100 45Q37 45 22 78','#9b5637')+
+    pair(rect(15,58,18,36,9,'#673224')+rect(16,62,10,24,5,'#ffce82'))+
+    stroke('M31 57Q62 31 100 31T169 57','#6a3426',11)+pair(lens)
+   torso=body('#a75330')
+   cape=stroke('M54 124Q100 147 146 124',red,14)
+   const plane=pair(p('M91 151L19 136Q0 137 11 151L75 173Z','#c42c43')+
+    p('M90 149L21 133Q3 133 11 145L71 161Z','#ff6350')+stroke('M28 137L21 149','#ffe068',7))+
+    rect(63,136,74,52,23,'#e53341')+rect(62,134,76,46,22,'#ff614e')+
+    circle(100,159,23,'#fbd25b')+circle(100,159,17,'#733456')+
+    action('PlaneProp',100,159,[0,120,240].map(a=>tilt(100,159,a,rect(94,125,12,36,6,'#d3f7ff'))).join(''))+circle(100,159,10,'#ed8a35')
+   front=tilt(100,157,-7,plane+pair(oval(57,139,14,10,yellow)))
+  }else{
+   lean=-2
+   hat=p('M37 46Q45 9 100 9T163 46Z',red)+oval(100,10,8,4,'#ce2549')+
     p('M27 47Q100 25 173 47Q174 56 165 55Q100 42 35 55Q26 56 27 47','#d42440')+
     rect(90,23,20,7,2,white)+rect(96.5,17,7,19,2,white)
-   accessory=stroke('M39 149C27 182 173 182 161 149','#d8394c',26)+stroke('M39 146C27 178 173 178 161 146','#ff5451',24)+
-    pair(p('M53 144Q62 152 77 152L72 175Q57 173 43 167Z',white)+
-     stroke('M34 146Q36 141 41 142','#ff9b95',5))+stroke('M88 163H112','#ff9488',4)
+   legs=pair(oval(72,181,24,12,orange))
+   torso=body('#3bb4df')
+   arms=stroke('M71 137Q31 175 21 116',sun,24)+stroke('M135 139Q168 158 172 127',sun,24)
+   front=tilt(100,156,7,stroke('M38 149C28 183 172 183 162 149','#d6314a',29)+
+    stroke('M38 145C28 178 172 178 162 145','#ff514b',27)+
+    pair(p('M53 142Q62 151 78 153L72 178Q57 177 43 166Z',white)+
+     stroke('M32 144Q34 139 40 140','#ff9b95',5))+oval(151,149,18,12,yellow))+
+    p('M11 124Q-4 99 24 77Q38 65 43 78L34 93Q52 90 43 105L27 128Z',sun)+
+    p('M10 117Q1 95 26 75Q40 65 39 81L27 96Q46 89 39 102L23 120Z',yellow)
   }
  }else if(i===22){
-  const fur='#cb8150',tan='#f1ac6f',silk='#fff1d4',cocoa='#653736',suit=[fur,'#238978','#a359c8'][n]
-  legs=feet(cocoa)
-  arms=paws(cocoa,null,suit)
-  torso=body(fur,silk,n?coat(suit):'')
-  const ear=p('M53 91Q7 81 12 41Q35 38 63 60Z',fur)+p('M45 78Q23 68 22 51Q41 54 53 64Z','#ffb5a3')
-  const antler=stroke('M73 51Q45 34 49 13M52 32Q31 30 28 18M60 39Q72 30 71 14','#945038',10)
-  head=pair(antler+ear)+rect(35,32,130,107,49,fur)+rect(35,32,130,102,49,tan)+
-   p('M99 126Q71 93 52 115Q66 138 100 138Q134 138 148 115Q129 93 99 126',silk)+
-   pair(oval(73,57,4,6,silk)+oval(89,47,3.8,5.6,silk)+circle(93,65,3,silk))+
-   coachEyes(68,86,cocoa)+blush(52,106,'#ff9f8c')+oval(100,111,24,22,silk)+lipsAt(117,.73,cocoa)+nose(103,cocoa)
-  if(n===1){
+  const fur='#c58049',tan='#ee9e5f',silk='#fff2cf',cocoa='#693538',pine='#168276'
+  const ear=p('M53 91Q5 78 10 40Q36 37 63 60Z',fur)+p('M45 78Q21 67 20 51Q41 53 53 64Z','#ffb7a7')
+  const antler=stroke('M73 51Q45 34 49 12M52 32Q31 30 28 18M60 39Q72 30 71 14','#84412f',10)
+  head=pair(antler+ear)+rect(33,32,134,108,49,fur)+rect(33,32,134,103,49,tan)+
+   p('M100 118Q71 93 48 113Q63 138 100 138Q137 138 152 113Q129 93 100 118',silk)+
+   pair(oval(73,56,4,6,silk)+oval(90,46,4,6,silk)+circle(93,64,3.4,silk))+
+   gaze(68,86,'#4e2b2d',n===1?-2:3,1,n===1?-1:0,.96)+cheeks(49,107,'#ff8b7a')+
+   oval(100,114,26,22,silk)+grin(119,.78,cocoa)+nose(104,cocoa)
+  if(!n){
+   legs=tilt(76,181,9,rect(62,158,28,36,12,cocoa))+tilt(129,169,-38,rect(118,152,25,36,10,cocoa))
+   if(!f.outfit)front=tilt(130,156,39,rect(114,132,23,51,11,fur)+rect(114,134,23,21,10,cocoa))
+   torso=body(fur,silk)
+   arms=arm('M66 127L43 153',cocoa,'M66 127L54 142',fur)+(f.outfit?arm('M137 127L164 146',cocoa,'M137 127L150 138',fur):'')
+  }else if(n===1){
+   lean=-3
+   back=p('M93 124Q142 150 192 107L188 124L197 139Q157 159 97 137Z','#d72f52')+
+    stroke('M169 125L174 145','#fff3d8',9)
+   legs=feet(cocoa)
    hat=p('M133 46Q113 42 105 19Q126 17 133 46M132 45Q151 16 167 36Q159 52 132 45',leaf)+
     circle(126,44,9,'#cc2241')+circle(141,46,8,'#f34457')+circle(135,34,8,'#ff6060')
-   torso=body(fur,null,coat(suit)+stroke('M58 160L70 170L82 160L94 170L106 160L118 170L130 160L142 170',cream,7))
-   accessory=stroke('M60 130Q100 154 140 130','#da3545',13)+
-    circle(100,150,14,'#ffb62b')+circle(100,148,12,'#ffda39')+stroke('M100 153V161','#cf782b',3)+circle(100,152,4,'#9b552d')
-  }else if(n===2){
-   hat=pair(stroke('M51 64Q51 32 92 31','#298e64',6)+flower(58,44,'#fd8baa',1.02)+flower(78,32,'#fff5db',.82))+
-    flower(100,29,'#c396ff',1.12)
-   accessory=pair(p('M100 144Q91 158 67 158Q53 146 63 121Q91 121 100 144','#f2c3fc'))+
-    flower(100,149,'#ff9caf',.92)+circle(100,168,3.4,'#ffe799')
+   torso=body(pine,'',stroke('M54 158L68 170L84 158L100 170L116 158L132 170L146 158',cream,7))
+   arms=arm('M60 141L31 131',cocoa,'M60 141L44 137',pine)+arm('M142 130L169 151',cocoa,'M139 128L152 140',pine)
+   cape=stroke('M57 127Q100 156 143 127','#e93c51',15)
+   const bell=rect(31,83,11,44,6,'#a0522d')+circle(36,159,10,'#c56c2d')+
+    p('M8 151Q15 145 16 127Q17 108 36 108T56 127Q57 145 64 151Z','#ffca33')+
+    rect(6,147,60,12,6,'#ff990c')+stroke('M24 134Q24 122 31 121','#fff8b7',6)+oval(36,101,14,11,cocoa)
+   front=action('Bell',38,101,tilt(36,128,8,bell))
+  }else{
+   lean=3
+   legs=feet(cocoa)
+   hat=pair(stroke('M49 62Q56 30 92 31','#298e64',7)+flower(58,46,'#fd8baa',1.17)+flower(78,33,'#fff5db',.9))+
+    flower(100,28,'#c396ff',1.3)
+   torso=body('#985bd5')
+   arms=pair(arm('M69 132Q42 149 54 164',cocoa,'M69 132L53 153','#ad72ec'))
+   cape=pair(p('M100 144Q91 158 67 158Q53 146 63 121Q91 121 100 144','#f2c3fc'))
+   const sprout=stroke('M148 159Q149 136 171 117',leaf,7)+
+    p('M153 141Q128 143 125 126Q148 123 153 141',leaf)+p('M154 142Q162 126 188 132Q176 146 154 142','#74bf47')+
+    g('translate(173 111) scale(.83)',[0,45,90,135,180,225,270,315].map(a=>tilt(0,0,a,oval(0,-14,8,13,'#ffcd30'))).join('')+
+     circle(0,0,13,'#9e5029')+circle(-4,-4,3,'#d97a33'))
+   const pot=p('M119 150H175L169 177Q168 184 161 184H133Q126 184 125 177Z','#cf562b')+
+    rect(115,145,64,13,5,'#ff9555')+p('M136 158H159L157 184H140Z','#f57639')
+   front=action('Flower',148,146,sprout)+pot+oval(120,164,14,12,cocoa)+oval(174,162,14,12,cocoa)
   }
  }
- if(f.specs&&![2,4].includes(f.specs))head=scope('covered',head)
- const shade=trimmed(woodsTorso,p('M46 162Q100 193 154 162V190H46Z','#54194116'))
- const outfit=torso+woodsExtras(i,f,'body')+shade+accessory
- return back+legs+scope('breathing',arms+outfit+`<g class="headMotion" style="transform-origin:100px 122px">${head+hat+woodsExtras(i,f,'head')}</g>`)
+ if(f.hood)return head
+ const shade=trimmed(woodsTorso,p('M46 162Q100 192 154 162V190H46Z','#54194116'))
+ const clothes=torso+woodsExtras(i,f,'body')+shade+cape
+ const face=tilt(100,104,lean,head+hat+woodsExtras(i,f,'head'))
+ return back+legs+scope('breathing',arms+clothes+'<g class="headMotion" style="transform-origin:100px 122px">'+face+'</g>'+front)
 }
 
 // Safari and city coaches. Geometry is local to the unscaled 200 × 200 stage.
@@ -549,259 +763,342 @@ function safariExtras(i,f,part){
  if(f.specs)gear+=g(`translate(100 ${eye}) scale(${gap/27} 1) translate(-60 -49)`,glassesArt(f.specs,0))
  return gear
 }
+
+// Eyelids, brows and gaze can change with the activity. Clear frames use a
+// smaller version of the same eyes. Opaque frames replace the eyes entirely.
+function safariGaze(i,f,ink,dx=0,dy=0,pose=''){
+ if(f.specs&&f.specs!==2&&f.specs!==4)return ''
+ const [gap,y]=[[32,75],[27,75],[33,76],[28,76],[33,74],[33,78],[32,73]][i-23]
+ const lid=i===23?white:ink
+ const eye=side=>{
+  const shift=dx-side*2
+  const pupil=rect(shift-10,dy-13,20,28,10,ink)+circle(shift-4,dy-6,4,white)
+  const wink=stroke('M-12 4Q0 -11 12 4',lid,7)
+  let shape=rect(-17,-20,34,40,17,white)+pupil
+  if(pose==='wink'&&side===1)shape=wink
+  if(pose==='sleep')shape=stroke('M-12 1Q0 13 12 1',lid,6)
+  if(pose==='focus')shape+=g('scale('+side+' 1)',stroke('M-12 -12Q2 -13 15 -20',ink,6))
+  if(pose==='brow')shape+=g('scale('+side+' 1)',stroke('M-6 -24Q1 -28 10 -26',ink,5))
+  return g('translate('+(100+side*gap)+' '+y+')'+(f.specs?' scale(.85)':''),shape)
+ }
+ return eyes(eye(-1)+eye(1))+eyeReactions(100-gap,y,lid,100)
+}
 function safariCoach(i,n=0,f={}){
  if(n)f={}
- const both=a=>paired(a,100)
- const cream='#fff4d7',yellow='#ffcb43',navy='#27324a',rose='#ff8789'
- const star=(x,y,size,color=yellow)=>g('translate('+(x-size/2)+' '+(y-size/2)+') scale('+(size/48)+')',p(gemstar,color))
- const dot=(x,y,size,color=white)=>g('translate('+x+' '+y+') scale('+size+')',p(sparkle,color))
+ const pair=a=>paired(a,100)
  const tilt=(x,y,a,art)=>g('rotate('+a+' '+x+' '+y+')',art)
- const pink=(x,y,color=rose)=>both(oval(x,y,9,5,color))
- const nose=color=>p('M91 92C91 87 109 87 109 92Q109 96 100 101Q91 96 91 92Z',color)
- const grin=(color,wide=1)=>lips(g('translate(100 105) scale('+wide+')',
-  p('M-13 0Q0 3 13 0C13 17 -13 17 -13 0',color)+p('M-8 9Q0 2 8 9Q0 15 -8 9','#fe787b')))
- const whisker=(x,y,color)=>both(g('translate('+x+' '+y+')',stroke('M0 0L-17 -3M0 6L-15 11',color,3)))
- const leaf=(x,y,a,color)=>g('translate('+x+' '+y+') rotate('+a+')',p('M0 0Q-4 -21 20 -22Q20 -3 0 0Z',color))
- const collar=(a,b)=>p('M66 119L100 149L134 119Z',a)+both(p('M65 121L100 149L78 144L75 133Z',b))
- const tie=(color,center)=>p('M100 141Q71 119 77 149Q78 157 100 145Q122 157 123 149Q129 119 100 141Z',color)+circle(100,143,7,center)
- const zip=(color)=>stroke('M100 129V181',color,4)+rect(96,144,8,12,3,white)
- const body=(fur,paw,bib,coat='',detail='',sleeve=coat)=>{
-  const back=p(safariTorso,coat||fur)
-  const chest=trimmed(safariTorso,coat?detail:oval(100,152,33,30,bib))
-  const shade=trimmed(safariTorso,p('M48 162Q100 186 152 162V190H48Z','#33295514'))
-  const cuff=f.outfit?sleeveColor(f.outfit):sleeve
-  const arm=stroke('M65 130Q49 142 53 157',paw,22)+(cuff?stroke('M65 130Q57 137 55 144',cuff,25):'')
-  return back+chest+safariExtras(i,f,'body')+shade+both(arm)
- }
- const feet=(color,pads='')=>both(rect(61,165,34,29,13,color)+(pads?oval(77,186,15,8,pads):''))
- const headShape='M28 86C28 39 56 20 100 20S172 39 172 86Q172 134 100 134T28 86Z'
- const patches=color=>p('M28 84Q44 91 68 88Q100 68 132 88Q156 91 172 84Q172 134 100 134T28 84Z',color)
- const stripes=(color)=>both(
-  p('M25 70Q47 72 50 82Q38 85 26 81M26 91Q41 90 47 94Q42 101 26 101Z',color)+
-  p('M69 18L85 18Q85 42 79 46Q72 42 69 18Z',color))+
-  p('M91 16H109Q107 49 100 53Q93 49 91 16Z',color)
- let legs='',tail='',bodyArt='',head='',hat='',extras='',front=''
+ const at=(x,y,art,k=1)=>g('translate('+x+' '+y+') scale('+k+')',art)
+ const milk='#fff4d9',yellow='#ffca33',red='#f74254',navy='#23314c',pink='#ff8287'
+ const star=(x,y,size,color=yellow)=>at(x-size/2,y-size/2,p(gemstar,color),size/48)
+ const dot=(x,y,k,color=white)=>at(x,y,p(sparkle,color),k)
+ const leaf=(x,y,a,c,k=1)=>tilt(x,y,a,at(x,y,p('M0 0Q-6 -26 25 -28Q27 -5 0 0Z',c),k))
+ const blush=(x,y,c=pink)=>pair(oval(x,y,10,5,c))
+ const nose=(x,y,c,k=1)=>at(x,y,p('M-11 -2C-11 -10 11 -10 11 -2Q10 2 3 6Q0 8 -3 6Q-10 2 -11 -2',c),k)
+ const smile=(x,y,c,k=1,fang=false)=>lips(at(x,y,
+  p('M-16 -4Q0 -1 16 -4C17 -4 16 13 0 13S-17 -4 -16 -4',c)+
+  (fang?paired(p('M-13 -3L-9 4L-5 -3Z',white),0):'')+
+  p('M-10 10Q0 1 10 10Q0 17 -10 10','#ff7285'),k))
+ const paw=(x,y,a,c,pad)=>tilt(x,y,a,oval(x,y,16,18,c)+
+  (pad?at(x,y,oval(0,5,8,6,pad)+circle(-8,-4,3,pad)+circle(0,-8,3,pad)+circle(8,-4,3,pad)):''))
+ const foot=(x,y,a,c,top='')=>tilt(x,y,a,rect(x-18,y-14,36,28,13,c)+(top?oval(x,y+5,15,8,top):''))
+ const feet=(c,top='')=>pair(foot(76,181,-6,c,top))
+ const sleeve=f.outfit?sleeveColor(f.outfit):''
+ const arm=(d,c,start='',clothColor=sleeve)=>stroke(d,c,24)+(clothColor&&start?stroke(start,clothColor,27):'')
+ const body=(c,art='')=>p(safariTorso,c)+trimmed(safariTorso,art)+safariExtras(i,f,'body')+
+  trimmed(safariTorso,p('M45 157Q100 187 155 157V189H45Z','#24174316'))
+ const tummy=c=>oval(100,155,34,29,c)
+ const clipHead='M27 83C27 40 55 18 100 18S173 40 173 83Q173 133 100 133T27 83Z'
+ let tail='',rear='',legs='',chest='',arms='',head='',hat='',front='',lean=0
  if(i===23){
-  // Round panda ears and teardrop eye patches.
-  const charcoal='#30394b',fur='#fffbef'
-  legs=feet(charcoal)
-  const ears=both(circle(45,34,26,charcoal)+circle(45,34,14,'#59647c'))
-  const mask=both(tilt(66,77,26,oval(66,77,21,26,charcoal))+
-   oval(68,75,12,15,white))
-  head=ears+p(headShape,fur)+mask+coachEyes(68,75,'#182238',13,21)+
-   pink(45,97,'#ffac9e')+nose(charcoal)+grin(charcoal,.9)
+  const ink='#202b46',black='#2b3955',snow='#fffbef'
+  head=pair(circle(43,32,26,black)+circle(43,32,13,'#526180'))+p(clipHead,snow)+
+   pair(tilt(66,76,24,oval(66,76,24,29,black)))+
+   safariGaze(i,f,ink,n===1?-3:0,n===2?3:0,n===1?'wink':'')+
+   blush(43,99,'#ffabb0')+nose(100,94,ink,.91)+smile(100,107,ink,n===2?.82:1)
+  legs=pair(tilt(68,176,-24,oval(68,176,20,20,black)+oval(68,180,11,10,'#57627b')))
   if(n===1){
-   const green='#499e51'
-   bodyArt=body(fur,charcoal,fur,green,collar('#fff6c8','#abdc66')+
-    stroke('M80 165L110 136M93 172L122 144','#358653',7),'#76bd4e')
-   hat=tilt(100,34,-5,stroke('M40 50Q100 24 160 50','#8bc84c',13)+
-    p('M76 35Q98 30 138 37Q122 53 84 46Z',green)+
-    leaf(107,34,-57,'#62b841')+leaf(105,34,12,'#a7d943'))
-   front=tilt(47,150,-15,rect(39,115,14,67,6,'#add849')+
-    stroke('M39 137H53M39 163H53','#699c3e',4)+leaf(46,129,-82,'#4eac48')+
-    leaf(46,126,-46,'#8acd47')+oval(54,151,14,11,charcoal))
+   lean=2
+   const jade='#13876e'
+   chest=body(jade,p('M65 126L103 159L135 124Z','#f1f8cb')+stroke('M131 126L81 175','#79cd75',12)+stroke('M52 166Q101 179 148 166','#104f57',10))
+   hat=stroke('M35 50Q100 27 165 50',jade,13)+leaf(105,39,-55,'#4fbb59',.84)+leaf(106,37,0,'#a6da52',.89)
+   arms=arm('M61 133L43 151',black,'M61 133L53 141',jade)+arm('M136 133Q152 153 131 161',black,'M136 133L145 146',jade)
+   front=tilt(40,140,-16,rect(30,87,20,103,9,'#8aca46')+rect(33,93,5,89,2,'#c6ee70')+
+    [111,165].map(y=>rect(27,y,26,7,3,'#349855')).join('')+leaf(39,112,-65,'#52b74d',.79)+leaf(44,109,13,'#92d647',.75))+
+    tilt(44,147,-12,rect(27,135,34,25,12,black)+stroke('M34 143L49 140','#526180',3.5))+
+    oval(127,158,17,13,black)
   }else if(n===2){
-   bodyArt=body(fur,charcoal,fur,'#fffdf8',stroke('M108 130V182','#d7e1e6',4)+
-    [151,166].map(y=>both(circle(90,y,3,charcoal))).join(''),'#dee8ee')
-   extras=stroke('M70 131Q100 146 130 131','#ec5149',10)+
-    p('M99 139L90 151L100 158L107 143L117 152L121 142Z','#df413d')+
-    rect(120,146,52,29,9,'#d68739')+rect(120,151,52,10,4,'#f4b459')+
-    p('M124 148Q126 141 135 138Q142 136 146 128Q149 136 158 138Q167 141 168 148Z','#fff1c7')+
-    stroke('M146 137V142M136 140L134 143M156 140L158 143','#e3af6b',3)+
-    rect(117,145,58,7,3.5,'#ffca6b')+oval(135,169,12,8,charcoal)
-   hat=tilt(100,30,3,rect(58,18,84,36,10,'#dbeaf2')+
-    rect(59,17,82,32,9,white)+both(circle(68,27,18,white))+circle(100,27,21,white)+
-    both(stroke('M83 26L85 36','#dee8eb',4))+rect(58,42,84,5,2,'#ff7163'))
-  }else bodyArt=body(charcoal,charcoal,fur)
+   lean=-3
+   hat=rect(53,23,94,29,10,'#d6e6f1')+pair(circle(67,27,20,white))+circle(100,26,22,white)+
+    rect(54,22,92,25,8,white)+pair(stroke('M83 23L85 35','#d6e6f1',5))+rect(55,42,90,6,3,red)
+   chest=body(white)
+   arms=pair(arm('M60 134Q38 154 60 169',black,'M60 133L48 150','#c0d6e7'))
+   // An oversized steamed dumpling, served in a round bamboo basket.
+   front=oval(100,157,53,15,'#b56937')+
+    p('M56 157C56 137 85 142 96 126Q100 120 104 126C116 142 144 137 144 157Q101 171 56 157Z','#fff0c7')+
+    pair(stroke('M94 136Q88 139 87 144','#e5b877',4))+stroke('M100 135V142','#e5b877',4)+
+    p('M47 155Q100 167 153 155L149 178Q100 194 51 178Z','#d98838')+stroke('M49 156Q100 169 151 156','#ffa74a',9)+
+    stroke('M55 173Q100 185 145 173','#ffbf65',5)+pair(tilt(50,166,-17,oval(50,166,14,12,black)))
+  }else{
+   chest=body(black,tummy(snow))
+   arms=arm('M136 136Q152 148 133 156',black,'M136 136L144 142')+
+    wavePaw(arm('M63 136Q38 151 24 116',black,'M63 136L50 140')+paw(23,113,-25,black,'#ff9ba5'))
+  }
  }
  if(i===24){
-  const mane='#cf522b',fur='#ffbd4b',dark='#71341e'
-  legs=feet('#f59836',cream)
-  tail=stroke('M134 165Q179 182 177 148','#f69432',11)+
-   p('M175 155Q156 140 174 126Q188 119 189 110Q203 142 175 155Z',mane)
-  let locks=''
-  for(let k=0;k<12;k++)locks+=g('rotate('+30*k+' 100 75)',oval(100,27,25,22,'#e8682e'))
-  const ruff=g('translate(100 75) scale(1.18 1) translate(-100 -75)',locks)
-  const ears=both(circle(55,42,16,fur)+circle(55,42,9,'#dd7943'))
-  head=ruff+ears+rect(42,31,116,102,44,fur)+
-   p('M78 31Q99 28 111 20Q114 32 103 41L97 37L84 43Z','#ef8b27')+
-   oval(100,105,34,24,cream)+pink(57,94,'#fb896b')+coachEyes(73,75,dark,14,23)+
-   grin(dark,1.2)+nose(dark)+both(circle(77,101,2,'#d69855')+circle(82,105,2,'#d69855'))
+  const fur='#ffc14d',mane='#ed672d',dark='#633021',gold='#ec9d16'
+  tail=stroke('M132 168Q174 189 177 143','#f6a136',11)+p('M176 156Q145 140 184 112Q202 145 176 156Z','#d65326')
+  const ruff='M22 84Q5 50 38 41Q43 11 76 20Q104 -6 128 19Q165 10 165 42Q196 50 178 82Q191 109 157 118Q135 148 100 136Q62 147 45 119Q10 116 22 84Z'
+  head=p(ruff,mane)+pair(circle(53,43,18,fur)+circle(53,43,10,'#ed8442'))+
+   rect(41,31,118,101,46,fur)+p('M77 31Q90 36 122 17Q125 36 103 45L101 37Q94 44 83 43Z','#f39126')+
+   oval(100,108,35,23,milk)+blush(57,97,'#f98d68')+
+   safariGaze(i,f,dark,n===2?-4:1,n===1?-1:1,n===2?'wink':'')+
+   nose(100,94,dark,1.08)+pair(circle(78,106,2,'#dc9658')+circle(82,111,2,'#dc9658'))+
+   (n===2?lips(oval(100,109,9,7,dark)):smile(100,108,dark,1.08,true))
+  legs=feet('#ec9037',milk)
   if(n===1){
-   const robe='#a24087'
-   tail+=p('M59 113Q54 149 26 172Q100 194 174 172Q146 149 141 113Z','#923173')
-   bodyArt=body(fur,fur,cream,robe,p('M71 122L100 180L129 122Z','#df5264')+
-    both(stroke('M74 132L93 180','#ffc14b',5)),'#ce4270')
-   extras=stroke('M62 140Q100 164 138 140',white,12)+both(circle(69,145,7,white)+circle(82,150,7,white))+
-    circle(100,152,11,yellow)+circle(100,152,7,'#15bfa7')+circle(97,149,2,'#a5f9df')
-   hat=tilt(100,32,-5,p('M64 14L84 27L100 10L116 27L136 14L130 46H70Z',yellow)+
-    [64,100,136].map((x,j)=>circle(x,j===1?10:14,4.5,'#ffde67')).join('')+
-    rect(68,39,64,9,4,'#ffec8e')+p('M100 23L108 33L100 43L92 33Z','#00bca7')+
-    p('M100 23V33H92Z','#95ffe2'))
+   lean=2
+   rear=p('M53 105Q54 145 19 177Q100 190 176 172Q143 147 145 111Z','#7626a2')
+   chest=body('#a048c0',p('M68 129L100 180L132 129Z','#ee5466')+pair(stroke('M73 134L96 180',yellow,6)))
+   arms=arm('M63 134L36 153',fur,'M63 134L51 143','#9c3db4')+arm('M135 135Q154 154 138 159',fur,'M135 135L145 145','#9c3db4')
+   hat=p('M62 15L82 26L100 10L118 26L138 15L131 48H69Z',yellow)+
+    pair(circle(62,14,5,'#ffe16c'))+circle(100,10,5,'#ffe16c')+rect(68,39,64,10,5,'#fff093')+
+    p('M100 23L110 34L100 45L90 34Z','#19b4ad')+p('M100 23V34H90Z','#71f7d6')
+   front=stroke('M62 132Q102 161 138 132',white,14)+circle(100,147,12,yellow)+circle(100,147,7,'#15bfa7')+
+    tilt(32,149,-8,rect(27,115,10,70,5,gold)+star(32,107,52,yellow)+circle(32,108,9,'#00b89c')+circle(29,105,3,'#91f9e1'))+
+    oval(36,151,15,12,fur)
   }else if(n===2){
-   bodyArt=body(fur,fur,cream,'#2d406a',p('M74 124L100 170L126 124Z',white)+
-    both(p('M62 132L88 137L100 172L72 152L81 150Z','#5875a0')),'#42618b')
-   extras=g('translate(0 8)',tie('#ef4e56','#b3303a'))
-   hat=tilt(100,30,6,rect(60,10,80,39,14,navy)+rect(60,30,80,12,2,'#ee5254')+
-    rect(43,39,114,11,6,'#3b4d68')+p('M126 35Q126 13 148 10Q145 35 126 35Z','#6dd1d0'))
-   front=tilt(52,157,9,stroke('M70 152H44V162Q44 169 50 169H65Q70 169 70 164V152','#e9a328',6)+
-    p('M73 147H43Q32 147 24 137V166Q32 156 43 156H73Z',yellow)+rect(20,135,8,33,4,'#ffe67b')+
-    stroke('M51 143V153M61 143V153','#fff4a2',4)+rect(71,146,8,11,3,'#ed9c32')+oval(56,166,11,8,fur))
-  }else bodyArt=body(fur,fur,cream)
+   lean=-4
+   tail=''
+   chest=body('#354077',p('M70 124L100 177L130 124Z',white)+pair(p('M64 137L84 135L100 175L72 151L80 149Z','#627bb7')))
+   arms=pair(arm('M61 133Q40 145 68 161',fur,'M61 133L52 145','#414d86'))
+   hat=tilt(100,28,10,rect(59,10,82,38,12,navy)+rect(59,29,82,14,2,'#32d4cb')+
+    rect(39,39,122,11,6,'#345275')+p('M125 35Q126 14 147 9Q144 31 125 35Z','#ef5469'))
+   // The mouthpiece meets the muzzle and the bell points out to the left.
+   front=stroke('M99 110Q119 113 118 127',navy,8)+
+    stroke('M117 123Q113 175 82 175Q61 175 60 153','#ea8b1b',21)+
+    stroke('M119 121Q112 170 81 170Q63 170 60 151',yellow,17)+
+    p('M75 152L55 165Q48 141 26 138L52 117Q53 132 75 152Z',yellow)+
+    tilt(40,126,-38,rect(17,119,46,14,7,'#ffe37e')+rect(21,122,38,7,4,'#d87d1c'))+
+    circle(106,145,4,white)+circle(99,155,4,white)+
+    oval(126,150,16,12,fur)+oval(69,168,15,11,fur)+
+    stroke('M162 148V124L186 119V141','#32cac7',6)+oval(155,149,10,7,'#32cac7')+oval(179,142,10,7,'#32cac7')
+  }else{
+   chest=body(fur,tummy(milk))
+   arms=arm('M64 132Q39 143 55 157',fur,'M64 132L53 142')+arm('M134 132Q156 148 134 158',fur,'M134 132L145 142')
+   front=oval(60,157,14,12,fur)+oval(135,158,14,12,fur)
+  }
  }
  if(i===25){
-  const fur='#ff9834',dark='#583330'
-  legs=feet('#e77a30',cream)
-  tail=stroke('M138 164Q183 183 179 137',fur,19)+stroke('M179 135V129',dark,19)+
-   stroke('M171 151L184 156M155 162V175',dark,6)
-  const ears=both(circle(47,34,24,dark)+circle(47,34,18,fur)+circle(47,34,11,'#ffdfb0'))
-  head=ears+p(headShape,fur)+trimmed(headShape,stripes(dark))+patches('#fff0d2')+
-   both(stroke('M57 60Q64 53 74 56',cream,8))+coachEyes(67,76,dark,14,23)+
-   pink(53,97,'#ffa086')+grin(dark)+nose(dark)+both(circle(78,105,2,'#c38a63')+circle(72,109,2,'#c38a63'))
+  const fur='#ff932b',ink='#512e28',cheek='#fff5de',blue='#1e699f'
+  const stripes=pair(p('M29 66Q43 68 48 78Q39 81 25 78M25 89Q37 87 44 91Q40 97 29 99ZM66 19L83 16Q84 40 78 45Q71 41 66 19Z',ink))+
+   p('M90 15H110Q108 46 100 50Q92 46 90 15Z',ink)
+  tail=stroke('M129 160C171 190 194 150 178 125',fur,19)+stroke('M178 125L181 132',ink,19)+
+   stroke('M173 146L188 149M162 160L170 174',ink,7)
+  head=pair(circle(47,34,24,ink)+circle(47,34,18,fur)+circle(47,34,10,cheek))+
+   p(clipHead,fur)+trimmed(clipHead,stripes+p('M24 95Q51 109 74 94Q100 80 126 94Q149 109 176 95V135H24Z',cheek))+
+   safariGaze(i,f,ink,n===1?-3:1,0,n===1?'focus':'')+
+   blush(52,100,'#ffab82')+nose(100,95,ink)+smile(100,109,ink,1.04,true)
   if(n===1){
-   bodyArt=body(fur,fur,cream,'#ed4747',both(stroke('M64 126L77 179',white,6))+
-    g('translate(87 142) scale(.55)',bolt),'#c32b3c')
-   hat=stroke('M36 50Q100 33 164 50','#ed4747',15)+stroke('M36 50Q100 33 164 50',white,5)
-   extras=both(tilt(53,145,15,rect(40,141,26,10,5,white)))+
-    rect(80,141,40,29,7,'#fff5eb')+g('translate(88 143) scale(.5)',bolt)
+   lean=-6
+   const shoe=(x,y,a)=>tilt(x,y,a,rect(x-20,y-13,40,26,11,red)+rect(x-21,y+5,42,9,4,'#5bcdeb')+stroke('M'+(x-9)+' '+(y-4)+'h10',white,4))
+   legs=stroke('M76 150L57 173M125 160Q139 171 154 155',fur,24)+shoe(56,177,-18)+shoe(159,158,47)
+   tail=p('M142 42Q181 60 196 40Q194 64 163 65Q188 70 188 93Q155 81 130 50Z','#e52a46')
+   chest=body('#ef334c',pair(stroke('M68 130L78 173',white,6))+rect(77,138,46,31,8,white)+at(87,141,bolt,.55))
+   hat=stroke('M35 50Q99 32 165 50','#ef344c',17)+stroke('M35 50Q99 32 165 50',white,5)
+   arms=arm('M133 133Q161 141 173 120',fur,'M133 133L149 134','#b52440')
+   front=arm('M77 151Q43 169 32 128',fur,'M77 151L59 157','#c52339')+tilt(35,143,-23,rect(20,136,30,14,7,white))+
+    paw(32,125,-26,fur)+stroke('M22 125L29 121M29 130L36 126','#dc6424',3)
   }else if(n===2){
-   bodyArt=body(fur,fur,cream,'#2967ac',zip('#132e60')+both(stroke('M76 156L81 165','#a2f7f2',5)),'#21bdbc')
-   extras=p('M123 134Q144 125 163 130Q171 134 184 123L180 145Q164 155 150 144L123 143Z','#149baf')+
-    stroke('M169 133L166 146','#9cf2eb',4)+stroke('M66 131Q100 150 134 131','#46e6d9',14)+stroke('M68 130Q100 145 132 130','#148eb1',4)
-   hat=stroke('M41 37H159','#283e70',12)+rect(48,16,104,35,15,'#e1fbff')+
-    rect(54,21,92,25,11,'#4369b1')+rect(59,24,82,16,8,'#45d6f1')+
-    stroke('M75 27L68 35M87 27L80 35','#c2faff',5)+p('M87 51Q100 30 113 51V55H87Z',fur)
-  }else bodyArt=body(fur,fur,cream)
+   lean=3
+   legs=feet(navy,'#51d6ed')
+   chest=body(blue,stroke('M100 130V183',navy,6)+rect(96,147,8,12,4,white)+star(124,156,24,white))
+   arms=pair(arm('M64 132L54 157',navy,'M64 132L57 145',blue))
+   hat=stroke('M39 36H161',navy,12)+rect(48,14,104,37,15,'#eafaff')+
+    rect(54,19,92,26,11,'#354a94')+rect(59,21,82,18,9,'#32c9e4')+stroke('M77 25L68 35M90 25L81 35','#c7faff',5)
+   front=stroke('M66 132Q100 149 134 132','#32dbc8',14)+
+    tilt(30,144,-9,rect(12,81,36,111,18,'#28cde2')+rect(12,143,36,14,0,'#078db4')+
+     p('M12 105L30 121L48 105V120L30 136L12 120Z',white)+star(30,101,23,white))+
+    oval(45,149,16,13,navy)+oval(146,161,15,12,navy)
+  }else{
+   legs=feet(fur,cheek)
+   chest=body(fur,oval(100,156,26,26,cheek))
+   arms=arm('M65 134L54 155',fur,'M65 134L60 142')+arm('M137 130Q165 157 142 166',fur,'M137 130L150 146')
+   front=oval(55,163,17,12,cheek)+oval(142,167,17,12,cheek)+(!f.outfit?p('M46 136L62 142L44 142ZM150 136L137 144L154 143Z',ink):'')
+  }
  }
-
  if(i===26){
-  const fur='#86aeea',paw='#648dd3',dark='#324981'
-  legs=feet(paw,'#b6d9f8')
-  const ears=both(oval(41,81,39,52,paw)+oval(38,78,35,48,fur)+oval(36,80,25,35,'#bcb6e9'))
-  head=ears+rect(40,18,120,116,53,fur)+
-   (n||f.look?'':p('M92 25Q79 17 81 9Q94 8 99 17Q106 6 120 10Q115 23 104 27Z',paw))+
-   both(p('M71 104Q75 122 62 131Q82 130 88 109Z',cream))+
-   pink(58,99,'#f5a8b8')+coachEyes(72,76,dark,14,24)+
-   p('M84 101Q84 87 100 87Q117 87 117 99V118C117 146 83 154 72 136Q64 124 78 120Q87 117 89 128Q95 129 91 119Z',paw)+
-   p('M84 99Q85 86 100 86Q116 86 116 99L112 120Q109 141 85 142Q70 141 70 132Q68 121 79 121Q87 122 88 129Q98 130 92 119Z','#95bcf2')+
-   stroke('M96 97H105M98 107H105',paw,4)+oval(78,125,6,4,dark)
+  const fur='#90baf1',shadow='#6391d8',dark='#273e74',tip='#9ecbfa'
+  const ear=p('M64 45C17 0 -10 56 9 98Q5 143 47 136Q64 133 73 104Z',shadow)+
+   p('M63 44C20 4 -5 55 10 93Q10 137 45 129Q62 122 68 95Z',fur)+
+   p('M52 57C25 32 11 62 23 92Q21 119 42 117Q59 112 61 94Z','#d8b8ea')
+  const curl=p('M83 102Q82 87 100 87Q118 87 118 104L113 132Q105 160 74 154Q54 148 56 128Q59 118 71 124L81 129Q90 134 88 121Z',shadow)+
+   p('M83 102Q82 87 100 87Q117 87 115 101L110 128Q104 150 78 149Q56 146 56 129Q60 115 74 125Q86 136 89 125Z',tip)+
+   oval(66,126,10,7,'#739cdf')+oval(66,125,6,4,dark)+stroke('M95 101H105M96 111H104','#729fdc',4)
+  head=pair(ear)+rect(40,19,120,114,50,fur)+
+   (n||f.look?'':p('M92 25Q79 18 81 9Q96 9 99 17Q105 5 122 10Q114 24 104 27Z',shadow))+
+   pair(p('M69 106Q72 118 60 125Q74 132 82 113Z',milk))+
+   safariGaze(i,f,dark,n===1?3:-1,n===2?3:0,n===2?'wink':'')+blush(56,100,'#ffa6b7')+
+   (n===2?pair(oval(36,122,10,12,yellow)+circle(36,122,5,'#cf4686')):'')+
+   (n===2?p('M84 101Q84 87 100 87Q118 87 118 102Q127 151 90 160Q69 162 56 151L67 133Q87 148 89 130Z',tip)+
+    stroke('M95 101H105M96 112H106','#729fdc',4):curl)
+  legs=pair(rect(60,161,37,34,14,shadow)+[69,79,89].map(x=>oval(x,190,5,5,'#c5defd')).join(''))
   if(n===1){
-   const rubber='#ffd649'
-   bodyArt=body(fur,paw,white,rubber,zip('#e99928')+
-    both(rect(70,151,16,17,4,'#f9a528')+rect(69,149,18,6,3,'#fff1a0')),'#f8b931')
-   hat=p('M47 46Q54 7 100 7T153 46Z',rubber)+
-    p('M43 31Q100 13 157 31L171 49Q174 55 165 54Q100 43 35 54Q26 55 29 49Z','#ffbf35')+
-    stroke('M44 46Q100 36 156 46','#fff397',6)+circle(100,12,6,'#ffb424')
-   extras=both(g('translate(18 27)',p('M0 -13C-6 -4 -12 6 0 9C12 6 6 -4 0 -13','#54c1ff')+circle(-3,3,2,'#ccf6ff')))
+   const rain='#ffd447',orange='#f6a51c'
+   legs=pair(rect(63,165,31,21,7,orange)+rect(53,179,42,16,7,rain))
+   chest=body(rain,stroke('M100 137V182',orange,6)+rect(96,147,8,13,3,white)+rect(113,155,19,16,4,orange))
+   arms=arm('M65 136L29 151',fur,'M65 136L43 145',orange)+arm('M135 136Q154 158 170 140',shadow,'M135 136L152 147',orange)
+   const canopy='M9 55Q30 13 100 10Q170 13 191 55Q169 42 146 55Q124 42 100 55Q76 42 54 55Q31 42 9 55Z'
+   hat=rect(95,4,10,16,5,'#5e3ea8')+p(canopy,'#7150cd')+trimmed(canopy,p('M54 55Q63 18 100 10Q137 18 146 55Z','#a378f7'))+
+    stroke('M71 32Q76 25 83 23','#dcc9ff',5)
+   front=stroke('M23 53V163Q23 184 41 171','#513884',8)+oval(28,148,16,13,shadow)+
+    pair(at(30,20,p('M0 -12C-3 -6 -13 4 0 9C13 4 3 -6 0 -12','#43c9ef')))
   }else if(n===2){
-   const violet='#884ac6'
-   bodyArt=body(fur,paw,white,violet,stroke('M63 140Q100 188 137 140',yellow,8)+
-    circle(100,165,10,'#ffbd3f')+circle(100,165,6,'#52eee1'),'#b473db')
-   extras=both(circle(35,119,9,'#ffd355')+circle(35,119,5,'#df4c93'))
-   hat=rect(50,14,100,39,20,'#e44685')+p('M61 29Q93 30 121 13Q89 11 61 29Z','#ff8a9a')+
-    stroke('M53 40Q100 61 147 40','#ffd455',6)+
-    p('M100 42Q87 18 120 5Q136 26 100 42Z','#00a999')+
-    oval(112,17,7,8,'#52efc8')+circle(112,17,4,'#9e52b8')+
-    p('M100 25L114 43L100 61L86 43Z','#ffe173')+circle(100,43,7,'#9866d9')
-  }else bodyArt=body(fur,paw,'#accdf8')
+   lean=1
+   chest=body('#8536a1',stroke('M64 140Q98 192 136 140',yellow,10)+circle(100,165,12,'#ffde6c')+circle(100,165,7,'#27c3b1'))
+   arms=pair(arm('M64 134Q35 158 79 158',fur,'M64 134L53 151','#ac60c6'))
+   hat=rect(49,16,102,36,18,'#e33173')+p('M56 42Q93 4 142 25Q100 30 97 49Z','#fd6990')+
+    stroke('M54 40Q101 58 146 40','#ffda6a',6)+p('M99 42Q92 15 125 5Q127 36 99 42Z','#039887')+
+    oval(113,22,7,8,'#71e3c4')+circle(113,22,4,navy)+p('M100 26L115 42L100 59L85 42Z','#ffda6a')+circle(100,42,7,'#7e3baa')
+   front=leaf(54,157,-87,'#0b957d',.85)+leaf(48,160,34,'#2abf96',1.1)+
+    p('M46 155Q17 126 48 106Q76 129 46 155Z','#ff97ba')+
+    p('M46 154Q18 154 14 124Q37 125 46 149Q55 122 81 120Q75 151 46 154Z','#f54d85')+
+    oval(72,155,15,10,tip)
+  }else{
+   chest=body(fur,tummy('#cadffc'))
+   arms=arm('M62 133Q45 147 59 160',shadow,'M62 133L53 145')+arm('M137 132Q156 160 130 160',shadow,'M137 132L144 144')
+  }
  }
  if(i===27){
-  const fur='#f68234',dark='#733530'
-  const d='M31 72Q19 7 36 8Q48 8 70 28Q100 21 130 28Q152 8 164 8Q181 7 169 72Q183 131 100 135Q17 131 31 72Z'
-  legs=feet('#e77631',cream)
-  tail=stroke('M136 163C180 192 204 134 177 130',fur,18)+stroke('M180 131L174 128',cream,18)
-  head=p(d,fur)+both(p('M38 49L35 19Q38 13 59 33Z','#ffb09c'))+
-   trimmed(d,both(stroke('M82 20L85 40','#d6532c',8))+stroke('M100 20V44','#d6532c',9))+
-   p('M30 84Q51 121 80 95Q100 76 120 95Q149 121 170 84Q170 134 100 135Q30 134 30 84Z',cream)+
-   coachEyes(67,74,dark,13,23)+pink(53,91,'#ffa47b')+whisker(47,95,'#a44831')+
-   lips(stroke('M86 102Q92 112 100 101Q108 112 114 102',dark,4))+nose('#ad4a3f')
+  const fur='#fb8439',dark='#67352b',rust='#cf4e2a',sky='#417ed6'
+  const d='M31 72Q19 4 38 8Q53 12 70 28Q100 19 130 28Q148 11 162 8Q180 5 169 72Q183 131 100 133Q17 131 31 72Z'
+  tail=stroke('M135 159C191 189 198 126 168 123',fur,20)+stroke('M174 124L167 122',milk,20)
+  head=p(d,fur)+pair(p('M38 50Q32 16 40 20L59 34Z','#ffb297'))+
+   trimmed(d,(n===2?'':pair(stroke('M81 20L84 39',rust,8))+stroke('M100 19V44',rust,10))+
+    p('M26 91Q55 119 79 96Q100 78 121 96Q145 119 174 91V138H26Z',milk))+
+   safariGaze(i,f,dark,n===1?3:-2,n===2?2:0,n===2?'wink':'')+
+   blush(49,95,'#ffb18d')+pair(stroke('M49 105L22 102M49 112L26 118',rust,4))+
+   nose(100,94,'#b4433f',.9)+lips(stroke('M84 104Q91 116 100 103Q109 116 116 104',dark,5))
+  legs=feet('#de662d',milk)
   if(n===1){
-   bodyArt=body(fur,fur,cream,'#4579c1',both(stroke('M81 126L88 154','#bfddfb',7))+rect(77,141,46,27,7,'#72a4eb')+
-    both(circle(85,147,3,yellow))+circle(108,158,4,'#38d5b4')+circle(102,153,2,'#38d5b4'),'#9ac7f3')
-   hat=tilt(100,29,-9,oval(97,30,46,20,'#e8434e')+rect(62,37,70,12,6,'#bc3142')+
-    stroke('M93 15L90 9','#9b3647',7)+oval(116,22,9,4,'#ff7272'))
-   extras=tilt(52,154,-16,oval(52,154,23,17,'#edbc77')+circle(38,154,5,'#45b6db')+
-    circle(47,146,5,'#ef5154')+circle(59,146,5,'#fff17c')+oval(68,161,8,7,fur))
-   front=tilt(150,157,23,rect(146,133,8,46,4,'#92463a')+rect(143,127,14,14,4,'#7591b0')+
-    p('M144 131Q134 118 150 111Q150 119 158 121Q162 126 156 131Z','#35c0c8')+oval(148,158,12,10,fur))
+   lean=-2
+   head+=p('M61 95Q51 92 52 100Q53 106 71 103Q77 99 67 98Z','#12c0c5')
+   hat=tilt(100,24,-10,oval(94,30,52,20,'#ee3f55')+stroke('M89 14L88 8','#ab3042',8)+
+    rect(55,35,86,13,6,'#bf2845')+oval(114,22,10,4,'#ff8189'))
+   chest=body(sky,pair(stroke('M79 126L85 149','#92c1f3',10)+circle(86,149,4,yellow)))
+   arms=pair(arm('M63 134L51 154',fur,'M63 134L54 144','#9fcffa'))
+   front=tilt(56,157,-15,oval(56,157,43,29,'#f4bc76')+circle(33,162,8,'#29abd5')+
+    circle(48,144,8,red)+circle(70,143,8,'#fff371')+oval(81,168,13,10,fur))+
+    tilt(149,150,19,rect(142,123,13,62,6,'#7d3933')+rect(138,118,21,19,6,'#8faecc')+
+     p('M138 121Q122 103 153 86C146 106 173 98 159 121Z','#15bec7')+
+     stroke('M139 113L143 107','#91fafb',4))+
+    tilt(143,153,16,oval(143,153,16,13,fur))
   }else if(n===2){
-   const sea='#235584'
-   bodyArt=body(fur,fur,cream,sea,both(stroke('M74 128L81 178',white,5))+
-     p('M84 155Q99 136 110 152L120 146V165L110 159Q99 175 84 155Z','#5cd5e3')+circle(93,154,2,sea)+
-     stroke('M84 174Q93 179 100 174Q107 179 116 174','#73e2ec',3),'#62abcd')
-   hat=stroke('M31 48Q100 27 169 48','#f7f6ec',14)+
-    stroke('M31 48Q100 27 169 48',sea,4)+
-    p('M155 42Q164 17 183 24L166 42Q193 35 190 56L159 48Z','#84ddff')+circle(161,44,8,sea)+
-    rect(89,24,22,26,6,sea)+stroke('M94 38Q100 27 106 38M94 43Q100 33 106 43',white,3)
+   lean=3
+   const ocean='#1f5595'
+   chest=body(ocean,pair(stroke('M73 122L86 177','#fff2cf',7)))
+   hat=stroke('M33 47Q100 28 167 47','#fffdf0',16)+stroke('M34 47Q100 28 166 47',ocean,5)+
+    p('M155 43Q158 13 186 18L169 38Q188 29 193 53L164 47Z','#94def6')+circle(162,42,10,ocean)
+   arms=pair(arm('M62 133Q36 151 62 166',fur,'M62 133L47 149','#428dc1'))
+   front=tilt(101,157,-6,
+    p('M122 156Q155 140 169 135Q174 148 162 156Q172 167 169 178Q150 178 122 156Z','#0fa5b4')+
+    p('M63 143L82 124Q107 124 116 145Z','#0fa5b4')+
+    p('M34 155Q67 104 146 156Q71 211 34 158Z','#30cec9')+
+    p('M34 159Q95 170 146 156Q74 210 34 159Z','#a6f0d9')+
+    circle(59,148,8,white)+circle(58,148,5,navy)+p('M91 153L113 146Q111 165 91 153Z','#029dae'))+
+    pair(oval(69,175,15,10,fur))
   }else{
-   bodyArt=body(fur,fur,cream)
-   if(!f.outfit)extras=stroke('M67 128Q100 142 133 128','#35a79a',10)+circle(100,139,9,yellow)+circle(100,141,2.5,'#b57128')
+   chest=body(fur,tummy(milk))
+   arms=arm('M63 136Q45 137 23 117',fur,'M63 136L44 134')+arm('M137 133Q160 157 128 161',fur,'M137 133L146 145')
+   front=paw(26,113,-27,milk,pink)+(!f.outfit?stroke('M72 131Q100 141 128 131','#22ad97',9)+circle(100,145,11,yellow)+circle(100,149,3,'#a66528'):'')
   }
  }
  if(i===28){
-  const fur='#e79a48',dark='#553236',milky='#fffaf1'
-  const d='M36 74Q10 7 31 6Q44 6 70 35Q100 26 130 35Q156 6 169 6Q190 7 164 74Q187 132 100 134Q13 132 36 74Z'
-  legs=feet(fur,milky)
-  head=p(d,fur)+both(p('M42 59Q30 29 33 17Q45 22 58 42Z','#ffb0a2'))+
-   p('M100 31C84 38 98 76 78 91Q54 105 33 89Q33 135 100 134Q167 135 167 89Q146 105 122 91C102 76 116 38 100 31Z',milky)+
-   both(oval(68,59,9,4,'#ffe5ad'))+coachEyes(67,78,dark,14,22)+pink(50,98,'#f8937c')+
-   lips(rect(91,103,18,21,9,'#ff8190')+stroke('M100 108V116','#ec5e73',3)+
-    stroke('M84 103Q91 112 100 103Q109 112 116 103',dark,4))+nose(navy)
+  const fur='#ed9e4b',dark='#462c37',cream='#fff8e9',blue='#346bd8'
+  const d='M36 74Q9 4 31 6Q45 6 70 34Q100 24 130 34Q157 5 170 6Q192 6 164 74Q187 133 100 133Q13 133 36 74Z'
+  head=p(d,fur)+pair(p('M41 58Q28 18 35 19Q47 24 59 41Z','#ffafa1'))+
+   trimmed(d,p('M100 30C85 37 100 72 76 94Q53 109 26 91V142H174V91Q147 109 124 94C100 72 115 37 100 30Z',cream))+
+   (n===2?p('M37 54Q71 61 100 52Q129 61 163 54L157 91Q138 110 112 93Q100 83 88 93Q62 110 43 91Z',red):pair(oval(68,50,10,5,'#ffe4ac'))) +
+   safariGaze(i,f,dark,n===2?3:-1,n===1?3:-2,n===2?'focus':'')+
+   blush(50,100,'#ff9887')+nose(100,94,navy,1.11)
+  if(n!==1)head+=lips(rect(90,103,20,22,10,'#ff798d')+stroke('M100 108V116','#e84e69',3)+
+   stroke('M83 103Q91 113 100 103Q109 113 117 103',dark,4))
+  legs=feet(fur,cream)
   if(n===1){
-   bodyArt=body(fur,milky,cream,'#4487d5',collar('#f9fcff','#2965a3')+stroke('M72 128L134 172','#81422b',8),'#649fe6')
-   hat=oval(100,26,46,20,'#2d65b5')+rect(62,21,76,20,9,'#4487d5')+
-    p('M63 38Q100 34 137 38Q131 54 100 54Q69 54 63 38Z','#263e74')+
-    rect(89,17,22,14,3,white)+stroke('M90 19L100 26L110 19','#e9ac37',3)
-   extras=tilt(131,159,6,rect(108,144,47,34,8,'#9b572e')+tilt(131,146,-17,rect(112,131,39,24,3,'#fff8dc')+
-    stroke('M114 133L131 144L149 133','#e9ac37',2.5))+rect(108,146,47,19,7,'#ca7a3a')+
-    rect(127,159,9,10,3,'#ffde7b'))
+   const coat='#3171c9'
+   hat=oval(100,24,47,19,coat)+rect(61,19,78,21,9,'#499af2')+
+    p('M63 36Q100 32 137 36Q132 52 100 52Q68 52 63 36Z','#253d75')+
+    rect(87,13,26,17,4,white)+stroke('M89 16L100 23L111 16',yellow,3)
+   chest=body(coat,pair(stroke('M66 121L100 161','#b1daff',6)))
+   arms=pair(arm('M66 134L53 157',cream,'M66 134L57 145','#4499df'))
+   front=stroke('M72 128L146 163','#934431',10)+tilt(134,162,10,rect(107,145,54,37,10,'#a24b31')+
+    rect(107,143,54,23,8,'#d67637')+rect(128,158,11,13,4,yellow))+
+    tilt(95,129,-9,rect(49,109,92,47,7,'#eed3a7')+rect(49,105,92,47,7,'#fff3c5')+
+     p('M50 111Q52 105 56 105H134Q139 105 140 111L95 138Z',white)+
+     stroke('M52 112L95 138L138 112','#ebae61',4)+circle(95,137,11,red)+star(95,137,14,white))+
+    lips(stroke('M84 103Q92 112 100 103Q108 112 116 103',dark,4))
   }else if(n===2){
-   tail=p('M62 116Q48 151 10 170Q52 194 102 166Q140 183 172 172L139 120Z','#de3543')
-   bodyArt=body(fur,milky,cream,'#2662cb',p('M78 142Q100 133 122 142Q121 165 100 175Q79 165 78 142Z',yellow)+
-    star(100,154,25,'#f44146'),'#468bf1')
-   hat=p('M43 42Q58 35 82 37L100 24L118 37Q142 35 157 42L144 53H56Z','#ef4849')+
-    rect(85,29,30,28,10,'#ce3041')+star(100,42,25)
-   extras=stroke('M67 129Q100 145 133 129','#c72940',10)+both(tilt(53,146,15,rect(40,143,25,10,5,yellow)))
-  }else bodyArt=body(fur,milky,milky)
- }
- if(i===29){
-  const fur='#a2b6ca',paw='#809bb6',dark='#2d4057'
-  legs=feet(paw)
-  const ear=circle(36,58,33,paw)+circle(35,52,31,fur)+circle(34,55,22,'#ffc0bb')+
-   p('M2 61L8 43L20 46L11 55Z',fur)
-  head=both(ear)+rect(39,19,122,115,50,fur)+(n||f.look?'':p('M81 24Q70 18 74 12Q84 10 95 19Q93 10 103 8Q119 8 124 27Z',fur))+
-   oval(100,104,33,25,'#e7edf3')+coachEyes(68,73,dark,14,23)+pink(58,92,'#f7abae')+
-   grin(dark,.8)+rect(85,65,30,38,15,dark)+oval(94,74,4,5,'#6f859a')
-  if(n===1){
-   bodyArt=body(fur,paw,'#eef5fd','#b78347',collar('#dae5ae','#fff8c7')+
-    both(rect(69,143,20,20,4,'#e1b371')),'#c69759')
-   hat=tilt(100,31,4,p('M51 35Q63 5 85 11L100 15L115 11Q137 5 149 35Z','#d8a44d')+rect(54,25,92,13,5,'#996633')+
-    p('M20 22Q45 40 100 33Q155 40 180 22Q179 54 144 53Q100 49 56 53Q21 54 20 22Z','#eac470')+
-    leaf(134,37,-19,'#51b078')+stroke('M146 41L160 33','#90663a',4))
-   extras=both(stroke('M77 130L93 160',dark,4)+rect(81,150,18,25,7,dark)+circle(90,167,6,'#67adaf')+circle(88,165,2,'#c3f6ff'))
-  }else if(n===2){
-   bodyArt=body(fur,paw,white,'#8272d8',zip('#5a4ca8')+star(83,151,17)+dot(119,158,.95,'#ffec90')+
-    both(stroke('M68 132L88 144L100 134','#c7beff',7)),'#9b8aea')
-   hat=p('M46 39Q65 -1 120 5Q164 9 174 33Q155 28 139 43Z','#7762d5')+
-    stroke('M51 42Q101 27 149 42','#c7beff',14)+circle(173,35,14,'#ffedb6')+
-    star(99,21,19)+dot(129,22,.7,'#fff5bc')
-   extras=p('M37 130C13 148 30 183 62 175Q78 171 80 153Q52 164 37 130Z','#ffda6e')+
-    oval(58,160,12,10,paw)+dot(31,124,.7,'#ffda6e')
+   lean=2
+   rear=p('M104 114Q56 127 5 165L32 166L20 186Q55 185 76 170L70 190Q117 176 131 126Z','#d82547')+
+    p('M104 122Q47 139 20 171Q66 156 111 149Z','#fb4552')
+   legs=tilt(78,161,20,foot(64,171,-30,'#204fa9',cream)+foot(109,170,-8,'#204fa9',cream))
+   chest=tilt(100,135,16,body(blue,p('M76 138H124Q124 160 100 173Q77 160 76 138Z',yellow)+at(88,142,p(gemstar,red),.5)))
+   arms=arm('M75 141L46 152',cream,'M75 141L56 148',blue)
+   front=stroke('M70 130Q100 141 130 130',red,11)+
+    arm('M135 146Q171 147 175 110',cream,'M135 146Q155 146 169 132',blue)+tilt(171,129,18,rect(154,122,35,13,6,yellow))+
+    paw(176,106,25,cream)+stroke('M171 100L169 107M179 101L177 108','#edb174',3.5)
   }else{
-   bodyArt=body(fur,paw,'#e7edf3')
-   if(!f.outfit)extras=stroke('M56 172L42 113','#367b6e',5)+leaf(44,130,-106,'#53b586')+
-    leaf(47,142,-85,'#75d691')+leaf(43,121,-39,'#6ccb9b')+oval(55,154,13,11,paw)
+   chest=body(fur,oval(100,151,25,32,cream))
+   arms=arm('M63 132Q38 145 56 160',fur,'M63 132L54 141')+arm('M137 131Q166 159 179 117',fur,'M137 131L152 137')
+   front=paw(176,113,26,cream,'#ff9894')+tilt(60,160,10,oval(60,160,15,12,cream))
+   if(!f.outfit)front+=stroke('M65 129Q100 145 135 129','#0e978e',8)+circle(100,146,11,'#16afa6')+star(100,146,15,white)
   }
  }
- return scope('tailMotion',tail)+legs+scope('breathing',bodyArt+extras+`<g class="headMotion" style="transform-origin:100px 122px">${head+hat+safariExtras(i,f,'head')}</g>`+front)
+ if(i===29){
+  const fur='#a9bed4',shade='#7995b4',dark='#233b53',soft='#e5eef8'
+  head=pair(circle(40,56,35,shade)+circle(40,51,34,fur)+circle(36,54,24,'#ffb9b4')+
+   p('M3 55Q10 39 25 40L16 48L25 49Q14 56 13 65Z',fur))+
+   rect(39,19,122,115,50,fur)+(n||f.look?'':p('M81 24Q70 18 74 12Q84 10 95 19Q93 10 103 8Q119 8 124 27Z',fur))+
+   oval(100,107,32,23,soft)+safariGaze(i,f,dark,n?2:-2,2,n===2?'sleep':'')+
+   blush(58,97,'#f7a0ac')+rect(86,67,28,37,14,dark)+oval(95,76,4,6,'#64839f')+
+   (n===2?lips(stroke('M90 110Q100 121 110 110',dark,5)):smile(100,111,dark,.85))
+  legs=feet(shade)
+  if(n===1){
+   const sand='#dc9951'
+   hat=tilt(100,33,-5,p('M54 33Q61 2 81 8L100 12L119 8Q139 2 146 33Z',sand)+rect(54,21,92,15,6,'#97542c')+
+    p('M17 20Q43 38 100 30Q157 38 183 20Q176 56 132 49Q100 46 68 49Q24 56 17 20Z','#faba61')+
+    leaf(133,35,-25,'#2da577',.77)+circle(131,36,6,'#97542c'))
+   chest=body(sand,pair(rect(63,143,29,24,6,'#ffdb89')+stroke('M67 150L80 156L91 150','#a76135',4)))
+   arms=pair(arm('M61 134Q31 155 79 160',fur,'M61 134L49 148','#bc7743'))
+   front=pair(stroke('M71 127L95 158',dark,6)+tilt(78,150,7,rect(61,131,34,39,10,'#32547a')))+
+    rect(69,147,62,12,4,navy)+pair(circle(78,160,22,dark)+circle(78,160,15,'#2bb7c8')+
+     oval(74,156,8,6,'#8df4ff')+circle(82,164,3,'#66effa')+oval(48,152,14,12,fur))
+  }else if(n===2){
+   lean=-3
+   legs=pair(foot(70,180,-18,shade,soft))
+   chest=body('#7766db',pair(stroke('M73 133L88 147L100 135','#c7bfff',7))+star(118,153,22))
+   hat=p('M46 39Q65 1 120 7Q164 9 174 33Q155 28 139 43Z','#7155d3')+
+    stroke('M51 42Q101 27 149 42','#bdadff',15)+circle(173,35,14,'#ffedb6')+
+    star(99,22,22)+dot(131,24,.8,'#fff5bc')
+   arms=pair(arm('M63 132Q37 150 65 162',fur,'M63 132L50 147','#a492f3'))
+   front=p('M53 103C-7 113 12 193 67 184Q94 182 108 155Q49 169 53 103Z','#ffb830')+
+    p('M53 103C-3 115 19 184 66 177Q92 175 108 155Q53 169 53 103Z','#ffe16d')+
+    star(74,134,31,'#ffa526')+dot(23,93,.89,'#ffda65')+
+    arm('M132 147Q124 171 89 163',fur,'M132 147Q129 158 114 161','#a492f3')+oval(85,164,16,12,fur)
+  }else{
+   chest=body(fur,tummy(soft))
+   arms=pair(arm('M65 135Q43 147 64 158',shade,'M65 135L53 145'))
+   front=stroke('M71 178L29 111','#246d5d',6)+leaf(44,134,-95,'#3ac193')+leaf(51,143,-37,'#6cdca1',.8)+
+    leaf(33,120,-22,'#16a787',.7)+oval(62,155,15,12,shade)
+  }
+ }
+
+ const face=tilt(100,76,lean,head+hat+safariExtras(i,f,'head'))
+ if(f.hood)return face
+ return scope('tailMotion',tail)+rear+legs+scope('breathing',chest+arms+
+  '<g class="headMotion" style="transform-origin:100px 120px">'+face+'</g>'+(n?scope('featuredProp',front):front))
 }
 
 const extendedRoster=[...coastRoster,...woodsRoster,...safariRoster]
-
-function coachEyes(x,y,ink,width=15,height=26){
- const pupil=rect(x-width/2,y-height/2,width,height,width/2,ink)+circle(x-width*.17,y-height*.21,width/5,white)
- return eyes(paired(pupil,100))+eyeReactions(x,y,ink,100)
-}
 
 function rosterArt(i,n=0,f={}){
  if(i<16)return scope('guestMotion',coastCoach(i,n,f))
