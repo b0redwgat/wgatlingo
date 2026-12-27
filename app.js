@@ -11,7 +11,7 @@ function shuffle(a){
   return b
 }
 const key='wgatlingo-v1'
-const fresh=()=>({id:crypto.getRandomValues(new Uint32Array(3)).join('-'),name:'Learner',dark:false,buddy:0,theme:'dark',localVoice:false,unit:0,lessons:{},legend:{},chests:{},days:{},streak:0,last:0,freezes:3,gems:0,errors:[],known:{},written:[],boost:0,goal:20,friends:[],py:true,mic:true,sound:true,slow:false})
+const fresh=()=>({id:crypto.getRandomValues(new Uint32Array(3)).join('-'),name:'Learner',dark:false,buddy:0,fit:{},theme:'dark',localVoice:false,unit:0,lessons:{},legend:{},chests:{},days:{},streak:0,last:0,freezes:3,gems:0,errors:[],known:{},written:[],boost:0,goal:20,friends:[],py:true,mic:true,sound:true,slow:false})
 let state=fresh(),storageOK=true
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{storageOK=false}
 function save(){
@@ -61,7 +61,11 @@ function closePop(){
  if(modal.open)modal.close()
  writer=null
 }
-modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)closePop()}
+modal.onclick=e=>{
+ if(e.target!==modal)return
+ const r=modal.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePop()
+}
 function stopAudio(){
  if(player){player.pause();player=null}
  if(window.speechSynthesis)speechSynthesis.cancel()
@@ -92,7 +96,7 @@ function chime(right=true){
   })
  }catch{}
 }
-const navs=[['Learn','home'],['Characters','hanzi'],['Practice','practice'],['Leaderboards','league'],['Quests','quests'],['Shop','shop'],['Profile','profile'],['More','more']]
+const navs=[['Learn','home'],['Characters','hanzi'],['Practice','practice'],['Leaderboards','league'],['Quests','quests'],['Shop','shop'],['Friends','friends'],['Profile','profile'],['More','more']]
 function nav(){
  return `<nav>${btn('wgatlingo','nav:Learn','logo')}<div class="navrow">${navs.map(([name,ic])=>btn((name==='Profile'?avatar():icon(ic))+'<span>'+name+'</span>','nav:'+name,'navitem '+(page===name?'selected':''),'aria-label="'+name+'" title="'+name+'"')).join('')}</div></nav>`
 }
@@ -112,13 +116,13 @@ function stats(){
 }
 function friendCard(){
  const n=state.friends.length
- return `<section class="card friends">${pals()}<h2>${n?'Friends leaderboard':'Learn with friends'}</h2><p>${n?'See how your week stacks up.':'Invite a friend and cheer each other on!'}</p>${button(n?'View leaderboard':icon('plus')+' Invite a friend',n?'nav:Leaderboards':'invite','blue full')}</section>`
+ return `<section class="card friends">${pals()}<h2>${n?'Friends leaderboard':'Learn with friends'}</h2><p>${n?'See how your week stacks up.':'Invite a friend and cheer each other on!'}</p>${button(n?'View friends':icon('plus')+' Add a friend','nav:Friends','blue full')}</section>`
 }
 function rail(){
  const w=words[today()%words.length]
  return `<aside>${stats()}
  ${page!=='Quests'?`<section class="card quests"><div class="line heading"><h2>Daily Quests</h2>${link('View all','nav:Quests')}</div>${questList()}</section>`:''}
- ${page==='Leaderboards'?'':friendCard()}
+ ${page==='Leaderboards'||page==='Friends'?'':friendCard()}
  <section class="card daily"><h2>Word of the day</h2><div class="line"><div><strong lang="zh">${w.zh}</strong><div class="muted">${w.py} · ${w.en}</div></div>${playBtn(w.id)}</div></section>
  </aside>`
 }
@@ -149,7 +153,7 @@ function path(u){
  (u<units.length-1?`<div class="divider">${units[u+1].title}</div>${button('Go to '+unitLabel(u+1),'unit:'+(u+1),'outline full')}`:'')
 }
 function render(top=false){
- const pages={Learn:()=>path(state.unit),Practice:practicePage,Characters:characterPage,Shop:shopPage,Quests:questPage,Profile:profilePage,Leaderboards:leaders}
+ const pages={Learn:()=>path(state.unit),Practice:practicePage,Characters:characterPage,Shop:shopPage,Quests:questPage,Profile:profilePage,Leaderboards:leaders,Friends:friendsPage}
  el('app').innerHTML=nav()+`<div class="layout"><main class="${page.toLowerCase()}">${pages[page]()}</main>${rail()}</div>`
  document.title='wgatlingo • '+page
  if(top)window.scrollTo(0,0)
@@ -157,7 +161,7 @@ function render(top=false){
 function navigate(name){
  stopAudio()
  if(name==='More'){
-  pop('<h2>More</h2><div class="menu">'+navs.slice(3,7).map(([label,ic])=>btn((ic==='profile'?avatar():icon(ic))+label,'nav:'+label)).join('')+btn(icon('chat')+'Invite a friend','invite')+btn(icon('book')+'Course units','course')+btn(icon('more')+'Settings & progress','settings')+'</div>');return
+  pop('<h2>More</h2><div class="menu">'+navs.slice(3,8).map(([label,ic])=>btn((ic==='profile'?avatar():icon(ic))+label,'nav:'+label)).join('')+btn(icon('medal')+'Wardrobe','wardrobe')+btn(icon('book')+'Course units','course')+btn(icon('more')+'Settings & progress','settings')+'</div>');return
  }
  closePop();page=name;render(true)
 }

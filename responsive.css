@@ -2,12 +2,12 @@
 @media(max-height:870px){aside{position:static}}
 @media(max-width:1290px){:root{--rail:216px;--side:304px;--gap:34px}.layout{padding-inline:29px}.navitem{padding:0 9px;gap:12px;font-size:14px}.logo{font-size:36px}.card{padding-inline:18px}}
 @media(max-width:1110px) and (min-width:761px){:root{--rail:88px;--gap:30px;--side:300px}nav{padding-inline:12px}.logo,.navitem span{display:none}.navitem{justify-content:center;padding:0}.layout{padding-inline:24px}}
-@media(max-width:950px) and (min-width:761px){:root{--side:269px;--gap:21px}.layout{padding-inline:17px}.guide span{display:none}.card{padding-inline:14px}.quest{gap:8px;font-size:15px}.quest>.ico{width:34px}.card h2{font-size:19px}.step{left:calc(50% - 47px + var(--offset)*.8)}.bubble{top:-38%}.banner{padding:19px}.banner h1{font-size:24px}.friends .button{padding-inline:10px}}
+@media(max-width:950px) and (min-width:761px){:root{--side:269px;--gap:21px}.layout{padding-inline:17px}.guide span{display:none}.card{padding-inline:14px}.quest{gap:8px;font-size:15px}.quest>.ico{width:34px}.card h2{font-size:19px}.step{left:calc(50% - 47px + var(--offset)*.8)}.bubble{top:-38%}.banner{padding:19px}.banner h1{font-size:24px}.card.friends .button{padding-inline:10px}}
 @media(max-width:760px){
  :root{--rail:0px}
  body{font-size:16px}
  nav{width:100%;height:auto;top:auto;bottom:0;border-top:2px solid var(--line);border-right:0;padding:7px 10px calc(7px + env(safe-area-inset-bottom));overflow:visible}
- .logo,.navitem span,.navitem:nth-child(4),.navitem:nth-child(6){display:none}
+ .logo,.navitem span,.navitem:nth-child(4),.navitem:nth-child(5),.navitem:nth-child(6){display:none}
  .navrow{flex-direction:row;justify-content:space-around;gap:4px;max-width:530px;margin:auto}
  .navitem{padding:0;justify-content:center;width:52px;height:48px}
  .navitem .ico,.navitem .avatar{width:30px;height:30px}

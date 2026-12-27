@@ -59,7 +59,7 @@ function face(dark=false,smile=false){
  const nose=p('M52 56C51 49 69 49 68 56Q67 59 62 62Q60 63 58 62Q53 59 52 56Z',sealInk)
  return base+top+spot+pair(cheek+whiskers)+mouth+muzzle+nose+`<g class="eyes">${pair(eye)}</g>`
 }
-function seal(){
+function seal(fit={}){
  const tail=p('M139 162Q162 163 173 145C170 128 179 112 194 110C203 109 201 124 191 139C208 133 219 139 211 149Q196 164 178 157Q158 182 132 181Z','#b0d5eb')+p('M174 147Q169 124 190 111Q206 104 198 124Q194 135 174 147M178 148Q192 135 205 137Q222 139 207 148Q190 156 178 148','#eaf7ff')
  const body=p('M61 98Q44 109 41 145C36 186 79 192 125 184Q154 180 172 162Q152 164 148 137Q145 115 129 98Z','#bddbec')+
  p('M55 107Q41 125 41 148C41 183 84 184 108 180Q141 176 152 154Q145 103 116 97Z','#e8f5fd')+
@@ -68,7 +68,7 @@ function seal(){
  const flipper=p('M143 122C165 145 151 166 121 177Q108 180 114 165C123 144 119 111 143 122Z','#a6cce4')+p('M141 121C159 142 141 164 120 172Q109 177 114 164C127 143 121 111 141 121Z','#d8eefa')
  const scarf=p('M104 109Q120 129 98 155Q93 161 82 155L74 150Q69 147 75 139L88 114Z','#d34849')+p('M74 141L79 133L104 144L99 152Z','#ffa498')+stroke('M57 104Q95 123 137 104','#da4546',20)+stroke('M57 101Q93 119 137 101','#ff6861',18)
  const glints=g('translate(181 45) scale(1.23)',p(sparkle,'#ffd560'))+g('translate(193 27) scale(.7)',p(sparkle,'#ffdf85'))+stroke('M14 73L9 65M25 69L26 60','#7bcbf9',4)
- return svg(`<ellipse cx="106" cy="187" rx="94" ry="9" fill="#d4eaf7"/>`+tail+wave+body+flipper+scarf+g('rotate(-6 96 58) translate(31 3) scale(1.1)',face())+glints,'-6 -5 227 211','mascot')
+ return svg(`<ellipse cx="106" cy="187" rx="94" ry="9" fill="#d4eaf7"/>`+tail+wave+body+(fit.outfit?wardrobeLayer(0,fit):scarf)+flipper+g('rotate(-6 96 58) translate(31 3) scale(1.1)',faceWear(0,fit))+glints,'-6 -5 227 211','mascot')
 }
 function temple(){
  const roof=(x,y,s)=>g(`translate(${x} ${y}) scale(${s})`,rect(-35,0,70,32,1,'#ffaf80')+[-29,-5,19].map(x=>rect(x,2,10,30,1,'#df6146')).join('')+p('M-55 2Q-16 -2 0 -32Q16 -2 55 2Q45 15 0 13Q-45 15 -55 2','#217f81')+p('M-55 2Q-16 -2 0 -32Q3 -9 31 5Q-11 13 -55 2','#43b5a8')+stroke('M-56 0Q-46 12 0 10Q46 12 56 0','#165f70',5))
@@ -95,7 +95,7 @@ function pandaFace(dark=false,smile=false){
 }
 const grass=p('M0 15Q-9 -6 6 8Q11 -10 13 8Q32 -6 18 15Z','#7aba61')
 let tailCounter=0
-function panda(){
+function panda(fit={}){
  const id='stripe'+(++tailCounter)
  const shape='M112 156C139 154 153 147 159 118C163 94 195 90 202 115C210 145 187 183 121 181Z'
  const tail=`<defs><clipPath id="${id}">${p(shape,white)}</clipPath></defs><g clip-path="url(#${id})">${rect(107,89,102,100,0,'#f68b50')+
@@ -107,10 +107,10 @@ function panda(){
  const wave=`<g class="paw">${stroke('M62 130Q34 143 19 112',ink,22)+circle(17,109,16,ink)+circle(17,112,6,'#ca8176')+circle(9,106,2.6,'#ca8176')+circle(16,101,2.6,'#ca8176')+circle(24,104,2.6,'#ca8176')}</g>`
  const scarf=p('M72 114L117 115L94 142Q88 148 84 140Z','#23948d')+g('rotate(24 76 125)',rect(63,111,15,27,6,'#29877e'))+rect(58,99,83,22,11,'#47b5a4')
  const accents=stroke('M5 83L0 75M17 80V69','#ffcf59',4)+g('translate(181 53) scale(1.15)',p(sparkle,'#ffcf59'))+g('translate(194 36) scale(.65)',p(sparkle,'#ffcf59'))
- return svg(`<ellipse cx="101" cy="192" rx="95" ry="8" fill="#e1f5d6"/>`+g('translate(17 174) scale(.82)',grass)+g('translate(177 178) scale(.62)',grass)+tail+legs+body+arm+wave+scarf+
- g('rotate(-5 98 61) translate(32 4) scale(1.1)',pandaFace())+accents,'-6 -3 219 210','mascot')
+ return svg(`<ellipse cx="101" cy="192" rx="95" ry="8" fill="#e1f5d6"/>`+g('translate(17 174) scale(.82)',grass)+g('translate(177 178) scale(.62)',grass)+tail+legs+body+(fit.outfit?wardrobeLayer(1,fit):scarf)+arm+wave+
+ g('rotate(-5 98 61) translate(32 4) scale(1.1)',faceWear(1,fit))+accents,'-6 -3 219 210','mascot')
 }
-function capyFace(){
+function capyFace(hide){
  const sand='#d99b63', coffee='#684539', mocha='#995938'
  const pair=a=>a+g('translate(120 0) scale(-1 1)',a)
  const ear=circle(22,26,12,mocha)+circle(22,26,6.5,coffee)
@@ -119,26 +119,17 @@ function capyFace(){
  const mouth=rect(35,50,50,40,18,'#a76440')+rect(39,51,42,30,15,'#b37549')+
  pair(g('rotate(-20 53 60)',rect(50,54,5,10,3,coffee)))+
  stroke('M49 74Q56 78 60 73Q64 78 71 74',coffee,3.5)
- return pair(ear)+head+rind+`<g class="eyes">${pair(stroke('M20 51Q27 54 33 51',coffee,5))}</g>`+pair(rect(16,60,14,6,3,'#f7aa79'))+mouth
+ return pair(ear)+head+(hide?'':rind)+`<g class="eyes">${pair(stroke('M20 51Q27 54 33 51',coffee,5))}</g>`+pair(rect(16,60,14,6,3,'#f7aa79'))+mouth
 }
-function capy(){
+function capy(fit={}){
  const body=rect(59,105,99,76,34,'#af6d43')+rect(60,105,96,66,33,'#d99b63')+rect(81,122,56,51,26,'#edbe84')
  const tea=rect(134,142,32,26,12,'#72bfc1')+rect(138,148,21,13,6,'#8a543b')+rect(80,135,65,43,17,'#6bc0ba')+rect(78,134,69,12,6,'#acf1df')+rect(84,136,57,6,3,'#854932')+stroke('M116 125Q112 119 119 114M130 126Q126 122 130 118','#fff6d2',4)
  const paws=stroke('M70 132Q61 151 88 157','#a66442',22)+stroke('M154 130Q164 145 145 153','#a66442',22)
  const toes=rect(47,161,40,32,15,'#88553c')+rect(133,161,40,32,15,'#88553c')
- return svg(`<ellipse cx="109" cy="191" rx="93" ry="9" fill="#e9eed2"/>`+body+tea+paws+toes+
- g('rotate(-3 106 60) translate(36 -3) scale(1.2)',capyFace())+g('translate(22 80) scale(1.1)',p(sparkle,'#fcd367'))+g('translate(192 47) scale(1.3)',p(sparkle,'#fcd367'))+g('translate(180 29) scale(.68)',p(sparkle,gold)),'0 -8 220 219','mascot')
+ return svg(`<ellipse cx="109" cy="191" rx="93" ry="9" fill="#e9eed2"/>`+body+wardrobeLayer(3,fit)+tea+paws+toes+
+ g('rotate(-3 106 60) translate(36 -3) scale(1.2)',faceWear(3,fit))+g('translate(22 80) scale(1.1)',p(sparkle,'#fcd367'))+g('translate(192 47) scale(1.3)',p(sparkle,'#fcd367'))+g('translate(180 29) scale(.68)',p(sparkle,gold)),'0 -8 220 219','mascot')
 }
 const buddies=['Seal','Red panda','Robot','Capybara','Dragon']
-function buddyFace(i){return [face,pandaFace,robotFace,capyFace,dragonFace][i]()}
-function avatarFor(index){
- const n=Number.isInteger(index)&&buddies[index]?index:0
- const palette=['#72c4ef','#bce9da','#cbc2fc','#f9dc99','#ffe9be']
- return svg(circle(60,60,60,palette[n])+g('translate(8 18) scale(.87)',buddyFace(n)),'0 0 120 120','avatar')
-}
-function avatar(){return avatarFor(state.buddy)}
-function mascot(){return [seal,panda,robot,capy,dragon][state.buddy]()}
-
 function dragonFace(){
  const pair=a=>a+g('translate(120 0) scale(-1 1)',a)
  const deep='#008e89', jade='#2ed7b0', mint='#78edc8', eyeInk='#123b4c'
@@ -154,7 +145,7 @@ function dragonFace(){
  const whisk=stroke('M41 75C27 82 18 64 7 74','#fff1bb',3)
  return pair(horn+ear+mane)+head+tuft+pair(cheek)+muzzle+pair(whisk+g('rotate(-20 52 69)',rect(50,66,4,6,2,deep)))+mouth+`<g class="eyes">${pair(eye)}</g>`
 }
-function dragon(){
+function dragon(fit={}){
  const deep='#008e89',jade='#2ed7b0',shadow='#07b49e',mint='#78edc8',sun='#ffd756'
  const tail=p('M109 144Q173 189 184 114C188 97 201 105 201 123Q203 197 104 181Z',shadow)+p('M120 140Q180 183 185 111Q196 107 195 125Q183 180 127 167Z',jade)
  const crest=p('M185 122Q156 107 167 84L178 92Q174 76 188 61Q190 82 199 86L210 78Q222 102 197 121Z','#ffa22a')+p('M189 116Q174 108 174 99L183 104L187 85Q197 95 195 105L207 96Q206 108 189 116Z',sun)
@@ -165,10 +156,10 @@ function dragon(){
  const wave=`<g class="paw">${stroke('M72 119Q44 139 26 119',shadow,23)+stroke('M70 116Q43 134 25 115',jade,21)+circle(18,111,15,jade)+circle(18,113,7,mint)}</g>`
  const arm=stroke('M128 115Q138 138 120 147',deep,22)+stroke('M125 112Q135 132 117 144',jade,22)+stroke('M126 118Q128 125 124 130',mint,5)
  const glints=g('translate(167 38) scale(1.35)',p(sparkle,sun))+g('translate(185 26) scale(.7)',p(sparkle,sun))+stroke('M11 78L6 70M22 74L21 64',mint,4)
- return svg(`<ellipse cx="113" cy="191" rx="78" ry="8" fill="#c5efe6"/>`+tail+crest+spikes+feet+wave+body+belly+arm+g('rotate(-7 90 65) translate(21 1) scale(1.16)',dragonFace())+glints,'0 -5 220 211','mascot')
+ return svg(`<ellipse cx="113" cy="191" rx="78" ry="8" fill="#c5efe6"/>`+tail+crest+spikes+feet+wave+body+belly+wardrobeLayer(4,fit)+arm+g('rotate(-7 90 65) translate(21 1) scale(1.16)',faceWear(4,fit))+glints,'0 -5 220 211','mascot')
 }
 
-function robotFace(){
+function robotFace(hide){
  const line='#101e2d',sky='#63c4fa'
  const rim=(d,fill,w=1.65)=>`<path d="${d}" fill="${fill}" stroke="${line}" stroke-width="${w}" stroke-linejoin="round"/>`
  // Each appearance has its own paint server, even in the mascot picker.
@@ -176,19 +167,24 @@ function robotFace(){
  const wheel=`<defs><linearGradient id="${id}"><stop stop-color="#ff3326"/><stop offset=".22" stop-color="#ff9b0b"/><stop offset=".39" stop-color="#ffe541"/><stop offset=".58" stop-color="#0deec2"/><stop offset=".74" stop-color="#149dff"/><stop offset=".87" stop-color="#7c47ec"/><stop offset="1" stop-color="#ff1ccc"/></linearGradient></defs>`+
  rim('M56 7H62V18H56Z','#23506f')+`<g class="botRotor">${rim('M59 6C42 -1 29 0 29 6Q30 15 59 8Q89 15 90 6C90 0 78 -1 59 6Z','url(#'+id+')',1.45)+stroke('M33 5Q36 3 41 4M79 4Q84 3 86 5','#ffffff74',1.55)}</g>`+
  rim('M55 5Q55 3 59 3T63 5V9Q63 11 59 11T55 9Z','#2e5876')
- const shell=rim('M17 48L96 43Q97 70 95 92Q95 97 90 97Q63 99 36 98Q19 98 18 92Q16 72 17 48Z','#3494e8')+
- rim('M34 43L96 45Q97 70 95 92Q95 97 90 97Q63 99 36 98Q33.4 97 33.5 91L33 49Z',sky,1.3)+
- p('M34 46L95 45V54L34 51Z','#40a8ee')+stroke('M36 94Q36 96 41 96L75 96','#92ddff',1.4)
- const cap=rim('M17 50Q17 15 57 15Q94 15 96 38L88 38L35 43Z','#ff3633')+
- p('M18 46Q20 26 36 22Q24 28 23 46Z','#d7222c')+
- rim('M38 40Q40 15 57 15Q94 15 96 38Z','#6ce500',1.3)+
- p('M66 16.5Q89 18 94.9 35L76 34Q75 23 66 16.5','#ffea1c')+
- rim('M17 50Q32 34 62 34Q106 34 107 44Q107 48 96 50L96 46Q58 43 34 45Z','#0a79e2')+
- p('M25 46Q49 36 94 42Q105 44 104 46L97 48L97 45Q59 42 34 44Z','#0059af')
+ // The crown tucks behind both panels. The bill shares their top edge.
+ const dome='M17 50Q17 15 57 15Q94 15 96 39'
+ const crown=p(dome+'L35 41Z','#ff3633')+
+ p('M17 50Q18 28 36 22Q24 28 23 46Z','#d7222c')+
+ p('M38 40Q40 15 57 15Q94 15 96 39Z','#6ce500')+
+ p('M65.7 15.38Q94.25 18 96 39L76 36Q75 23 65.7 15.38','#ffea1c')+
+ stroke('M38 40Q40 15 57 15',line,1.4)+stroke(dome,line,1.65)
+ const shell=rim('M17 50L33.5 45V91L36 98Q19 98 18 92Q16 72 17 50Z','#3494e8')+
+ rim('M33.5 45Q58 43 96 46Q97 70 95 92Q95 97 90 97Q63 99 36 98Q33.4 97 33.5 91Z',sky,1.5)+
+ p('M34.3 45Q58 43 95.2 46V52Q58 49 34.3 51Z','#40a8ee')+stroke('M36 94Q36 96 41 96L75 96','#92ddff',1.4)
+ const visor='M17 50Q32 34 62 34Q106 34 107 44Q107 48 96 50L96 46Q58 43 33.5 45Z'
+ const bill=p(visor,'#0a79e2')+
+ p('M24 48Q49 36 94 42Q105 44 104 47L96 50L96 46Q58 43 33.5 45Z','#0059af')+
+ stroke(visor,line,1.65)
  const eye=(x,w)=>g(`translate(${x} 53)`,`<rect x="0" y="0" width="${w}" height="19" rx="2.8" fill="#fff" stroke="${line}" stroke-width="1.7"/>`+rect(w/2-3,5,6.3,9.5,3.15,'#0e1420'))
- return shell+cap+wheel+`<g class="eyes">${eye(41.5,17.5)+eye(75.5,15.2)}</g><g class="mouth robotMouth">${stroke('M54 82Q66 81.7 79 82',line,1.8)}</g>`
+ return (hide?rect(17,33,79,32,7,'#328ddd')+rect(33,33,63,31,6,sky)+shell:crown+shell+bill+wheel)+`<g class="eyes">${eye(41.5,17.5)+eye(75.5,15.2)}</g><g class="mouth robotMouth">${stroke('M54 82Q66 81.7 79 82',line,1.8)}</g>`
 }
-function robot(){
+function robot(fit={}){
  const edge='#101e2d',sky='#63c4fa',shade='#3295e5'
  const shape=(d,c)=>`<path d="${d}" fill="${c}" stroke="${edge}" stroke-width="2.4" stroke-linejoin="round"/>`
  const limb=(d,w)=>stroke(d,edge,w+4.6)+stroke(d,shade,w)+stroke(d,sky,w-6)
@@ -203,6 +199,8 @@ function robot(){
  p('M68 124L140 119L141 137Q91 142 68 131Z','#359fe7')+
  stroke('M88 160H108','#92ddff',2.8)
  const glints=stroke('M13 75L7 68M25 73L24 62','#75cbff',4)+g('translate(188 64) scale(1.3)',p(sparkle,'#ffd452'))+g('translate(202 42) scale(.8)',p(sparkle,'#ffdf72'))
- const head=g('rotate(-4 105 78) translate(31 0) scale(1.32)',robotFace())
- return svg(`<ellipse cx="109" cy="193" rx="84" ry="8" fill="#d4eaf7"/>`+legs+arm+wave+torso+head+glints,'-2 -6 222 215','mascot')
+ const head=g('rotate(-4 105 78) translate(31 0) scale(1.32)',faceWear(2,fit))
+ return svg(`<ellipse cx="109" cy="193" rx="84" ry="8" fill="#d4eaf7"/>`+legs+arm+wave+torso+wardrobeLayer(2,fit)+head+glints,'-2 -6 222 215','mascot')
 }
+
+symbols.friends=circle(34,16,9,'#b8a5ff')+rect(21,27,26,14,7,'#967bea')+circle(17,15,12,'#4bc6ff')+rect(1,28,32,16,8,'#1aa8e5')+stroke('M12 18Q17 22 22 18',white,2.5)

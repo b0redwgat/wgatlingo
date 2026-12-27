@@ -1,0 +1,27 @@
+.closet h2{margin-bottom:15px}
+.fitting{height:clamp(140px,28dvh,255px);display:grid;place-items:center;border-radius:20px;overflow:hidden;position:relative}
+.fitting:before,.fitting:after{content:'';position:absolute;background:#ffffff18;transform:rotate(28deg);height:170%;left:8%;width:17%}
+.fitting:after{left:auto;right:5%;width:7%}
+.fitting .mascot{height:clamp(128px,25dvh,229px);max-width:85%;filter:drop-shadow(0 5px 0 #20305115)}
+.fitting .mascot>ellipse{fill:#222b4426!important}
+.wearTabs,.wearGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0 20px}
+.wearTabs{gap:4px;background:var(--soft);border-radius:13px;padding:4px;margin-bottom:13px}
+.wearTabs button{padding:9px 2px;border-radius:10px;font-size:15px;font-weight:900}
+.wearTabs .on{background:#1cb0f6;color:white}
+.wearGrid button{display:grid;place-items:center;padding:10px 3px 7px;gap:5px;font-size:14px;font-weight:850;border:2px solid var(--line);box-shadow:0 3px var(--line);border-radius:15px;transition:.15s}
+.wearGrid button:hover{transform:translateY(-2px);background:var(--soft)}
+.wearGrid button:active{transform:translateY(2px)}
+.wearGrid .on{color:var(--blue);border-color:var(--blue);background:var(--selected);box-shadow:0 3px #1282bb}
+.wearGrid svg,.wearGrid i{display:block;height:56px;width:56px;border-radius:50%}
+.wearGrid .mascot{border-radius:0}
+.closet>.line .button{flex:1}
+.closet>.line .link{padding:12px}
+@media(max-width:500px){
+ .wearGrid{gap:8px}
+ .wearGrid button{font-size:12px}
+ .wearGrid svg,.wearGrid i{width:46px;height:46px}
+ .wearTabs button{font-size:13px}
+ .closet>.line .button{padding:10px;font-size:14px}
+}
+@media(max-width:370px){.wearTabs button,.wearGrid button{font-size:11px}.wearGrid button{overflow-wrap:anywhere}}
+.buddy .mascot{max-height:197px}

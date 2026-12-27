@@ -71,7 +71,7 @@ function dispatch(a,v,b){
   case 'end':endSession();break
   case 'retry':launch(s.mode,s.qs.flatMap(q=>q.rows||q.w),s.title,s.node);break
   case 'nextUnit':state.unit++;save();endSession();break
-  default:practiceAction(a,v,b)||talkAction(a,v,b)||communityAction(a,v,b)
+  default:wardrobeAction(a,v)||syncAction(a,v,b)||practiceAction(a,v,b)||talkAction(a,v,b)||communityAction(a,v,b)
  }
 }
 document.addEventListener('click',e=>{

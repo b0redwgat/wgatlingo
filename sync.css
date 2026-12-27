@@ -1,0 +1,18 @@
+#sync-live{text-align:center;overflow-wrap:anywhere}
+#sync-live h2{padding-right:0;font-size:25px}
+#sync-live p{font-size:16px;margin:10px 0 16px}
+#sync-live>.link{margin-top:16px;padding:6px}
+#sync-live .pals{width:125px;margin:2px auto 18px}
+.sync-disclosure,.sync-note,#sync-message{display:block;font-size:14px;font-weight:700;line-height:1.4;color:var(--caption,var(--muted))}
+.sync-disclosure{background:var(--soft);border-radius:14px;padding:12px;text-align:left}
+.sync-note{margin-top:14px}
+.sync-divider{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:14px;font-weight:900;margin:17px 0}
+.sync-divider:before,.sync-divider:after{content:'';height:2px;background:var(--line);flex:1}
+.sync-entry,.sync-preview{display:flex;align-items:center;gap:10px}
+.sync-preview{margin:16px 0;justify-content:center;text-align:left}
+.sync-preview>.avatar{width:48px;height:48px}
+.sync-preview small{display:block;color:var(--muted)}
+#sync-input,.sync-digits{min-width:0;font-weight:1000;font-size:18px;text-align:center;letter-spacing:2px;border-radius:15px;border:2px solid var(--line);padding:11px 8px;color:var(--ink);background:var(--soft);width:100%;text-transform:uppercase}
+.sync-digits{display:block;color:var(--blue);font-size:clamp(21px,6vw,29px);letter-spacing:4px;border-color:color-mix(in srgb,var(--blue) 40%,var(--line));background:var(--selected);user-select:all}
+#sync-message:not(:empty){color:var(--red-text);margin-top:10px}
+@media(max-width:370px){#sync-input{letter-spacing:1px;font-size:16px}.sync-entry button{padding-inline:12px}}

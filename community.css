@@ -46,6 +46,29 @@
 .wg-week .wg-hit b{color:white;background:#ff9600;border-color:#ff9600}
 .wg-week svg{height:19px;width:19px}
 .wg-earned{background:var(--green);color:white;width:28px;height:28px;padding:4px;border-radius:50%}
+.wg-stage{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;padding:16px 15px 10px;border-radius:18px;position:relative;overflow:hidden;min-height:186px;margin-top:12px}
+.wg-stage>svg{display:block;width:158px;height:158px;position:absolute;left:50%;bottom:8px;transform:translateX(-50%);filter:drop-shadow(0 4px 5px #171e3021)}
+.wg-stage>span{display:flex;gap:5px;align-items:center;background:#152130b0;padding:5px 10px;border-radius:13px;font-size:15px;font-weight:900;color:white;z-index:1}
+.wg-stage .ico{width:23px;height:23px}
+.wg-id{margin:13px 0 8px}
+.wg-id h2{font-size:26px}
+.wg-id small{color:var(--muted)}
+.wg-pair{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.wg-pair .button{padding-inline:8px}
+.wg-badges{display:flex;gap:8px;flex-wrap:wrap}
+.wg-badges span{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:900;background:var(--soft);border-radius:12px;padding:7px 10px}
+.wg-badges svg{width:26px;height:26px}
+.wg-foot{margin-top:22px}
+.wg-foot button:last-child{color:var(--red-text)}
+.wg-arrow svg{transform:rotate(180deg);color:var(--muted);width:22px;height:22px}
+.wg-empty{padding-top:20px}
+.wg-empty .pals{width:190px}
+.wg-empty p{max-width:340px;margin:9px auto 12px}
+.wg-social .wg-player{margin-top:10px;background:var(--soft)}
+.wg-social .wg-player:hover{border-color:var(--blue)}
+.wg-social .wg-player .avatar{height:54px;width:54px}
+dialog:has(.wg-stage) .close{z-index:3;top:4px;right:6px}
+#wg-code{font:600 15px monospace}
 .wg-center{text-align:center;overflow-wrap:anywhere}
 .wg-center h2{padding-right:0}
 .wg-center .avatar{margin-bottom:14px}
