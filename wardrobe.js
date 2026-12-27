@@ -216,7 +216,7 @@ function portrait(i,f,style=0){
  const id='portrait'+(++clipCount)
  const lift=f.look===3?26:f.look?13:0
  // Frame the raised ears, spinning propeller and gills within the circular portrait.
- const frames=[[84,.61,7],[87,.58,14],[99,.60,12],[87,.626,3],[89,.61,5],[75,.73,0],[90,.58,13],[86,.69,9]]
+ const frames=[[84,.61,7],[87,.58,14],[99,.60,12],[100,.61,9],[85,.59,15],[100,.625,9],[90,.58,13],[86,.69,9]]
  const [center,scale,top]=style&&![1,2,6].includes(i)?[100,.64,6]:frames[i]
  const z=scale-lift*.002
  const y=top+lift
