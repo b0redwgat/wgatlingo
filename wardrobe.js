@@ -203,7 +203,7 @@ function wardrobeAction(a,v){
   showTrial();bounce($('.fitting .mascot'))
  }else if(a==='tryBuddy'){model=(model+Number(v)+buddies.length)%buddies.length;showTrial();if(category==='suit')rack()}
  else if(a==='wearReset'){trial=cleanFit({});model=state.buddy;showTrial();rack()}
- else if(a==='wearEquip'){state.buddy=model;state.fit=cleanFit(trial);save();closePop();render();chime();toast('Outfit equipped!')}
+ else if(a==='wearEquip'){state.buddy=model;state.fit=cleanFit(trial);save();closePop();render();chime('equip');toast('Outfit equipped!')}
  else return false
  return true
 }

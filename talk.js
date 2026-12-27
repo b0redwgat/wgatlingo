@@ -425,7 +425,7 @@ const talkAction = (() => {
   }
   const u=new SpeechSynthesisUtterance(row.text)
   const node=modal.querySelector('.tk-stage')
-  u.voice=voice;u.lang='zh-CN';u.rate=state.slow?.68:.88
+  u.voice=voice;u.volume=voiceVolume();u.lang='zh-CN';u.rate=state.slow?.68:.88
   u.onstart=()=>node?.classList.add('tk-speaking')
   u.onend=u.onerror=()=>node?.classList.remove('tk-speaking')
   speechSynthesis.speak(u)

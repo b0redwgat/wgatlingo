@@ -68,12 +68,12 @@ const routes=(()=>{
   const wasModal=modal.open, previous=s
   // These actions can change the current screen. Answer input stays within the lesson.
   const moves=['nav','unit','learn','legend','end','nextUnit','lab','labtrace','talkStart','talkMode','talkStory','wgFriend']
-  if((!wasModal&&!s)||moves.includes(a)||Object.hasOwn(dialogs,key)||['exit','explain','voiceOptions'].includes(a))remember()
+  if((!wasModal&&!s)||moves.includes(a)||Object.hasOwn(dialogs,key)||['exit','explain','voiceOptions','volume'].includes(a))remember()
   dispatch(a,v,b)
   if(key==='wgSave:1'&&modal.open&&el('wg-link')&&here.stack.at(-2)==='invite')return back()
   if(s&&s!==previous){
    slot.clear()
-   const next={...base(),lesson:++id}
+   const next={...base(),lesson:++id,draft:s.sid}
    write(next,!!here.depth||!!here.lesson)
    document.title='wgatlingo • '+s.title
    return
@@ -94,7 +94,7 @@ const routes=(()=>{
   }
   let panel=''
   if(Object.hasOwn(dialogs,key))panel=key
-  else if(['guide','node','labtrace','wgFriend','exit','voiceOptions','explain','talkStart','talkStory'].includes(a))panel=key
+  else if(['guide','node','labtrace','wgFriend','exit','volume','voiceOptions','explain','talkStart','talkStory'].includes(a))panel=key
   if(a==='node'&&v==='3')panel='notice'
   if(a==='lab'&&v==='next')panel='labtrace:'+labChar
   if(a==='wgAccept')panel='notice'
@@ -109,6 +109,7 @@ const routes=(()=>{
   if(wasModal)popIn()
  }
  function suspend(){
+  checkpoints.capture()
   clearInterval(s.timer)
   if(s.until&&!s.pausedAt)s.pausedAt=Date.now()
   if(el('record')&&!s.checked){
@@ -133,10 +134,13 @@ const routes=(()=>{
   labCharacters=next.labCharacters??null;labUnit=next.labUnit??null
   if(next.lesson&&!s){
    const held=slot.get(next.lesson)
-   if(held){
+   if(held&&(held.data.ended||checkpoints.lookup(held.data.sid))){
     s=held.data;slot.delete(next.lesson)
     el('app').replaceChildren(held.view)
     if(s.until&&!s.ended){s.until+=Date.now()-s.pausedAt;delete s.pausedAt;matchTimer()}
+    document.title='wgatlingo • '+s.title
+   }else if(next.draft&&checkpoints.resume(next.draft)){
+    id=Math.max(id,next.lesson)
     document.title='wgatlingo • '+s.title
    }else{
     write(base(),true)
@@ -155,7 +159,7 @@ const routes=(()=>{
    // Forward history. Never display a new question's solution or another friend.
    const v=a==='wgFriend'?String(state.friends.findIndex(f=>f.id===next.friendId)):arg
    const validQuestion=s&&!s.ended&&s.i===next.question
-   const staleLesson=(a==='exit'&&(!s||s.ended))||
+   const staleLesson=(['exit','volume'].includes(a)&&(!s||s.ended))||
     (a==='voiceOptions'&&(!validQuestion||s.checked||s.q.kind!=='speak'||!el('record')))||
     (a==='explain'&&(!validQuestion||!s.checked))
    if(action==='notice'||(a==='wgFriend'&&!state.friends[+v])||staleLesson){

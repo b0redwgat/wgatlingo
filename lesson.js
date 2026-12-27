@@ -59,6 +59,8 @@ function pathLesson(i){
 }
 function launch(mode,list,title,node=null){
  closePop();stopAudio();stopMic()
+ const pending=checkpoints.existing(mode,node)
+ if(!s&&pending&&checkpoints.resume(pending.id))return
  if(!list.length){toast('Finish a lesson to add words here.');return}
  const voice=state.mic?'speak':'build'
  let qs=[]
@@ -75,7 +77,7 @@ function launch(mode,list,title,node=null){
   const cycle=mode==='legend'?['build','listen','reverse','pinyin',voice,'meaning']:['meaning','reverse','listen','build','pinyin',voice]
   list.forEach((w,i)=>add(w,['mixed','mistakes','legend'].includes(mode)?cycle[i%cycle.length]:mode))
  }
- s={mode,title,node,qs,i:0,score:0,miss:0,start:Date.now(),xp:mode==='legend'?40:node!==null&&current(state.unit)===node?15:10}
+ s={mode,title,node,pool:labUnit,qs,i:0,score:0,miss:0,start:Date.now(),xp:mode==='legend'?40:node!==null&&current(state.unit)===node?15:10}
  if(mode==='match'){
   s.until=Date.now()+45000
   matchTimer()
@@ -99,7 +101,7 @@ function opts(q){
  }).slice(0,q.kind==='tones'?3:2)])
 }
 const pronounce=(w,show=true)=>`<div class="phrase">${show&&state.py?`<div>${w.py}</div>`:''}<strong lang="zh">${w.zh}</strong></div>`
-function promptFor(q){
+function promptFor(q,draft){
  const w=q.w,mode=q.kind,show=s.mode!=='legend'
  const phrase=pronounce(w,show&&mode!=='pinyin')
  const hint=mode==='meaning'&&show&&s.mode!=='mistakes'
@@ -108,42 +110,44 @@ function promptFor(q){
  const english=`<div class="english">${w.en}</div>`
  if(mode==='match'){
   const col=(rows,zh)=>rows.map(w=>btn(zh?w.zh:w.en,'pair:'+w.id,'tile pair','data-side="'+(zh?'zh':'en')+'"')).join('')
-  return `<div class="pairGrid"><div>${col(q.rows,true)}</div><div>${col(shuffle(q.rows),false)}</div></div>`
+  return `<div class="pairGrid"><div>${col(q.rows,true)}</div><div>${col(draft?draft.right.map(id=>allWords[id]):shuffle(q.rows),false)}</div></div>`
  }
  if(mode==='build'){
   const chars=[...w.zh]
   const fillers=[...new Set(units[w.u].words.map(a=>a.zh).join(''))].filter(c=>!chars.includes(c))
-  s.bank=shuffle([...chars,...shuffle(fillers).slice(0,2)])
+  s.bank=draft?draft.bank:shuffle([...chars,...shuffle(fillers).slice(0,2)])
   return english+'<div id="built"></div><div id="bank"></div>'+link('Use keyboard','keyboard')
  }
  if(mode==='type'){
-  return english+`<input id="answer" placeholder="Type characters or pinyin" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your Mandarin answer"><div class="hint">Tone marks are optional.</div>`
+  return english+`<input id="answer" maxlength="512" placeholder="Type characters or pinyin" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your Mandarin answer"><div class="hint">Tone marks are optional.</div>`
  }
  if(mode==='speak'){
   return intro+`<p class="spokenMeaning">${w.en}</p>${button(icon('mic')+' Tap to speak','record','blue full','id="record"')}<p id="heard" role="status">${state.localVoice?'Voice recognition runs on this device.':'Your browser may send audio to its speech service. We don’t save recordings.'}</p><div class="line">${link('Can’t speak now','noMic')}${link('Voice options','voiceOptions')}</div>`
  }
- s.opts=opts(q)
+ s.opts=draft?draft.options.map(id=>allWords[id]):opts(q)
  const lead=mode==='listen'||mode==='tones'?audio:mode==='reverse'?english:intro
  return lead+'<div class="choices">'+s.opts.map((a,i)=>btn(`<small>${i+1}</small><span>${mode==='meaning'?a.en:mode==='pinyin'?a.py:mode==='tones'?a.py+' · Tone '+(1+a.id%4):pronounce(a,show&&mode!=='listen')}</span>`,'choose:'+i,'choice')).join('')+'</div>'
 }
 const questionTitles={meaning:'What does this mean?',reverse:'Choose the correct translation',listen:'What do you hear?',pinyin:'Choose the correct pinyin',tones:'Which tone do you hear?',build:'Write this in Chinese',type:'Translate into Mandarin',speak:'Speak this phrase',match:'Tap the matching pairs'}
-function question(retry=false){
+function question(retry=false,draft=null){
  stopMic();stopAudio()
  const q=s.q=s.qs[s.i]
- Object.assign(s,{choice:null,order:[],checked:false,heard:'',pair:null,pairs:0,opts:null})
+ Object.assign(s,{choice:null,order:[],checked:false,correct:false,skipped:false,heard:'',pair:null,pairs:0,opts:null})
  const title=questionTitles[q.kind]
  const tag=s.mode==='legend'?'Legendary':q.retry?'Previous mistake':s.title
  const meter=s.mode==='match'?`<b id="time">${Math.ceil((s.until-Date.now())/1000)}s</b>`:s.mode==='legend'?`<b class="heart">${icon('heart')} ${3-s.miss}</b>`:`<b class="heart">${icon('heart')} ∞</b>`
- el('app').innerHTML=`<div class="exercise"><div class="lessonTop">${btn(icon('x'),'exit','exit','aria-label="Exit lesson"')}${bar(s.i,s.qs.length)}${meter}</div>
+ el('app').innerHTML=`<div class="exercise"><div class="lessonTop">${btn(icon('x'),'exit','exit','aria-label="Exit lesson"')}${bar(s.i,s.qs.length)}${meter}${btn(icon('speaker'),'volume','volume-trigger','aria-label="Adjust volume"')}</div>
  <main class="question"><div class="meta"><span class="kicker">${safe(tag)}</span><span>${s.i+1} / ${s.qs.length}</span></div>
- <h1>${title}</h1>${promptFor(q)}</main>
+ <h1>${title}</h1>${promptFor(q,draft)}</main>
  <footer class="answerBar"><div>${q.kind==='match'?'<b>Round '+(s.i+1)+' of '+s.qs.length+'</b><b id="pairs" role="status">0 / '+q.rows.length+' matched</b>':button('Skip','skip','outline')+button('Check','check','green','id="check" disabled')}</div></footer></div>`
  if(q.kind==='build')renderBank()
  if(q.kind==='type'){
   const input=el('answer')
-  input.oninput=()=>{if(!s.checked)el('check').disabled=!fold(input.value)}
+  input.oninput=()=>{if(!s.checked){el('check').disabled=!fold(input.value);checkpoints.capture()}}
   input.focus({preventScroll:true})
  }
+ if(draft)checkpoints.fill(draft)
+ else checkpoints.capture()
  if(['meaning','speak','listen','tones'].includes(q.kind)&&!retry)play(q.w.id)
  window.scrollTo(0,0)
 }
@@ -167,7 +171,7 @@ function pairs(v,b){
  if(!old||old.dataset.side===b.dataset.side){s.pair=b;b.classList.add('selected');return}
  s.pair=null
  const match=old.dataset.act===b.dataset.act
- chime(match)
+ chime(match?'pair':false)
  if(!match){
   s.miss++;remember(allWords[+v],false);remember(allWords[+old.dataset.act.split(':')[1]],false)
   for(const x of [b,old]){x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),350)}
@@ -198,7 +202,7 @@ function record(){
   el('heard').textContent=message
  },message=>{el('heard').textContent=message})
 }
-function checkAnswer(skip=false){
+function checkAnswer(skip=false,draft=null){
  if(!s||s.checked||(!skip&&el('check')?.disabled&&s.q.kind!=='speak'))return
  stopAudio();stopMic()
  const q=s.q,w=q.w,k=q.kind
@@ -211,7 +215,9 @@ function checkAnswer(skip=false){
   document.querySelectorAll('.choice').forEach((b,i)=>b.classList.toggle('correct',s.opts[i].id===w.id))
  }
  if(skip)correct=false
- s.checked=true;s.answer=answer;s.correct=correct
+ if(draft)correct=!!draft.correct
+ s.checked=true;s.answer=answer;s.correct=correct;s.skipped=skip
+ if(!draft){
  if(correct){
   s.score++
   if(k==='listen'||k==='tones')day().listen++
@@ -220,7 +226,8 @@ function checkAnswer(skip=false){
   s.miss++
   if(!q.retry&&s.mode!=='legend')s.qs.push({...q,retry:true})
  }
- remember(w,correct);chime(correct)
+  remember(w,correct);checkpoints.capture();chime(correct)
+ }
  const fail=s.mode==='legend'&&s.miss>=3
  const title=correct?['Excellent!','Nicely done!','Great job!'][s.i%3]:skip?'Let’s review':'Almost there!'
  const info=`<div class="feedback"><b>${icon(correct?'check':'x')} ${title}</b><div>${k==='speak'&&s.heard?'Heard “'+safe(s.heard)+'”':w.zh} · ${w.py} · ${w.en}</div>${link('Explain my answer','explain')}</div>`
@@ -229,7 +236,7 @@ function checkAnswer(skip=false){
  foot.innerHTML=`<div role="status">${info}${button(fail?'See results':'Continue','next',correct?'green':'red')}</div>`
  $('.translation')?.remove()
  if(correct){
-  celebrate($('.feedback b'),9)
+  if(!draft)celebrate($('.feedback b'),9)
   $('.phraseRow .mascot')?.classList.add('happy')
  }
  else {
@@ -257,7 +264,7 @@ function next(){
 }
 function finishLesson(win){
  if(!s||s.ended)return
- s.ended=true;closePop();clearInterval(s.timer);stopAudio();stopMic()
+ checkpoints.forget();s.ended=true;closePop();clearInterval(s.timer);stopAudio();stopMic()
  const legendary=s.mode==='legend',u=state.unit
  const clean=s.miss===0
  let amount=0
@@ -266,6 +273,7 @@ function finishLesson(win){
   if(s.node!==null&&current(u)===s.node)state.lessons[u]=progress(u)+1
   amount=reward(s.xp,clean)
  }
+ if(!win)save()
  const title=win?(legendary?'Legendary!':clean?'Perfect lesson!':'Lesson complete!'):legendary?'Try Legendary again':'Time’s up!'
  const accuracy=Math.round(s.score/Math.max(1,s.score+s.miss)*100)
  const elapsed=Math.round((Date.now()-s.start)/1000)
@@ -278,6 +286,7 @@ function finishLesson(win){
  window.scrollTo(0,0)
 }
 function endSession(){
+ if(!s?.ended)checkpoints.capture()
  clearInterval(s?.timer);s=null;stopAudio();stopMic();closePop();render(true)
  if(page==='Learn'&&progress(state.unit)>1)$('.now')?.scrollIntoView({block:'center'})
 }

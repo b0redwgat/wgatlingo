@@ -26,6 +26,14 @@ function dispatch(a,v,b){
  const n=Number(v)
  switch(a){
   case 'nav':navigate(v);break
+  case 'preview':previewAudio(v,b);break
+  case 'volume':
+   if(s?.mode==='match')s.pausedAt=Date.now()
+   stopAudio();stopMic()
+   pop('<h2>Volume</h2>'+soundPanel()+button('Done','close','green full'))
+   break
+  case 'resume':checkpoints.resume(v);break
+  case 'discard':checkpoints.forget();s.ended=true;save();endSession();break
   case 'coachStyle':selectCoachStyle(n);break
   case 'close':closePop();stopAudio();stopMic();break
   case 'play':case 'slow':play(n,a==='slow'||state.slow,b);bounce(b);break
@@ -49,7 +57,7 @@ function dispatch(a,v,b){
    stopAudio();stopMic()
    if(s.mode==='match')s.pausedAt=Date.now()
    if(s.q.kind==='speak'&&!s.checked)el('record').innerHTML=icon('mic')+' Tap to speak'
-   pop(`<div class="reward">${mascot()}</div><h2>Leave this lesson?</h2><p>You’ll lose your place in this lesson. Your earlier progress is safe.</p>${button('Keep learning','close','green full')}${button('Leave lesson','end','outline full')}`);break
+   pop(`<div class="reward">${mascot()}</div><h2>Leave this lesson?</h2><p>Your place is saved in this browser. Resume anytime from Learn.</p>${button('Keep learning','close','green full')}${button('Save & exit','end','outline full')+link('Discard lesson','discard')}`);break
   case 'choose':
    if(!s.checked){
     $('.translation')?.remove()
@@ -74,6 +82,7 @@ function dispatch(a,v,b){
   case 'nextUnit':state.unit++;save();endSession();break
   default:wardrobeAction(a,v)||syncAction(a,v,b)||practiceAction(a,v,b)||talkAction(a,v,b)||communityAction(a,v,b)
  }
+ if(['choose','place','remove','pair'].includes(a))checkpoints.capture()
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')

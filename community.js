@@ -296,8 +296,8 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
     el('wg-name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();routes.act('wgSave',String(fromInvite))}}
   }
   function settings(){
-    const toggles=[['theme','Dark mode'],['py','Pinyin hints'],['mic','Speaking in lessons'],['slow','Slow audio playback'],['sound','Answer sound effects'],['localVoice','On-device recognition']]
-    pop(`<h2>Settings & progress</h2>${buddyPicker()}${button("Customize outfit","wardrobe","outline full")}
+    const toggles=[['theme','Dark mode'],['py','Pinyin hints'],['mic','Speaking in lessons'],['slow','Slow audio playback'],['localVoice','On-device recognition']]
+    pop(`<h2>Settings & progress</h2>${soundPanel()}${buddyPicker()}${button("Customize outfit","wardrobe","outline full")}
       ${buddyPicker('coach')}
       <section id="coach-style">${styleControls()}</section>
       <label class="line wg-label" for="wg-goal">Daily goal
@@ -365,6 +365,9 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       dest.repair={date:src.repair.date,count:src.repair.count}
     }
     if(nat(src.teamWeek,today()+2))dest.teamWeek=src.teamWeek
+    dest.voiceLevel=levelDefault(src.voiceLevel,40)
+    dest.effectLevel=src.sound?levelDefault(src.effectLevel,20):0
+    dest.drafts=checkpoints.read(src.drafts)
     return dest
   }
   function download(){

@@ -91,3 +91,29 @@ dialog[open]::backdrop{animation:dimIn .18s ease-out}
 @keyframes ring{0%,100%{box-shadow:0 0 0 0 transparent}60%{box-shadow:0 0 0 5px color-mix(in srgb,var(--unit) 15%,transparent)}}
 @keyframes cloud{from{translate:-6px}to{translate:12px}}
 @keyframes tiltBolt{0%,8%,100%{rotate:0deg}2%,6%{rotate:9deg}4%{rotate:-6deg}}
+
+.resume-lesson{display:flex;gap:14px;align-items:center;width:100%;border:2px solid var(--line);border-radius:17px;box-shadow:0 3px var(--line);padding:12px 16px;text-align:left;margin:18px 0 20px;transition:background-color .18s}
+.resume-lesson:hover{background:var(--soft)}
+.resume-lesson:active{transform:translateY(2px);box-shadow:none}
+.resume-lesson span{display:flex;flex:1;flex-direction:column;gap:2px}
+.resume-lesson small{color:var(--blue);font-weight:900;text-transform:uppercase;letter-spacing:.7px;font-size:13px}
+.resume-lesson strong{font-weight:850;font-size:18px}
+.resume-lesson .ico:last-child{width:23px;transform:rotate(180deg);color:var(--blue)}
+[data-act=discard]{display:block;margin:20px auto 0;color:var(--muted);font-size:13px}
+
+.audio-levels{margin:18px 0;border-radius:16px;padding:13px 15px 10px;background:var(--soft)}
+.audio-level{display:grid;grid-template-columns:32px 1fr auto;align-items:center;column-gap:8px;font-weight:900;font-size:16px}
+.audio-level+.audio-level{margin-top:6px}
+.audio-level label{grid-column:1/3}
+.audio-level output{color:var(--blue);font-size:15px;font-variant-numeric:tabular-nums}
+.audition,.volume-trigger{color:var(--blue);display:grid;place-items:center;border-radius:10px;height:36px;width:32px}
+.audition:hover,.volume-trigger:hover,.audition.is-playing{background:var(--selected)}
+.audition svg,.volume-trigger svg{width:24px;height:24px}
+.audio-level input{grid-column:2/4;appearance:none;background:transparent;height:36px;width:100%;min-width:0;cursor:pointer;margin:0;accent-color:var(--blue)}
+.audio-level input::-webkit-slider-runnable-track{height:9px;border-radius:8px;background:linear-gradient(to right,var(--blue) 0 var(--volume),var(--line) var(--volume))}
+.audio-level input::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border:3px solid var(--blue);border-radius:50%;background:white;box-shadow:0 2px 3px #071d3126;margin-top:-6px;transition:scale .15s}
+.audio-level input:active::-webkit-slider-thumb{scale:1.14}
+.audio-level input::-moz-range-thumb{width:16px;height:16px;border:3px solid var(--blue);background:white;border-radius:50%}
+.audio-level input::-moz-range-track{background:var(--line);border-radius:8px;height:9px}
+.audio-level input::-moz-range-progress{background:var(--blue);height:9px;border-radius:8px}
+@media(max-width:450px){.lessonTop{gap:9px;width:calc(100% - 26px)}}

@@ -61,11 +61,25 @@ function closePop(){
  if(modal.open)modal.close()
  writer=null
 }
-modal.onclick=e=>{
- if(e.target!==modal)return
+// A drag that began in the dialog (including text selection) is never a backdrop tap.
+let backdropPress=null
+function outsideDialog(e){
  const r=modal.getBoundingClientRect()
- if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)routes.dismiss()
+ return e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)
 }
+modal.addEventListener('pointerdown',e=>{
+ backdropPress=e.isPrimary&&e.button===0&&outsideDialog(e)?{x:e.clientX,y:e.clientY,id:e.pointerId}:null
+},true)
+modal.addEventListener('pointercancel',()=>backdropPress=null)
+modal.addEventListener('close',()=>backdropPress=null)
+modal.addEventListener('pointermove',e=>{
+ if(backdropPress&&Math.hypot(e.clientX-backdropPress.x,e.clientY-backdropPress.y)>8)backdropPress=null
+},true)
+modal.addEventListener('click',e=>{
+ const press=backdropPress
+ backdropPress=null
+ if(press&&outsideDialog(e)&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<=8)routes.dismiss()
+})
 let playingButton=null
 function markPlaying(button=null){
  playingButton?.classList.remove('is-playing')
@@ -90,7 +104,7 @@ function play(id,slow=state.slow,button=playbackButton(id)){
  stopAudio()
  if(rec)stopMic()
  const clip=new Audio('audio/'+id+'.mp3')
- player=clip;clip.playbackRate=slow?.7:1
+ player=clip;clip.volume=voiceVolume();clip.muted=!state.voiceLevel;clip.playbackRate=slow?.7:1
  // A delayed event from the previous clip must never clear a newer speaker.
  const started=()=>{if(clip===player&&button?.isConnected)markPlaying(button)}
  const finished=()=>{
@@ -110,7 +124,7 @@ function play(id,slow=state.slow,button=playbackButton(id)){
   markPlaying()
   if(!window.speechSynthesis)return unavailable()
   try{
-   const u=new SpeechSynthesisUtterance(allWords[id].zh);u.lang='zh-CN';u.rate=slow?.62:.9
+   const u=new SpeechSynthesisUtterance(allWords[id].zh);u.lang='zh-CN';u.volume=voiceVolume();u.rate=slow?.62:.9
    u.onstart=u.onresume=started
    u.onpause=()=>{if(clip===player)markPlaying()}
    u.onend=finished
@@ -123,19 +137,6 @@ function play(id,slow=state.slow,button=playbackButton(id)){
  clip.onended=()=>{if(!usingVoice)finished()}
  clip.onerror=useVoice
  clip.play().catch(useVoice)
-}
-function chime(right=true){
- if(!state.sound||!window.AudioContext)return
- try{
-  const ctx=chime.ctx??=new AudioContext()
-  if(ctx.state==='suspended')ctx.resume()
-  ;(right?[740,988]:[245,182]).forEach((hz,i)=>{
-   const o=ctx.createOscillator(),v=ctx.createGain(),start=ctx.currentTime+.095*i
-   o.frequency.value=hz;o.type=right?'sine':'triangle';v.gain.setValueAtTime(.065,start)
-   v.gain.exponentialRampToValueAtTime(.001,start+.25);o.connect(v);v.connect(ctx.destination)
-   o.start(start);o.stop(start+.27)
-  })
- }catch{}
 }
 const navs=[['Learn','home'],['Characters','hanzi'],['Practice','practice'],['Leaderboards','league'],['Quests','quests'],['Shop','shop'],['Friends','friends'],['Profile','profile'],['More','more']]
 function nav(){
@@ -185,7 +186,7 @@ function banner(u){
 function path(u){
  const at=current(u)
  const nodes=['star','star','practice','chest','star','star','trophy']
- return banner(u)+`<div class="path" style="--unit:${colors[section(u)-1]}">
+ return banner(u)+checkpoints.card()+`<div class="path" style="--unit:${colors[section(u)-1]}">
  <div class="buddy">${btn('你好！','play:0','bubble','aria-label="Listen to 你好"')}${mascot()}</div>
  ${temple()}
  ${nodes.map((name,i)=>{
@@ -201,7 +202,7 @@ function path(u){
 }
 function render(top=false){
  const pages={Learn:()=>path(state.unit),Practice:practicePage,Characters:characterPage,Shop:shopPage,Quests:questPage,Profile:profilePage,Leaderboards:leaders,Friends:friendsPage}
- el('app').innerHTML=nav()+`<div class="layout"><main class="${page.toLowerCase()}">${pages[page]()}</main>${rail()}</div>`
+ el('app').innerHTML=nav()+`<div class="layout"><main class="${page.toLowerCase()}">${page==='Practice'?checkpoints.card():''}${pages[page]()}</main>${rail()}</div>`
  document.title='wgatlingo • '+page
  if(top)window.scrollTo(0,0)
 }
@@ -222,6 +223,7 @@ function guide(u){
  pop(`<small class="unitname">${unitLabel(u)}</small><h2>${units[u].title}</h2><p>${units[u].tip}</p>${units[u].words.map((w,i)=>(i%4?'':'<h3>'+units[u].topics[i/4]+'</h3>')+wordRow(w)).join('')}`,true)
 }
 function node(i){
+ const saved=checkpoints.existing(i===2||i===6?'mixed':'lesson',i)
  const u=state.unit,at=current(u),done=i<at
  if(i===3&&progress(u)>=3){
   if(state.chests[u]){pop('<h2>Treasure collected!</h2><p>You earned 20 gems for this unit.</p>'+button('Visit shop','nav:Shop','blue full'));return}
@@ -231,7 +233,7 @@ function node(i){
  if(i>at){pop('<div class="reward muted">'+icon('lock')+'</div><h2>'+topics(u)[i]+'</h2><p>Complete '+topics(u)[at]+' to move along the path.</p>'+button('Continue learning','node:'+at,'green full'));return}
  pop(`<small class="unitname">${units[u].title} • Lesson ${i>3?i:i+1} of 6</small><h2>${topics(u)[i]}</h2>
  <p>${i===2?'Practice words you find tricky.':i===6?'Review all four topics to finish this unit.':group(u,i).map(w=>w.zh).join(' · ')}</p>
- ${button((done?'Practice':'Start lesson')+' • +'+(done?10:15)+' XP','learn:'+i,'green full')}
+ ${button((saved?'Resume lesson':done?'Practice':'Start lesson')+' • +'+(done?10:15)+' XP','learn:'+i,'green full')}
  ${at===7?button('Legendary • +40 XP','legend','amber full'):''}`)
 }
 
