@@ -1,6 +1,6 @@
 // One worked example, then change a meaningful part. Rebuild it from memory later.
 // Anchor IDs are existing vocabulary IDs. Only numeric choices go into a checkpoint.
-function teachPatterns(code,text,absolute=false){
+function teachPatterns(code,text,absolute=false,offset=0){
  const course=courses.get(code)
  course.frames??=new Map()
  const part=(source,en)=>{
@@ -9,7 +9,7 @@ function teachPatterns(code,text,absolute=false){
  }
  text.trim().split('\n').forEach((line,u)=>{
   const [slot,goal,note,x,a,y,b,z,c,target,meaning,model]=line.split('|')
-  const id=4*((absolute?0:u*4)+Math.abs(+slot))
+  const id=offset+4*((absolute?0:u*4)+Math.abs(+slot))
   const swap=slot.startsWith('-')?1:0
   const chunks=[part(x,a),part(y,b),part(z,c)]
   const answer=part(target,meaning)
@@ -20,7 +20,7 @@ function teachPatterns(code,text,absolute=false){
 }
 const frameQuestion=q=>q.kind==='pattern'||q.kind==='compose'
 const frameFor=w=>activeCourse.frames.get(w.id-w.id%4)
-const unitFrames=u=>[...activeCourse.frames.values()].filter(f=>Math.floor(f.id/16)===u).sort((a,b)=>a.id-b.id)
+const unitFrames=u=>[...activeCourse.frames.values()].filter(f=>allWords[f.id].u===u).sort((a,b)=>a.id-b.id)
 function framePart(chunk,emphasis=false,gloss=true){
  // Sentence punctuation belongs to the full example, not the movable words.
  const piece=chunk.zh.replace(/^[,،、¡¿]+|[,.؟،。!！?？、।]+$/gu,'').trim()||chunk.zh
@@ -31,12 +31,12 @@ function frameAudio(frame,model=false){
  const phrase=model?frame.original:frame.answer.zh
  const local=words.find(w=>w.zh===phrase)
  if(local)return playBtn(local.id)
- if(!courseVoice())return ''
+ if(!hasAudio())return ''
  return btn(icon('speaker'),'sentenceAudio:'+frame.id+(model?'-model':''),'play','aria-label="Listen to sentence"')
 }
 function frameSpeak(token,button){
  const [id,model]=token.split('-'),f=activeCourse.frames.get(Number(id))
- if(f)play(null,state.slow,button,true,model?f.original:f.answer.zh)
+ if(f)play(null,state.slow,button,true,model?f.original:f.answer.zh,'f'+id+(model?'m':'a'))
 }
 const frameDir=()=>['ar','he'].includes(state.language)?'rtl':'ltr'
 function frameModel(f){
@@ -83,13 +83,13 @@ function frameHint(f){
 }
 function framePracticeList(){
  const pool=labUnit==='all'?[...activeCourse.frames.values()]:unitFrames(Number(labUnit??state.unit))
- return (labUnit==='all'?shuffle(pool):pool).slice(0,6).map(f=>words[f.id])
+ return (labUnit==='all'?shuffle(pool):pool).slice(0,6).map(f=>allWords[f.id])
 }
 
 // A first success schedules tomorrow. Only later recall can lengthen the gap.
 // Repeating today's lesson can't rack up months of credit. A miss shortens the wait.
 function scheduleRecall(w,correct){
- if(w.id>=words.length)return
+ if(isTone(w))return
  const intervals=[1,3,7,14,30]
  const entry=state.reviews[w.id],now=today()
  if(!correct){state.reviews[w.id]={due:now+1,stage:0};return}
@@ -99,8 +99,8 @@ function scheduleRecall(w,correct){
 }
 function dueWords(){
  const now=today()
- return Object.keys(state.reviews).filter(id=>state.reviews[id].due<=now&&words[id])
-  .sort((a,b)=>state.reviews[a].due-state.reviews[b].due).map(id=>words[id])
+ return Object.keys(state.reviews).filter(id=>state.reviews[id].due<=now&&allWords[id])
+  .sort((a,b)=>state.reviews[a].due-state.reviews[b].due).map(id=>allWords[id])
 }
 function recallCard(){
  const n=dueWords().length

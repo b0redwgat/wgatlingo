@@ -58,7 +58,7 @@ function registerCourse(code,name,native,locale,country,text){
 
 // The active course stays at the top level for compatibility with existing saves.
 // Inactive courses own their own lesson IDs. XP, settings, streak and friends are shared.
-const newPath=()=>({unit:0,lessons:{},legend:{},chests:{},errors:[],known:{},reviews:{},framesDone:{},drafts:[]})
+const newPath=()=>({unit:0,lessons:{},legend:{},chests:{},errors:[],known:{},reviews:{},school:{},framesDone:{},drafts:[]})
 const allPaths=()=>[state,...Object.values(state.otherCourses)]
 function useCourse(code){
  activeCourse=courses.get(code)
@@ -93,7 +93,14 @@ function courseVoice(){
 // Use whole words in sentences and grapheme clusters in single words.
 // Keep combining vowels attached to their base letter, including Indic and Thai.
 function tileParts(w){
- if(chinese())return [...w.zh]
+ if(chinese()||japanese()){
+  const text=w.zh.replace(/[，、。？！,.?!\s]/gu,'')
+  if(text.length>=4&&typeof Intl.Segmenter==='function'){
+   const parts=Array.from(new Intl.Segmenter(activeCourse.locale,{granularity:'word'}).segment(text),t=>t.segment)
+   if(parts.length>1)return parts
+  }
+  return [...text]
+ }
  const phrase=w.zh.replace(/^[¿¡]+|[.?!;।。？！؟]+$/gu,'').trim()
  if(/\s/.test(phrase))return phrase.split(/\s+/)
  const parts=typeof Intl.Segmenter==='function'

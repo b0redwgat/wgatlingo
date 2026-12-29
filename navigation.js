@@ -4,7 +4,7 @@
 const routes=(()=>{
  const names=navs.map(x=>x[0]).filter(n=>n!=='More')
  const dialogs={
-  languages:'languages',settings:'settings',username:'username',coachGallery:'coaches',wardrobe:'wardrobe',course:'units',invite:'share-profile',wgAdd:'add-friend',
+  school:'foundations',languages:'languages',settings:'settings',username:'username',coachGallery:'coaches',wardrobe:'wardrobe',course:'units',invite:'share-profile',wgAdd:'add-friend',
   'nav:More':'more',hearts:'hearts',streak:'streak','wgEdit:0':'edit-profile','wgEdit:1':'edit-name',
   'lab:words':'word-bank','lab:guide':'tones',syncRoom:'pair',converse:'conversations',
   'talkMode:0':'calls','talkMode:1':'roleplay','talkMode:2':'stories','talkMode:3':'ai-chat'
@@ -19,6 +19,8 @@ const routes=(()=>{
   return pathFor(r.page,r.unit)+(r.lesson?'/lesson':'')+r.stack.map(k=>'/'+(dialogs[k]||k.replace(':','-'))).join('')
  }
  function decode(slug){
+  if(slug==='foundations'&&!chinese()&&!japanese())return ''
+  if(/^drill-[a-z]\d{1,2}$/.test(slug)&&schoolLesson(slug.slice(6)))return slug.replace('-',':')
   if(!chinese()&&/^(tones|conversations|calls|roleplay|stories|ai-chat|labtrace-.)$/.test(slug))return ''
   if(Object.hasOwn(fromSlug,slug))return fromSlug[slug]
   if(/^guide-\d{1,2}$/.test(slug)&&units[+slug.slice(6)])return slug.replace('-',':')
@@ -71,7 +73,7 @@ const routes=(()=>{
   if(b&&['lab:guide','lab:words'].includes(key)&&key===here.stack.at(-2))return back()
   const wasModal=modal.open, previous=s
   // These actions can change the current screen. Answer input stays within the lesson.
-  const moves=['nav','unit','learn','legend','end','nextUnit','lab','labtrace','talkStart','talkMode','talkStory','wgFriend']
+  const moves=['nav','drill','unit','learn','legend','end','nextUnit','lab','labtrace','talkStart','talkMode','talkStory','wgFriend']
   if((!wasModal&&!s)||moves.includes(a)||Object.hasOwn(dialogs,key)||['exit','explain','voiceOptions','volume'].includes(a))remember()
   dispatch(a,v,b)
   if(a!=='node'||v!=='3')actionSound(a,v,b)
@@ -105,14 +107,14 @@ const routes=(()=>{
   }
   let panel=''
   if(Object.hasOwn(dialogs,key))panel=key
-  else if(['guide','node','labtrace','wgFriend','exit','volume','voiceOptions','explain','talkStart','talkStory'].includes(a))panel=key
+  else if(['drill','guide','node','labtrace','wgFriend','exit','volume','voiceOptions','explain','talkStart','talkStory'].includes(a))panel=key
   if(a==='node'&&v==='3')panel='notice'
   if(a==='lab'&&v==='next')panel='labtrace:'+labChar
   if(a==='wgAccept')panel='notice'
   if(key==='wgSave:1'&&el('wg-link'))panel='invite'
   if(!panel&&(!wasModal||!here.depth))panel='notice'
   if(!panel||panel===top)return
-  const replace=(a==='talkMode'&&(top==='converse'||top?.startsWith('talkMode:')))||(a==='lab'&&v==='next')||(top==='nav:More')||(a==='node'&&top?.startsWith('node:'))||
+  const replace=(a==='drill'&&top?.startsWith('drill:'))||(a==='talkMode'&&(top==='converse'||top?.startsWith('talkMode:')))||(a==='lab'&&v==='next')||(top==='nav:More')||(a==='node'&&top?.startsWith('node:'))||
    (here.depth>0&&(top==='notice'||a==='wgAccept'||key==='wgSave:1'))
   const stack=replace?here.stack.slice(0,-1):here.stack
   const friendId=a==='wgFriend'?state.friends[+v]?.id:here.friendId

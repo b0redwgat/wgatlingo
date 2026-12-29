@@ -85,7 +85,7 @@ const lessonNotes=[
 ]
 function studyPair(w){
  const row=Math.floor(w.id/4)
- return words.slice(row*4,row*4+4)
+ return allWords.slice(row*4,row*4+4)
 }
 function studySet(q){
  if(s.mode!=='lesson')return []
@@ -107,15 +107,17 @@ function learningPool(q){
 }
 function studyNote(list){
  const w=list[0]
+ if(w.scene)return w.scene.note
+ if(japanese()&&japaneseNotes[Math.floor(w.id/2)])return japaneseNotes[Math.floor(w.id/2)]
  if(w.id<2)return firstSounds[state.language]
  if(!chinese())return sceneFor(w).note
- if(w.id>=words.length)return 'Tone 1 stays high. Tone 2 rises. Tone 3 dips low. Tone 4 falls sharply. Listen to how the same syllable changes meaning.'
+ if(isTone(w))return 'Tone 1 stays high. Tone 2 rises. Tone 3 dips low. Tone 4 falls sharply. Listen to how the same syllable changes meaning.'
  if(w.id===2||w.id===3)return '晚上 (wǎnshang) means “evening”. 大家 (dàjiā) means “everyone”. Both greetings end with 好 (hǎo).'
  return lessonNotes[w.u][Math.floor(w.id%16/4)]
 }
 function studyRows(list){
  return list.map(w=>`<div class="study-row">
-  ${btn(icon('speaker')+`<span><strong lang="${targetLang()}" dir="auto">${w.zh}</strong>${w.py?'<b>'+w.py+'</b>':''}<small>${w.en}</small></span>`,'play:'+w.id,'hear-phrase','aria-label="Listen to '+w.zh+', '+(w.py?w.py+', ':'')+w.en+'"')}
+  ${btn(icon('speaker')+`<span><strong lang="${targetLang()}" dir="auto">${w.zh}</strong>${readingLine(w)}${w.py&&(!japanese()||state.py)?'<b>'+w.py+'</b>':''}<small>${w.en}</small></span>`,'play:'+w.id,'hear-phrase','aria-label="Listen to '+w.zh+', '+(w.py?w.py+', ':'')+w.en+'"')}
   ${btn(icon('speaker')+'Slow','slow:'+w.id,'hear-slow','aria-label="Play '+w.zh+' slowly"')}</div>`).join('')
 }
 function studyNeeded(q,draft){
@@ -147,13 +149,13 @@ function showStudy(list,autoplay){
  screen.classList.add('learning')
  const frame=frameQuestion(s.q)?frameFor(s.q.w):null
  const scene=s.mode==='lesson'&&!frame?sceneFor(list[0]):null
- const title=frame?frame.goal:scene?scene.goal:list.length===1?'Learn the phrase':list[0].id>=words.length?'Listen for the tones':'Learn these phrases'
+ const title=frame?frame.goal:scene?scene.goal:list.length===1?'Learn the phrase':isTone(list[0])?'Listen for the tones':'Learn these phrases'
  const cards=`<main class="study-page"><div class="kicker">${safe(activeCourse.name)} · ${frame?'How it works':scene?'Learn first':safe(s.title)}</div>
   <h1 tabindex="-1">${safe(title)}</h1>${frame?frameModel(frame):`
   <div class="study-rows">${studyRows(list)}</div>
   <div class="teacher-note">${mascot()}<p>${s.until?'Match each phrase to its English meaning. The timer waits until you’re ready.':safe(studyNote(list))}</p></div>
   ${scene?sceneDemo(list):''}`}
- </main><footer class="answerBar study-bar"><div><span>${frame?'The blue part changes. Keep the rest.':chinese()||courseVoice()?'Tap a phrase to hear it again.':'Audio needs a '+activeCourse.name+' voice on this device.'}</span>${button(s.until?'Start matching':'Try it','studyDone','green')}</div></footer>`
+ </main><footer class="answerBar study-bar"><div><span>${frame?'The blue part changes. Keep the rest.':hasAudio()?'Tap a phrase to hear it again.':'Audio needs a '+activeCourse.name+' voice on this device.'}</span>${button(s.until?'Start matching':'Try it','studyDone','green')}</div></footer>`
  screen.insertAdjacentHTML('beforeend',cards)
  $('.study-page h1').focus({preventScroll:true})
  if(autoplay&&!frame)play(list[0].id,state.slow,$('.hear-phrase'))
@@ -189,10 +191,10 @@ function topicPreview(list){
 }
 function sceneDemo(list){
  const w=list.at(-2)||list[0]
- const example=(chinese()?mandarinExamples:starterExamples)[Math.floor(w.id/2)]
+ const example=w.scene?.example||(chinese()?mandarinExamples:starterExamples)[Math.floor(w.id/2)]
  if(!example)return ''
  return `<div class="scene-demo"><small>For example</small><p>${safe(example)}</p>
-  <div>${playBtn(w.id)}<strong lang="${targetLang()}" dir="auto">${safe(w.zh)}</strong> ${w.py?'<span>'+safe(w.py)+'</span>':''}</div></div>`
+  <div>${playBtn(w.id)}<strong lang="${targetLang()}" dir="auto">${safe(w.zh)}</strong> ${w.py&&(!japanese()||state.py)?'<span>'+safe(w.py)+'</span>':''}</div></div>`
 }
 function correctionFor(q){
  const w=q.w,chosen=s.choice===null?null:s.opts?.[s.choice]

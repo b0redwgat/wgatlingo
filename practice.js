@@ -57,7 +57,7 @@ const labArtIcons={
 }
 function labLabel(mode){
   if(mode==='pinyin'&&!chinese())return ['Reading','book','Match pronunciations']
-  if(mode==='listen'&&(!state.voiceLevel||!chinese()&&!courseVoice()))return ['Translation','book','Choose a phrase']
+  if(mode==='listen'&&(!state.voiceLevel||!hasAudio()))return ['Translation','book','Choose a phrase']
   return labModes[mode]
 }
 function labCard(mode){
@@ -71,7 +71,7 @@ const labSkills=()=>['speak','listen','pinyin','tones','match','type','frames'].
 const labPersonal=()=>labCard('mistakes')+labCard('mixed')
 function practicePage(){
  return `<div class="line labTitle"><h1>Practice</h1>${link('Word bank','lab:words')}</div>
- <section class="labFeature">
+ ${schoolShortcut()}<section class="labFeature">
  <div>${chinese()?`<h2>Conversations</h2><p>Try guided calls, roleplay, stories and AI chat.</p>${button('Explore','converse','labCTA')}`:`<h2>${activeCourse.name}</h2><p>${units[state.unit].title} · 16 words and phrases</p>${button('Review unit','guide:'+state.unit,'labCTA')}`}</div>
  <div class="labArt">${icon('chat')+svg(p(sparkle,'white'),' -9 -9 18 18','labSpark')+mascot()}</div></section>
  <div class="line labHead"><h2>For you</h2></div>
@@ -148,11 +148,11 @@ function labToneGuide(){
 }
 function labList(){
  const pool=labCharacters==='all'?allWords:labWords(labCharacters)
- return [...new Set(pool.map(w=>w.zh).join(''))]
+ return [...new Set(pool.map(w=>w.zh).join(''))].filter(c=>Object.hasOwn(strokes,c))
 }
 function labPronounce(c){
  if(c==='乐'&&(labCharacters??state.unit)==15)return 'lè'
- return labReading[c]
+ return labReading[c]||addedReadings[c]||''
 }
 let labWrittenMode='charAll'
 function labTiles(filter=''){
@@ -179,7 +179,7 @@ function characterPage(){
  const list=labList(),next=list.find(c=>!state.written.includes(c))
  const label=next?(list[0]===next?'Start':'Continue'):'Review'
  return `<div class="line labTitle"><h1>Characters</h1>${labScope('labSubset')}</div>
- <section class="labTracker">${icon('hanzi')}<div><b>${n} of ${total} written</b>${bar(n,total)}</div>${button(label,'labtrace:'+(next||list[0]),'labStart')}</section>
+ ${schoolShortcut()}<section class="labTracker">${icon('hanzi')}<div><b>${n} of ${total} written</b>${bar(n,total)}</div>${button(label,'labtrace:'+(next||list[0]),'labStart')}</section>
  <p>Watch the stroke order, then trace each character.</p>
  ${labSearch('labCharSearch','Search by character or pinyin')}
  <div id="labGrid">${labTiles()}</div>`

@@ -6,7 +6,7 @@ const vm=require('node:vm')
 const read=file=>fs.readFileSync(path.resolve(__dirname,'..',file),'utf8')
 const context=vm.createContext({document:{documentElement:{dataset:{}}}})
 const html=read('index.html'),sw=read('sw.js')
-for(const file of ['course','languages','courses-west','courses-east','courses-world','lesson']){
+for(const file of ['course','languages','courses-west','courses-east','courses-world','frames','path-expansion','japan-foundation','japan-next','mandarin-next','japan-reading','lesson']){
  assert(html.includes(file+'.js?v=')&&sw.includes("'"+file+".js'"),file+' missing from shell or offline cache')
  vm.runInContext(read(file+'.js'),context,{filename:file+'.js'})
 }
@@ -16,7 +16,7 @@ for(const [code,c] of catalog){
  const flag=c.country.toLowerCase()
  assert(read('assets/flags/'+flag+'.svg').includes('<svg'))
  assert(sw.split("'").some(part=>part.split(' ').includes(flag)),flag+' offline')
- assert.equal(c.units.length,code==='zh'?16:6,c.name)
+ assert.equal(c.units.length,code==='zh'?24:code==='ja'?22:6,c.name)
  context.useCourse(code)
  const seen=new Set()
  for(const [u,unit] of c.units.entries()){
@@ -25,7 +25,7 @@ for(const [code,c] of catalog){
   assert(unit.tip&&unit.title)
   for(const [i,w] of unit.words.entries()){
    assert.equal(w.u,u)
-   assert.equal(w.id,u*16+i)
+   assert.equal(w.id,u*16+i+(code==='zh'&&u>=16?12:0))
    assert(w.zh.trim()&&w.en.trim()&&Boolean(w.py)===c.reading,c.name+' '+w.id)
    assert(context.recognizes(w.zh,w))
    if(code==='zh')continue

@@ -14,9 +14,9 @@ const checkpoints=(()=>{
   // Older mixed and mistakes sessions can use tone words as ordinary prompts.
   const review=d.mode==='mixed'||d.mode==='mistakes'
   if(!d.qs.every(q=>q&&(q.kind!=='pinyin'||course.reading)&&int(q.id,allWords.length-1)&&Object.hasOwn(questionTitles,q.kind)&&
-     (!frameQuestion(q)||course.frames.has(q.id))&&(q.kind!=='scene'||q.id<words.length)&&
+     (!frameQuestion(q)||course.frames.has(q.id))&&(q.kind!=='scene'||!isTone(allWords[q.id]))&&
      (q.kind==='match'?d.mode==='match'&&validIds(q.rows,4)&&q.rows.length>0:d.mode!=='match')&&
-     (q.kind==='tones'?q.id>=words.length:q.id<words.length||review)))return false
+     (q.kind==='tones'?isTone(allWords[q.id]):!isTone(allWords[q.id])||review)))return false
   const q=d.qs[d.i]
   if(q.kind==='match'){
    if(!int(d.remaining,45000)||!validIds(d.right,4)||!validIds(d.matched,4)||d.right.length!==q.rows.length||

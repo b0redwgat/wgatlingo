@@ -107,6 +107,7 @@ Offer good wishes|It’s the start of a new year. Greet your neighbor.|A friend 
 `.trim().split(/\n+/).map(row=>row.split('|'))
 
 function sceneFor(w){
+ if(w.scene)return w.scene
  const group=Math.floor(w.id/4),late=w.id%4>1
  const data=(chinese()?mandarinScenes:starterScenes)[group]
  if(!data)return null

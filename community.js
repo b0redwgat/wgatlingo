@@ -339,7 +339,7 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       <label class="line wg-label" for="wg-goal">Daily goal
       <select id="wg-goal" class="wg-field">${goals.map(n=>`<option value="${n}" ${state.goal===n?'selected':''}>${n} XP</option>`).join('')}</select></label>
       ${toggles.map(([k,text])=>`<label class="line wg-setting">${text}<input type="checkbox" role="switch" data-wg="${k}" ${(k==='theme'?state.theme==='dark':state[k])?'checked':''}></label>`).join('')}
-      <small class="wg-note">${chinese()?'On-device recognition downloads about 75 MB on first use and processes speech locally. Otherwise, your browser may send audio to its speech service.':'Playback uses available device voices. Browser recognition may send audio to a speech service. On-device recognition downloads about 75 MB once and processes speech locally.'}</small>
+      <small class="wg-note">${chinese()?'On-device recognition downloads about 75 MB on first use and processes speech locally. Otherwise, your browser may send audio to its speech service.':japanese()?'Japanese words and kana include recorded audio. Browser recognition may send audio to its speech service. On-device recognition downloads about 75 MB on first use.':'Playback uses available device voices. Browser recognition may send audio to a speech service. On-device recognition downloads about 75 MB once and processes speech locally.'}</small>
       <h3 class="setting-section">Back up your progress</h3>
       <small class="wg-note">Lessons save in this browser. Restore a backup to continue on another device. Keep it private, especially if you’ve claimed a username. The file includes your recovery key.</small>
       ${button('Download backup','wgExport','blue full')}
@@ -394,12 +394,17 @@ const {friendsPage,currentScore,readFriendScore,leaders, profilePage, shopPage, 
       require(Array.isArray(path.errors) && path.errors.every(id=>nat(id,course.allWords.length-1)))
       clean.errors=[...new Set(path.errors)]
       for(const [id,entry] of Object.entries(path.reviews||{})){
-        require(String(+id)===id&&nat(+id,course.words.length-1)&&object(entry)&&nat(entry.stage,4)&&nat(entry.due,today()+35))
+        require(String(+id)===id&&nat(+id,course.allWords.length-1)&&!isTone(course.allWords[+id])&&object(entry)&&nat(entry.stage,4)&&nat(entry.due,today()+35))
         clean.reviews[id]={stage:entry.stage,due:entry.due}
       }
       for(const [id,learned] of Object.entries(path.framesDone||{})){
         require(course.frames.has(+id)&&String(+id)===id&&flag(learned))
         clean.framesDone[id]=learned
+      }
+      for(const [id,record] of Object.entries(path.school||{})){
+        if(!schoolLesson(id,course.code))continue
+        require(object(record)&&nat(record.step,80)&&flag(record.done)&&nat(record.errors,100000))
+        clean.school[id]={step:record.step,done:record.done,errors:record.errors}
       }
       clean.drafts=checkpoints.read(path.drafts,course)
       return clean

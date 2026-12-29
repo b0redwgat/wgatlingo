@@ -80,6 +80,9 @@ function dispatch(a,v,b){
   case 'node':node(n);break
   case 'unit':state.unit=n;save();navigate('Learn');break
   case 'course':courseMenu();break
+  case 'school':openSchool();break
+  case 'drill':startSchool(v);break
+  case 'schoolAct':schoolAction(v,b);break
   case 'languages':languagePicker();break
   case 'language':switchCourse(v);navigate('Learn');break
   case 'guide':guide(n);break

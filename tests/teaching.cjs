@@ -4,7 +4,7 @@ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
 const read=file=>fs.readFileSync(path.resolve(__dirname,'..',file),'utf8')
 const context=vm.createContext({document:{documentElement:{dataset:{}}},assert})
 const html=read('index.html'),sw=read('sw.js')
-for(const file of ['course','languages','courses-west','courses-east','courses-world','situations','sounds-guide','frames','patterns-zh','patterns-world','patterns-east','patterns-west','teaching','lesson']){
+for(const file of ['course','languages','courses-west','courses-east','courses-world','situations','sounds-guide','frames','patterns-zh','patterns-world','patterns-east','patterns-west','path-expansion','japan-foundation','japan-next','mandarin-next','japan-reading','foundations','teaching','lesson']){
  assert(html.includes(file+'.js?v=')&&sw.includes("'"+file+".js'"),file+' missing')
  vm.runInContext(read(file+'.js'),context,{filename:file+'.js'})
 }
@@ -15,14 +15,14 @@ let count=0
 for(const [code,c] of frames){
  context.useCourse(code)
  vm.runInContext('state',context).language=code
- assert.equal(c.frames.size,code==='zh'?21:6)
+ assert.equal(c.frames.size,code==='zh'?29:code==='ja'?22:6)
  for(const [i,unit] of c.units.entries()){
   assert(vm.runInContext('unitFrames',context)(i).length>0)
   for(const w of unit.words){
    const info=context.sceneFor(w)
    assert(info.goal&&info.note&&info.prompt,c.name+' '+w.id)
    if(w.id%2===1){
-    const page=context.sceneDemo([c.words[w.id-1],w])
+    const page=context.sceneDemo([c.allWords[w.id-1],w])
     assert(page&&!page.includes('undefined')&&!page.includes(info.prompt),c.name+' '+w.id)
    }
    assert(context.studyNote([w]),c.name+' '+w.zh)

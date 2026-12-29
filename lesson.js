@@ -51,7 +51,7 @@ function spoken(t){
  return result.replace(/\d+/g,n=>({10:'十',12:'十二',20:'二十',100:'一百'}[n]||[...n].map(c=>'零一二三四五六七八九'[c]).join(''))).replace(/二(?=个|点|口|杯)/g,'两').replace(/块$/,'块钱')
 }
 function recognizes(text,w){
- if(spoken(text)===spoken(w.zh))return true
+ if(spoken(text)===spoken(w.zh)||japanese()&&matchesJapanese(text,w))return true
  if(chinese()||w.id<32||w.id>43)return false
  const digits=text.replace(/[٠-٩০-৯०-९๐-๙]/g,c=>String(c.charCodeAt(0)%16-(/[০-৯०-९]/.test(c)?6:0)))
  return spoken(digits)===String([1,2,3,4,5,6,7,8,9,10,20,100][w.id-32])
@@ -77,7 +77,7 @@ function launch(mode,list,title,node=null){
  let qs=[]
  const add=(w,kind)=>{
   if(kind==='pinyin'&&!w.py)kind='meaning'
-  if(kind==='listen'&&(!state.voiceLevel||!chinese()&&!courseVoice()))kind='reverse'
+  if(kind==='listen'&&(!state.voiceLevel||!hasAudio()))kind='reverse'
   qs.push({w,kind})
  }
  if(mode==='lesson'){
@@ -96,11 +96,11 @@ function launch(mode,list,title,node=null){
   for(let i=0;i<list.length;i+=4)qs.push({w:list[i],kind:mode,rows:list.slice(i,i+4)})
  }else{
   const cycle=mode==='legend'?['build','listen','reverse','pinyin',voice,'meaning']:['meaning','reverse','listen','build','pinyin',voice]
-  list.forEach((w,i)=>add(w,w.id>=words.length?'tones':['mixed','mistakes','legend'].includes(mode)?cycle[i%cycle.length]:mode))
+  list.forEach((w,i)=>add(w,isTone(w)?'tones':['mixed','mistakes','legend'].includes(mode)?cycle[i%cycle.length]:mode))
  }
  if(mode==='mixed'&&node===6){
   for(const frame of unitFrames(state.unit)){
-   add(words[frame.id],state.framesDone[frame.id]?'compose':'pattern')
+   add(allWords[frame.id],state.framesDone[frame.id]?'compose':'pattern')
   }
  }
  s={mode,title,node,pool:labUnit,qs,i:0,score:0,miss:0,start:Date.now(),xp:mode==='legend'?40:node!==null&&current(state.unit)===node?15:10}
@@ -155,7 +155,7 @@ function promptFor(q,draft){
   const chars=tileParts(w)
   const fillers=[...new Set(learningPool(q).flatMap(tileParts))].filter(c=>!chars.includes(c))
   const extra=s.mode==='lesson'&&chars.length>1&&(state.known[w.id]||0)<3?0:2
-  if(draft&&!draft.checked&&s.mode==='lesson'){
+  if(draft&&!draft.checked&&s.mode==='lesson'&&!japanese()&&!chinese()){
    // Keep already placed tiles in their original order while dropping
    // distractors pulled from later units by older versions.
    const keep=draft.bank.map((c,i)=>chars.includes(c)||fillers.includes(c)||draft.order.includes(i))
@@ -166,12 +166,12 @@ function promptFor(q,draft){
    }
   }
   s.bank=draft?draft.bank:shuffle([...chars,...shuffle(fillers).slice(0,extra)])
-  const prompt=s.mode!=='legend'&&(state.py&&w.py||!chinese()&&courseVoice())?'<div class="build-prompt">'+playBtn(w.id)+(state.py?w.py:'')+'</div>':''
+  const prompt=s.mode!=='legend'&&(state.py&&w.py||!chinese()&&hasAudio())?'<div class="build-prompt">'+playBtn(w.id)+(state.py?w.py:'')+'</div>':''
   return english+prompt+'<div id="built" lang="'+targetLang()+'" dir="'+(['ar','he'].includes(activeCourse.code)?'rtl':'ltr')+'" role="group" aria-label="Your answer" aria-live="polite"></div><div id="bank" lang="'+targetLang()+'" dir="'+(['ar','he'].includes(activeCourse.code)?'rtl':'ltr')+'" role="group" aria-label="Available tiles"></div>'+link('Use keyboard','keyboard')
  }
  if(mode==='type'){
   if(!chinese()){
-   const label='Type in '+activeCourse.name+(w.py?' or use Latin letters':'')
+   const label=japanese()?'Type Japanese, kana or romaji':'Type in '+activeCourse.name+(w.py?' or use Latin letters':'')
    return english+'<input id="answer" enterkeyhint="done" maxlength="512" placeholder="'+label+'" lang="'+targetLang()+'" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+label+'"><div class="hint">Capitalization and punctuation are optional.</div>'
   }
   return english+`<input id="answer" enterkeyhint="done" maxlength="512" placeholder="Type characters or pinyin" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your Mandarin answer"><div class="hint">Tone marks are optional.</div>`
@@ -285,8 +285,8 @@ function checkAnswer(skip=false,draft=null){
  let correct=false,answer=''
  if(frame)({answer,correct}=frameGrade())
  else if(k==='speak'){answer=s.heard;correct=recognizes(answer,w)}
- else if(k==='type'){answer=el('answer').value;correct=spoken(answer)===spoken(w.zh)||!!w.py&&fold(answer)===fold(w.py)}
- else if(k==='build'){const tiles=s.order.map(n=>s.bank[n]);answer=tiles.join(/\s/.test(w.zh)?' ':'');correct=tiles.join('')===tileParts(w).join('')}
+ else if(k==='type'){answer=el('answer').value;correct=recognizes(answer,w)||!!w.py&&fold(answer)===fold(w.py)}
+ else if(k==='build'){const tiles=s.order.map(n=>s.bank[n]);answer=tiles.join(/\s/.test(w.zh)?' ':'');correct=(japanese()||chinese())?spoken(tiles.join(''))===spoken(w.zh):tiles.join('')===tileParts(w).join('')}
  else if(s.choice!==null){
   const a=s.opts[s.choice];correct=w.id===a.id;answer=a.zh+' · '+a.en
  }

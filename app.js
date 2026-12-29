@@ -136,11 +136,12 @@ function playbackButton(id){
  if(panel.contains(focused)&&focused.matches(action+',.tk-listen'))return focused
  return panel.querySelector(action)||panel.querySelector('.tk-speaking .tk-listen')||panel.querySelector('.tk-prompt .tk-listen')
 }
-function play(id,slow=state.slow,button=playbackButton(id),requested=false,phrase=null){
+function hasAudio(){return chinese()||japanese()||!!courseVoice()}
+function play(id,slow=state.slow,button=playbackButton(id),requested=false,phrase=null,asset=null){
  stopAudio()
  if(rec)stopMic()
- const bundled=chinese()&&!phrase
- const clip=bundled?new Audio('audio/'+id+'.mp3'):new Audio()
+ const bundled=(chinese()||japanese())&&(asset||!phrase)
+ const clip=bundled?new Audio('audio/'+(japanese()?'ja/':'')+(asset??id)+'.mp3'):new Audio()
  player=clip;clip.volume=voiceVolume();clip.muted=!state.voiceLevel;clip.playbackRate=slow?.7:1
  // A delayed event from the previous clip must never clear a newer speaker.
  const started=()=>{if(clip===player&&button?.isConnected)markPlaying(button)}
@@ -152,7 +153,7 @@ function play(id,slow=state.slow,button=playbackButton(id),requested=false,phras
  const unavailable=()=>{
   if(clip!==player)return
   finished()
-  if(chinese())toast('Audio unavailable. Try reconnecting.')
+  if(bundled)toast('Audio unavailable. Try reconnecting.')
   else if(requested)toast('No '+activeCourse.name+' audio available. Check your device voices.')
  }
  let usingVoice=false
@@ -183,6 +184,7 @@ function play(id,slow=state.slow,button=playbackButton(id),requested=false,phras
 const navs=[['Learn','home'],['Characters','hanzi'],['Practice','practice'],['Leaderboards','league'],['Quests','quests'],['Shop','shop'],['Friends','friends'],['Profile','profile'],['More','more']]
 function nav(){
  const items=navs.map(([name,ic])=>{
+  if(name==='Characters'&&japanese())return btn('<span class="kana-icon" lang="ja">あ</span><span>Kana</span>','school','navitem school-nav','aria-label="Learn kana" title="Learn kana"')
   if(name==='Characters'&&!chinese())return btn(icon('book')+'<span>Words</span>','lab:words','navitem','aria-label="Word bank" title="Word bank"')
   const label=(name==='Profile'?avatar():icon(ic))+'<span>'+name+'</span>'+(name==='Characters'?'<span class="short-label">Hanzi</span>':'')
   const attrs='aria-label="'+name+'" title="'+name+'"'
@@ -222,7 +224,7 @@ function rail(){
 const section=u=>Math.floor(u/4)+1
 const unitLabel=u=>'Section '+section(u)+', Unit '+(u%4+1)
 const topics=u=>[units[u].topics[0],units[u].topics[1],'Personalized practice','Treasure chest',units[u].topics[2],units[u].topics[3],'Unit review']
-const colors=['#58cc02','#1cb0f6','#a469ed','#ff8a29']
+const colors=['#58cc02','#1cb0f6','#a469ed','#ff8a29','#05b5a5','#ee6384']
 const progress=u=>state.lessons[u]||0
 const current=u=>progress(u)<3?progress(u):progress(u)+1
 function unitSteps(u){
@@ -232,9 +234,9 @@ function banner(u){
  return `<header class="banner" style="--unit:${colors[section(u)-1]}">${btn(`<small>${unitLabel(u)} ${icon('down')}</small><h1>${units[u].title}</h1>${unitSteps(u)}`,'course','course-title')}${button(icon('book')+'<span>Guidebook</span>','guide:'+u,'guide','aria-label="Guidebook"')}</header>`
 }
 function path(u){
- const at=current(u),phrase=units[u].words[chinese()?[0,12,9,4,0,2,7,12,14,0,6,0,1,14,7,14][u]:0]
+ const at=current(u),phrase=units[u].words[chinese()?[0,12,9,4,0,2,7,12,14,0,6,0,1,14,7,14][u]??0:0]
  const nodes=['star','star','practice','chest','star','star','trophy']
- return '<div class="path-language">'+languageButton()+'</div>'+banner(u)+(checkpoints.card()||recallCard())+`<div class="path ${at>0?'underway':''}" style="--unit:${colors[section(u)-1]}">
+ return '<div class="path-language">'+languageButton()+'</div>'+banner(u)+schoolShortcut()+(checkpoints.card()||recallCard())+`<div class="path ${at>0?'underway':''}" style="--unit:${colors[section(u)-1]}">
  <button class="buddy" data-act="play:${phrase.id}" title="${phrase.py?phrase.py+' · ':''}${phrase.en}" aria-label="Listen to ${phrase.zh}, ${phrase.en}">
   <span class="bubble" lang="${targetLang()}" dir="auto">${icon('speaker')}${phrase.zh}</span>${mascot()}
   <span class="bubble-hint">${state.py&&phrase.py?phrase.py+' · ':''}${phrase.en}</span>
@@ -270,7 +272,7 @@ function courseMenu(){
  const completed=sum(units.map((_,u)=>progress(u)))
  pop(`<h2 class="keep-title">${activeCourse.name}</h2>${link("Switch language","languages")}
  <div class="course-overview"><div class="line"><strong>Course progress</strong><small>${completed} / ${units.length*6} lessons</small></div>${bar(completed,units.length*6)}</div>`+units.map((v,i)=>
- (i%4===0?'<h3>Section '+section(i)+' · '+['First steps','Everyday life','In conversation','Out in the world'][section(i)-1]+'</h3>':'')+
+ (i%4===0?'<h3>Section '+section(i)+' · '+['First steps','Everyday life','In conversation','Out in the world','Putting it together','Everyday conversations'][section(i)-1]+'</h3>':'')+
  btn(`<b>${i%4+1}</b> ${v.title} <span>${state.legend[i]?icon('league')+' Legendary':progress(i)===6?icon('check'):progress(i)+' / 6'}</span>`,'unit:'+i,'courseRow '+(state.unit===i?'active':''))).join(''))
  const target=modal.querySelector('.active')
  if(target&&target.offsetTop+target.offsetHeight>modal.clientHeight-24)modal.scrollTop=target.offsetTop-modal.clientHeight*.42
